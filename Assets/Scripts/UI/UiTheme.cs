@@ -28,6 +28,7 @@ namespace Skp.UI
         public Sprite heartFull, heartEmpty;
         public Texture2D lanternMarks;
         public TMP_FontAsset displayFont;
+        public Sprite ornamentalDivider;
         public Color pressedFace = new Color32(0xff, 0xd7, 0xa5, 0xff);
         public Color disabledFace = new Color32(0xbe, 0xb0, 0xc9, 0xff);
 

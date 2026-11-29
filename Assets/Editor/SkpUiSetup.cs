@@ -225,10 +225,12 @@ public static class SkpUiSetup
         return (canvas, safe);
     }
 
-    public static void EventSystemObject()
+    public static void EventSystemObject(bool deselectOnBackgroundClick = true)
     {
         var es = new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
-        es.GetComponent<InputSystemUIInputModule>().actionsAsset = AssetDatabase.LoadAssetAtPath<InputActionAsset>(SkpProjectSetup.ActionsPath);
+        var input = es.GetComponent<InputSystemUIInputModule>();
+        input.actionsAsset = AssetDatabase.LoadAssetAtPath<InputActionAsset>(SkpProjectSetup.ActionsPath);
+        input.deselectOnBackgroundClick = deselectOnBackgroundClick;
     }
 
     /// <summary>Saves a built screen as a prefab and keeps the scene object connected to it.</summary>
@@ -284,13 +286,13 @@ public static class SkpUiSetup
         menuBackground.color = new Color(0.24f, 0.24f, 0.3f, 1);
         var (canvas, safe) = UiCanvas("MenuCanvas", 0);
         var flow = canvas.AddComponent<TitleFlow>();
-        flow.title = Prefab(TitleScreen.Build(safe));
+        flow.title = Prefab(SkpTitleArtwork.Build(safe));
         flow.characters = Prefab(CharacterScreen.Build(safe));
         flow.difficulty = Prefab(DifficultyScreen.Build(safe));
         flow.settings = Prefab(SettingsScreen.Build(safe));
         flow.howTo = Prefab(HowToScreen.Build(safe));
         flow.credits = Prefab(CreditsScreen.Build(safe));
-        EventSystemObject();
+        EventSystemObject(deselectOnBackgroundClick: false);
         EditorSceneManager.SaveScene(scene, $"{SkpProjectSetup.ScenesDir}/{SceneNames.Title}.unity");
     }
 

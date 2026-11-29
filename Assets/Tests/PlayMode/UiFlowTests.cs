@@ -8,10 +8,12 @@ using Skp.Player;
 using Skp.Save;
 using Skp.UI;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
+using UnityEngine.UI;
 
 namespace Skp.Tests
 {
@@ -119,6 +121,113 @@ namespace Skp.Tests
         }
 
         // ---------------------------------------------------------------------------------------------
+
+        [UnityTest]
+        public IEnumerator TitleMenu_OneSelectionAndFiveSeparators_WithMouseKeyboardAndGamepad()
+        {
+            var mouse = InputSystem.AddDevice<Mouse>();
+            var gamepad = InputSystem.AddDevice<Gamepad>();
+            try
+            {
+                yield return Boot(SceneNames.Title);
+                var flow = Object.FindAnyObjectByType<TitleFlow>();
+                var title = flow.title;
+                var rows = title.Rows;
+                var separators = title.GetComponentsInChildren<Image>()
+                    .Where(image => image.sprite != null && image.sprite.name == "Menu_Separator").ToArray();
+                var bounds = rows.Select(row => ((RectTransform)row.transform).rect).ToArray();
+                Assert.AreEqual(1, Object.FindObjectsByType<EventSystem>().Length);
+                Assert.AreEqual(5, separators.Length);
+                CheckSelection(title.newJourney);
+                Assert.IsFalse(title.continueButton.button.interactable);
+
+                yield return PressKey(Key.DownArrow);
+                CheckSelection(title.levelMap);
+                InputSystem.QueueStateEvent(gamepad, new GamepadState().WithButton(GamepadButton.DpadUp));
+                yield return null;
+                yield return null;
+                InputSystem.QueueStateEvent(gamepad, new GamepadState());
+                yield return null;
+                CheckSelection(title.newJourney);
+
+                _save.Data.cont.active = true;
+                flow.Swap(title);
+                CheckSelection(title.newJourney);
+                Assert.IsTrue(title.continueButton.button.interactable);
+                yield return PressKey(Key.DownArrow);
+                CheckSelection(title.continueButton);
+
+                foreach (var row in rows.Reverse())
+                {
+                    Vector2 center = RectTransformUtility.WorldToScreenPoint(null, row.transform.position);
+                    InputSystem.QueueStateEvent(mouse, new MouseState { position = center });
+                    yield return null;
+                    yield return null;
+                    CheckSelection(row);
+                    Assert.AreSame(title, flow.Current, "Hover must not activate the row");
+                }
+
+                void CheckSelection(PixelButton selected)
+                {
+                    Assert.AreSame(selected.gameObject, EventSystem.current.currentSelectedGameObject);
+                    for (int i = 0; i < rows.Length; i++)
+                    {
+                        var artwork = rows[i].titleArtwork;
+                        Assert.AreSame(rows[i] == selected ? artwork.selected : artwork.unselected, artwork.image.sprite);
+                        Assert.IsTrue(artwork.image.preserveAspect);
+                        Assert.AreEqual(Selectable.Transition.None, rows[i].button.transition);
+                        Assert.AreEqual(bounds[i], ((RectTransform)rows[i].transform).rect);
+                    }
+                    foreach (var separator in separators)
+                    {
+                        Assert.IsTrue(separator.isActiveAndEnabled);
+                        Assert.IsFalse(separator.raycastTarget);
+                    }
+                }
+            }
+            finally
+            {
+                InputSystem.RemoveDevice(mouse);
+                InputSystem.RemoveDevice(gamepad);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator TitleMenu_SubmitOpensEveryExistingDestination()
+        {
+            yield return Boot(SceneNames.Title);
+            var flow = Object.FindAnyObjectByType<TitleFlow>();
+            var title = flow.title;
+
+            foreach (var (row, destination) in new (PixelButton, UiScreen)[]
+            {
+                (title.newJourney, flow.characters),
+                (title.settings, flow.settings),
+                (title.howToPlay, flow.howTo),
+                (title.credits, flow.credits)
+            })
+            {
+                EventSystem.current.SetSelectedGameObject(row.gameObject);
+                yield return PressKey(Key.Enter);
+                Assert.AreSame(destination, flow.Current);
+                yield return PressKey(Key.Escape);
+                Assert.AreSame(title, flow.Current);
+            }
+
+            EventSystem.current.SetSelectedGameObject(title.levelMap.gameObject);
+            yield return PressKey(Key.Enter);
+            yield return WaitFor(() => SceneManager.GetActiveScene().name == SceneNames.Map && !Root.Loader.IsBusy, 10, "map");
+
+            _save.Data.cont = new ResumeState { active = true, lv = 1, cp = 0, vit = 3, flame = 100, lives = 4 };
+            yield return Load(SceneNames.Title);
+            flow = Object.FindAnyObjectByType<TitleFlow>();
+            Assert.IsTrue(flow.title.continueButton.button.interactable);
+            Assert.AreSame(flow.title.newJourney.gameObject, EventSystem.current.currentSelectedGameObject);
+            yield return PressKey(Key.DownArrow);
+            yield return PressKey(Key.Enter);
+            yield return WaitFor(() => SceneManager.GetActiveScene().name == SceneNames.Level && !Root.Loader.IsBusy, 10, "saved level");
+            Assert.AreEqual(1, Object.FindAnyObjectByType<LevelRunner>().Session.Level);
+        }
 
         [UnityTest]
         public IEnumerator NewJourney_ReachesMap_OnNodeOne_AndLolaMeetsTalaExactlyOnce()

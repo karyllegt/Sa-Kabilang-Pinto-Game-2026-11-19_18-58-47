@@ -18,6 +18,10 @@ namespace Skp.UI
         public Image frame;
         public Image highlight;
         public TextMeshProUGUI label;
+        public TitleButtonArtwork titleArtwork;
+        [SerializeField] Sprite refreshNormal, refreshSelected;
+        [SerializeField] CanvasGroup refreshContents;
+        [SerializeField] GameObject refreshLock, refreshUnlockedIcon;
         [Tooltip("Optional gold arrow (menu rows).")]
         public TextMeshProUGUI arrow;
         [Tooltip("Sound cue name for M8 audio (select, locked, door).")]
@@ -36,6 +40,7 @@ namespace Skp.UI
 
         public void UseLanternFace(UiTheme theme)
         {
+            if (titleArtwork != null || refreshNormal != null) return;
             _lanternTheme = theme;
             _restingFace = frame != null ? frame.color : Color.white;
             Refresh();
@@ -78,6 +83,8 @@ namespace Skp.UI
         public void SetHighlighted(bool on)
         {
             Highlighted = on;
+            if (refreshNormal != null) { Refresh(); return; }
+            if (titleArtwork != null) { Refresh(); return; }
             if (highlight != null) highlight.enabled = on;
             if (arrow != null) arrow.enabled = on;
             if (_lanternTheme != null) Refresh();
@@ -85,6 +92,22 @@ namespace Skp.UI
 
         void Refresh()
         {
+            if (refreshNormal != null)
+            {
+                bool selected = _interactable && Highlighted;
+                frame.sprite = selected ? refreshSelected : refreshNormal;
+                if (highlight != null) highlight.enabled = selected;
+                if (refreshContents != null) refreshContents.alpha = _interactable ? 1f : 0.52f;
+                if (refreshLock != null) refreshLock.SetActive(!_interactable);
+                if (refreshUnlockedIcon != null) refreshUnlockedIcon.SetActive(_interactable);
+                return;
+            }
+            if (titleArtwork != null)
+            {
+                button.interactable = _interactable;
+                titleArtwork.Show(_interactable, Highlighted);
+                return;
+            }
             var th = UiTheme.Load();
             if (label != null) label.color = _interactable ? th.text : th.textDisabled;
             if (_lanternTheme != null)
@@ -125,8 +148,16 @@ namespace Skp.UI
             Refresh();
         }
 
-        public void OnSelect(BaseEventData e) => SetHighlighted(true);
-        public void OnDeselect(BaseEventData e) => SetHighlighted(false);
+        public void OnSelect(BaseEventData e)
+        {
+            if (titleArtwork != null) titleArtwork.controller.Select(this);
+            else SetHighlighted(true);
+        }
+
+        public void OnDeselect(BaseEventData e)
+        {
+            if (titleArtwork == null) SetHighlighted(false);
+        }
 
         public void OnPointerEnter(PointerEventData e)
         {

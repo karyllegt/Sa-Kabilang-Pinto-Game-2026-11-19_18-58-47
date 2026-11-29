@@ -1,3 +1,4 @@
+using System.Collections;
 using Skp.Core;
 using Skp.Save;
 using UnityEngine;
@@ -20,6 +21,7 @@ namespace Skp.UI
 
         GameRoot Root => GameRoot.Instance;
         SaveData Save => Root.Save.Data;
+        Coroutine _fade;
 
         void Start()
         {
@@ -48,7 +50,7 @@ namespace Skp.UI
 
             foreach (var s in new UiScreen[] { characters, difficulty, settings, howTo, credits }) s.gameObject.SetActive(false);
             title.Bind(Save.HasContinue);
-            title.Open();
+            Show(title);
         }
 
         void OnDestroy()
@@ -64,7 +66,27 @@ namespace Skp.UI
             if (top != null && top != to) top.Close();
             if (to == title) title.Bind(Save.HasContinue);
             if (to == difficulty) difficulty.Bind(Save.cleared, Save.best);
-            to.Open();
+            Show(to);
+        }
+
+        void Show(UiScreen screen)
+        {
+            if (_fade != null) StopCoroutine(_fade);
+            screen.Open();
+            if (!screen.TryGetComponent<CanvasGroup>(out var group))
+                group = screen.gameObject.AddComponent<CanvasGroup>();
+            _fade = StartCoroutine(FadeIn(group));
+        }
+
+        static IEnumerator FadeIn(CanvasGroup group)
+        {
+            const float seconds = 0.18f;
+            for (float elapsed = 0; elapsed < seconds; elapsed += Time.unscaledDeltaTime)
+            {
+                group.alpha = Mathf.SmoothStep(0f, 1f, elapsed / seconds);
+                yield return null;
+            }
+            group.alpha = 1f;
         }
 
         void PickCharacter(string c)

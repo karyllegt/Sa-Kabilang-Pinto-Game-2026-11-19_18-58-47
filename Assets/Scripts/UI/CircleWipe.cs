@@ -20,9 +20,11 @@ namespace Skp.UI
 
         Image _image;
         Material _mat;
+        Color _originalColor;
         static readonly int CenterId = Shader.PropertyToID("_Center");
         static readonly int RadiusId = Shader.PropertyToID("_Radius");
         static readonly int PixelId = Shader.PropertyToID("_Pixel");
+        static readonly int ColorId = Shader.PropertyToID("_Color");
 
         public bool Busy { get; private set; }
         /// <summary>0 = fully open, 1 = fully closed.</summary>
@@ -40,7 +42,11 @@ namespace Skp.UI
             img.transform.SetParent(go.transform, false);
             UiKit.Stretch(img.rectTransform);
             var src = Resources.Load<Material>(MaterialResource);
-            if (src != null) w._mat = new Material(src);
+            if (src != null)
+            {
+                w._mat = new Material(src);
+                w._originalColor = src.GetColor(ColorId);
+            }
             img.material = w._mat;
             img.color = Color.white;
             w._image = img;
@@ -61,6 +67,7 @@ namespace Skp.UI
             float e = Closed * Closed * (3 - 2 * Closed);
             _mat.SetFloat(RadiusId, r * (1 - e) - 1);
             _mat.SetFloat(PixelId, SmoothEdge ? 0f : Mathf.Max(1, Mathf.Round(Screen.height / 270f)));
+            _mat.SetColor(ColorId, SmoothEdge ? UiTheme.Load().shadow : _originalColor);
         }
 
         void SetFocus(Vector2 focus)

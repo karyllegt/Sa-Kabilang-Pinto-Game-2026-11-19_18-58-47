@@ -64,6 +64,7 @@ namespace Skp.Preview
             {
                 foreach (var dialog in root.GetComponentsInChildren<DialogBox>(true)) StyleDialog(dialog);
                 foreach (var flow in root.GetComponentsInChildren<TitleFlow>(true)) StyleTitle(flow);
+                foreach (var settings in root.GetComponentsInChildren<SettingsScreen>(true)) StyleHeading(settings);
                 foreach (var map in root.GetComponentsInChildren<MapController>(true)) StyleMap(map);
                 foreach (var runner in root.GetComponentsInChildren<LevelRunner>(true))
                 {
@@ -76,6 +77,8 @@ namespace Skp.Preview
                     StyleTouch(runner.ui.touch);
                     StyleModal(runner.ui.pause);
                     StyleModal(runner.ui.clear);
+                    StyleModal(runner.ui.gameOver);
+                    StyleModal(runner.ui.ending);
                     runner.ui.UseLanternHud();
                     AddHudShade(runner, highContrast);
                 }
@@ -96,61 +99,17 @@ namespace Skp.Preview
             {
                 var backdrop = root.GetComponent<SpriteRenderer>();
                 if (backdrop == null || backdrop.sprite != theme.menuBackdrop) continue;
-                float height = camera.orthographicSize * 2f;
-                backdrop.size = new Vector2(height * aspect, height);
+                float artAspect = backdrop.sprite.rect.width / backdrop.sprite.rect.height;
+                float height = camera.orthographicSize * 2f * Mathf.Max(1f, aspect / artAspect);
+                backdrop.size = new Vector2(height * artAspect, height);
             }
         }
 
         void StyleTitle(TitleFlow flow)
         {
-            // The new painting already includes the doorway. Hide the duplicate overlay.
-            flow.title.art.enabled = false;
-            var heading = flow.title.transform.Find("Column/Logo");
-            if (heading != null && heading.TryGetComponent(out TextMeshProUGUI logo))
-            {
-                Display(logo, 44);
-                logo.color = theme.goldBright;
-                logo.lineSpacing = 7;
-                var glow = logo.fontMaterial;
-                glow.EnableKeyword("UNDERLAY_ON");
-                glow.SetColor(ShaderUtilities.ID_UnderlayColor, new Color(0.68f, 0.31f, 0.13f, 0.85f));
-                glow.SetFloat(ShaderUtilities.ID_UnderlayDilate, 0.18f);
-                glow.SetFloat(ShaderUtilities.ID_UnderlaySoftness, 0.48f);
-                logo.UpdateMeshPadding();
-                var lines = logo.text.Split(new[] { '\r', '\n' }, System.StringSplitOptions.RemoveEmptyEntries);
-                if (lines.Length == 2)
-                    logo.text = $"<size=20>{lines[0]}</size>\n{lines[1]}";
-                var column = (RectTransform)heading.parent;
-                column.anchoredPosition = new Vector2(24, -12);
-                column.GetComponent<VerticalLayoutGroup>().spacing = 5;
-                var menu = column.Find("MenuBox");
-                menu.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(14, 14, 10, 10);
-                Mark(menu, LanternMark.Weave, "Woven menu trim", new Vector2(1, 1), new Vector2(-26, -17), 24);
-                Mark(column, LanternMark.Parol, "Wordmark parol", new Vector2(0, 1), new Vector2(301, -23), 40);
-                var plate = UiKit.Box(column, "Wordmark plaque", 1.3f);
-                plate.raycastTarget = false;
-                plate.transform.Find("BrassInlay").gameObject.SetActive(false);
-                plate.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
-                plate.rectTransform.anchorMin = new Vector2(0, 1);
-                plate.rectTransform.anchorMax = Vector2.one;
-                plate.rectTransform.offsetMin = new Vector2(-11, -109);
-                plate.rectTransform.offsetMax = new Vector2(0, 7);
-                plate.transform.SetAsFirstSibling();
-            }
-            if (flow.title.transform.Find("Footer") is RectTransform footer)
-            {
-                var label = footer.GetComponent<TextMeshProUGUI>();
-                label.fontSize = 17;
-                label.color = theme.text;
-                UiKit.Place(footer, new Vector2(1, 0), new Vector2(1, 0),
-                    new Vector2(-14, 12), new Vector2(415, 29));
-                var shade = UiKit.Box(footer.parent, "Footer contrast", 2.4f);
-                shade.raycastTarget = false;
-                shade.transform.Find("BrassInlay").gameObject.SetActive(false);
-                UiKit.Place(shade.rectTransform, footer.anchorMin, footer.pivot, footer.anchoredPosition,
-                    footer.sizeDelta);
-                shade.transform.SetSiblingIndex(footer.GetSiblingIndex());
-            }
+            StyleHeading(flow.difficulty);
+            StyleHeading(flow.howTo);
+            StyleHeading(flow.credits);
             foreach (var root in flow.gameObject.scene.GetRootGameObjects())
             {
                 if (root.name != "Background" || !root.TryGetComponent(out SpriteRenderer backdrop)) continue;
@@ -159,6 +118,20 @@ namespace Skp.Preview
                 backdrop.color = Color.white;
                 Grade(backdrop, 1);
             }
+        }
+
+        void StyleHeading(UiScreen screen)
+        {
+            if (screen == null) return;
+            var item = screen.transform.Find("Heading");
+            if (item == null || !item.TryGetComponent<TextMeshProUGUI>(out var heading)) return;
+            Display(heading, 27);
+            heading.color = theme.goldBright;
+            if (theme.ornamentalDivider == null) return;
+            var size = new Vector2(230, 230 * theme.ornamentalDivider.rect.height / theme.ornamentalDivider.rect.width);
+            var divider = UiKit.Picture(screen.transform, "Ornamental divider", theme.ornamentalDivider, size);
+            UiKit.Place(divider.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 0.5f),
+                new Vector2(0, -63), size);
         }
 
         void StyleMap(MapController map)
@@ -349,6 +322,7 @@ namespace Skp.Preview
 
         void StyleModal(UiScreen screen)
         {
+            if (screen == null) return;
             if (screen.transform.Find("Scrim") is RectTransform scrim)
             {
                 // The content remains inside the safe area. Only the dimmer reaches the screen edges.

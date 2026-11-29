@@ -1,0 +1,648 @@
+{
+  "Divider_Top": {
+    "file": "Assets/UI/Pinto_UI_Refresh/Shared/Divider_Top.png",
+    "texture_size": [
+      467,
+      40
+    ],
+    "reused": true,
+    "intended_use": "CharacterSelect / Credits / Difficulty / HowToPlay"
+  },
+  "Divider_Bottom": {
+    "file": "Assets/UI/Pinto_UI_Refresh/Shared/Divider_Bottom.png",
+    "texture_size": [
+      352,
+      53
+    ],
+    "reused": true,
+    "intended_use": "CharacterSelect"
+  },
+  "Selected_Button_Blank": {
+    "file": "Assets/UI/Pinto_UI_Refresh/Shared/Selected_Button_Blank.png",
+    "texture_size": [
+      489,
+      124
+    ],
+    "reused": true,
+    "intended_use": "CharacterSelect / Difficulty / HowToPlay"
+  },
+  "Icon_Credits": {
+    "file": "Assets/UI/Pinto_UI_Refresh/Shared/Icon_Credits.png",
+    "texture_size": [
+      49,
+      49
+    ],
+    "reused": true,
+    "intended_use": "Reusable optional UI artwork"
+  },
+  "Icon_How_To_Play": {
+    "file": "Assets/UI/Pinto_UI_Refresh/Shared/Icon_How_To_Play.png",
+    "texture_size": [
+      49,
+      46
+    ],
+    "reused": true,
+    "intended_use": "Reusable optional UI artwork"
+  },
+  "Icon_New_Journey": {
+    "file": "Assets/UI/Pinto_UI_Refresh/Shared/Icon_New_Journey.png",
+    "texture_size": [
+      49,
+      66
+    ],
+    "reused": true,
+    "intended_use": "Reusable optional UI artwork"
+  },
+  "Panel_Wide": {
+    "file": "Assets/UI/Pinto_UI_Refresh/HowToPlay/Panel_Wide.png",
+    "logical_size": [
+      1370,
+      690
+    ],
+    "texture_size": [
+      2740,
+      1380
+    ],
+    "intended_use": "HowToPlay"
+  },
+  "Panel_Medium": {
+    "file": "Assets/UI/Pinto_UI_Refresh/Difficulty/Panel_Medium.png",
+    "logical_size": [
+      1090,
+      735
+    ],
+    "texture_size": [
+      2180,
+      1470
+    ],
+    "intended_use": "Difficulty"
+  },
+  "Portrait_Card": {
+    "file": "Assets/UI/Pinto_UI_Refresh/CharacterSelect/Portrait_Card.png",
+    "logical_size": [
+      350,
+      450
+    ],
+    "texture_size": [
+      700,
+      900
+    ],
+    "intended_use": "CharacterSelect"
+  },
+  "Portrait_Card_Selected": {
+    "file": "Assets/UI/Pinto_UI_Refresh/CharacterSelect/Portrait_Card_Selected.png",
+    "logical_size": [
+      350,
+      450
+    ],
+    "texture_size": [
+      700,
+      900
+    ],
+    "intended_use": "CharacterSelect"
+  },
+  "Panel_Credits": {
+    "file": "Assets/UI/Pinto_UI_Refresh/Credits/Panel_Credits.png",
+    "logical_size": [
+      1370,
+      810
+    ],
+    "texture_size": [
+      2740,
+      1620
+    ],
+    "intended_use": "Credits"
+  },
+  "Button_Normal": {
+    "file": "Assets/UI/Pinto_UI_Refresh/Shared/Button_Normal.png",
+    "logical_size": [
+      410,
+      86
+    ],
+    "texture_size": [
+      820,
+      172
+    ],
+    "intended_use": "CharacterSelect / Difficulty / HowToPlay"
+  },
+  "Button_Selected": {
+    "file": "Assets/UI/Pinto_UI_Refresh/Shared/Button_Selected.png",
+    "logical_size": [
+      410,
+      86
+    ],
+    "texture_size": [
+      820,
+      172
+    ],
+    "intended_use": "Reusable optional UI artwork"
+  },
+  "Button_Small": {
+    "file": "Assets/UI/Pinto_UI_Refresh/Shared/Button_Small.png",
+    "logical_size": [
+      230,
+      76
+    ],
+    "texture_size": [
+      460,
+      152
+    ],
+    "intended_use": "CharacterSelect / Credits / Difficulty / HowToPlay"
+  },
+  "Button_Small_Selected": {
+    "file": "Assets/UI/Pinto_UI_Refresh/Shared/Button_Small_Selected.png",
+    "logical_size": [
+      230,
+      76
+    ],
+    "texture_size": [
+      460,
+      152
+    ],
+    "intended_use": "Reusable optional UI artwork"
+  },
+  "Panel_9Slice": {
+    "file": "Assets/UI/Pinto_UI_Refresh/Shared/Panel_9Slice.png",
+    "logical_size": [
+      360,
+      360
+    ],
+    "texture_size": [
+      720,
+      720
+    ],
+    "intended_use": "Reusable optional UI artwork"
+  },
+  "Header_Ornament": {
+    "file": "Assets/UI/Pinto_UI_Refresh/Shared/Header_Ornament.png",
+    "logical_size": [
+      720,
+      112
+    ],
+    "texture_size": [
+      1440,
+      224
+    ],
+    "intended_use": "CharacterSelect / Credits / Difficulty / HowToPlay"
+  },
+  "Divider_Woven": {
+    "file": "Assets/UI/Pinto_UI_Refresh/Shared/Divider_Woven.png",
+    "logical_size": [
+      650,
+      32
+    ],
+    "texture_size": [
+      1300,
+      64
+    ],
+    "intended_use": "Credits / Difficulty / HowToPlay"
+  },
+  "Icon_Back": {
+    "file": "Assets/UI/Pinto_UI_Refresh/Shared/Icon_Back.png",
+    "logical_size": [
+      96,
+      96
+    ],
+    "texture_size": [
+      192,
+      192
+    ],
+    "intended_use": "CharacterSelect / Credits / Difficulty / HowToPlay"
+  },
+  "Icon_Next": {
+    "file": "Assets/UI/Pinto_UI_Refresh/Shared/Icon_Next.png",
+    "logical_size": [
+      96,
+      96
+    ],
+    "texture_size": [
+      192,
+      192
+    ],
+    "intended_use": "HowToPlay"
+  },
+  "Icon_Lock": {
+    "file": "Assets/UI/Pinto_UI_Refresh/Shared/Icon_Lock.png",
+    "logical_size": [
+      96,
+      96
+    ],
+    "texture_size": [
+      192,
+      192
+    ],
+    "intended_use": "Difficulty"
+  },
+  "Icon_Story": {
+    "file": "Assets/UI/Pinto_UI_Refresh/Difficulty/Icon_Story.png",
+    "logical_size": [
+      96,
+      96
+    ],
+    "texture_size": [
+      192,
+      192
+    ],
+    "intended_use": "Difficulty"
+  },
+  "Icon_Standard": {
+    "file": "Assets/UI/Pinto_UI_Refresh/Difficulty/Icon_Standard.png",
+    "logical_size": [
+      96,
+      96
+    ],
+    "texture_size": [
+      192,
+      192
+    ],
+    "intended_use": "Difficulty"
+  },
+  "Icon_Nightmare": {
+    "file": "Assets/UI/Pinto_UI_Refresh/Difficulty/Icon_Nightmare.png",
+    "logical_size": [
+      96,
+      96
+    ],
+    "texture_size": [
+      192,
+      192
+    ],
+    "intended_use": "Difficulty"
+  },
+  "Icon_Endless": {
+    "file": "Assets/UI/Pinto_UI_Refresh/Shared/Icon_Endless.png",
+    "logical_size": [
+      96,
+      96
+    ],
+    "texture_size": [
+      192,
+      192
+    ],
+    "intended_use": "Reusable optional UI artwork"
+  },
+  "Icon_Lantern": {
+    "file": "Assets/UI/Pinto_UI_Refresh/HowToPlay/Icon_Lantern.png",
+    "logical_size": [
+      96,
+      96
+    ],
+    "texture_size": [
+      192,
+      192
+    ],
+    "intended_use": "HowToPlay"
+  },
+  "Icon_Door": {
+    "file": "Assets/UI/Pinto_UI_Refresh/HowToPlay/Icon_Door.png",
+    "logical_size": [
+      96,
+      96
+    ],
+    "texture_size": [
+      192,
+      192
+    ],
+    "intended_use": "HowToPlay"
+  },
+  "Icon_Gravity": {
+    "file": "Assets/UI/Pinto_UI_Refresh/HowToPlay/Icon_Gravity.png",
+    "logical_size": [
+      96,
+      96
+    ],
+    "texture_size": [
+      192,
+      192
+    ],
+    "intended_use": "HowToPlay"
+  },
+  "Icon_Leaf": {
+    "file": "Assets/UI/Pinto_UI_Refresh/Credits/Icon_Leaf.png",
+    "logical_size": [
+      96,
+      96
+    ],
+    "texture_size": [
+      192,
+      192
+    ],
+    "intended_use": "Credits"
+  },
+  "Icon_Music": {
+    "file": "Assets/UI/Pinto_UI_Refresh/Credits/Icon_Music.png",
+    "logical_size": [
+      96,
+      96
+    ],
+    "texture_size": [
+      192,
+      192
+    ],
+    "intended_use": "Credits"
+  },
+  "Icon_Team": {
+    "file": "Assets/UI/Pinto_UI_Refresh/Credits/Icon_Team.png",
+    "logical_size": [
+      96,
+      96
+    ],
+    "texture_size": [
+      192,
+      192
+    ],
+    "intended_use": "Credits"
+  },
+  "Icon_License": {
+    "file": "Assets/UI/Pinto_UI_Refresh/Credits/Icon_License.png",
+    "logical_size": [
+      96,
+      96
+    ],
+    "texture_size": [
+      192,
+      192
+    ],
+    "intended_use": "Credits"
+  },
+  "Text_Character": {
+    "file": "Assets/UI/Pinto_UI_Refresh/CharacterSelect/Text_Character.png",
+    "texture_size": [
+      1727,
+      103
+    ],
+    "logical_size": [
+      863.5,
+      51.5
+    ],
+    "text": "WHO CARRIES THE PAROL?",
+    "intended_use": "CharacterSelect"
+  },
+  "Text_Difficulty": {
+    "file": "Assets/UI/Pinto_UI_Refresh/Difficulty/Text_Difficulty.png",
+    "texture_size": [
+      1506,
+      107
+    ],
+    "logical_size": [
+      753.0,
+      53.5
+    ],
+    "text": "CHOOSE YOUR NIGHT",
+    "intended_use": "Difficulty"
+  },
+  "Text_HowTo": {
+    "file": "Assets/UI/Pinto_UI_Refresh/HowToPlay/Text_HowTo.png",
+    "texture_size": [
+      971,
+      107
+    ],
+    "logical_size": [
+      485.5,
+      53.5
+    ],
+    "text": "HOW TO PLAY",
+    "intended_use": "HowToPlay"
+  },
+  "Text_Credits": {
+    "file": "Assets/UI/Pinto_UI_Refresh/Credits/Text_Credits.png",
+    "texture_size": [
+      626,
+      113
+    ],
+    "logical_size": [
+      313.0,
+      56.5
+    ],
+    "text": "CREDITS",
+    "intended_use": "Credits"
+  },
+  "Text_Boy": {
+    "file": "Assets/UI/Pinto_UI_Refresh/CharacterSelect/Text_Boy.png",
+    "texture_size": [
+      183,
+      67
+    ],
+    "logical_size": [
+      91.5,
+      33.5
+    ],
+    "text": "BOY",
+    "intended_use": "CharacterSelect"
+  },
+  "Text_Girl": {
+    "file": "Assets/UI/Pinto_UI_Refresh/CharacterSelect/Text_Girl.png",
+    "texture_size": [
+      214,
+      67
+    ],
+    "logical_size": [
+      107.0,
+      33.5
+    ],
+    "text": "GIRL",
+    "intended_use": "CharacterSelect"
+  },
+  "Text_Story": {
+    "file": "Assets/UI/Pinto_UI_Refresh/Difficulty/Text_Story.png",
+    "texture_size": [
+      270,
+      65
+    ],
+    "logical_size": [
+      135.0,
+      32.5
+    ],
+    "text": "STORY",
+    "intended_use": "Difficulty"
+  },
+  "Text_Standard": {
+    "file": "Assets/UI/Pinto_UI_Refresh/Difficulty/Text_Standard.png",
+    "texture_size": [
+      440,
+      65
+    ],
+    "logical_size": [
+      220.0,
+      32.5
+    ],
+    "text": "STANDARD",
+    "intended_use": "Difficulty"
+  },
+  "Text_Nightmare": {
+    "file": "Assets/UI/Pinto_UI_Refresh/Difficulty/Text_Nightmare.png",
+    "texture_size": [
+      500,
+      65
+    ],
+    "logical_size": [
+      250.0,
+      32.5
+    ],
+    "text": "NIGHTMARE",
+    "intended_use": "Difficulty"
+  },
+  "Text_Endless": {
+    "file": "Assets/UI/Pinto_UI_Refresh/Difficulty/Text_Endless.png",
+    "texture_size": [
+      799,
+      62
+    ],
+    "logical_size": [
+      399.5,
+      31.0
+    ],
+    "text": "ENDLESS NIGHTMARE",
+    "intended_use": "Difficulty"
+  },
+  "Text_Back": {
+    "file": "Assets/UI/Pinto_UI_Refresh/Shared/Text_Back.png",
+    "texture_size": [
+      201,
+      58
+    ],
+    "logical_size": [
+      100.5,
+      29.0
+    ],
+    "text": "BACK",
+    "intended_use": "CharacterSelect / Credits / Difficulty / HowToPlay"
+  },
+  "Text_Prev": {
+    "file": "Assets/UI/Pinto_UI_Refresh/HowToPlay/Text_Prev.png",
+    "texture_size": [
+      184,
+      57
+    ],
+    "logical_size": [
+      92.0,
+      28.5
+    ],
+    "text": "PREV",
+    "intended_use": "HowToPlay"
+  },
+  "Text_Next": {
+    "file": "Assets/UI/Pinto_UI_Refresh/HowToPlay/Text_Next.png",
+    "texture_size": [
+      213,
+      60
+    ],
+    "logical_size": [
+      106.5,
+      30.0
+    ],
+    "text": "NEXT",
+    "intended_use": "HowToPlay"
+  },
+  "Text_Team": {
+    "file": "Assets/UI/Pinto_UI_Refresh/Credits/Text_Team.png",
+    "texture_size": [
+      809,
+      61
+    ],
+    "logical_size": [
+      404.5,
+      30.5
+    ],
+    "text": "PANGKAT PAROL / CSEL",
+    "intended_use": "Credits"
+  },
+  "Text_Art": {
+    "file": "Assets/UI/Pinto_UI_Refresh/Credits/Text_Art.png",
+    "texture_size": [
+      474,
+      58
+    ],
+    "logical_size": [
+      237.0,
+      29.0
+    ],
+    "text": "ASSETS & ART",
+    "intended_use": "Credits"
+  },
+  "Text_Music": {
+    "file": "Assets/UI/Pinto_UI_Refresh/Credits/Text_Music.png",
+    "texture_size": [
+      541,
+      56
+    ],
+    "logical_size": [
+      270.5,
+      28.0
+    ],
+    "text": "MUSIC & AUDIO",
+    "intended_use": "Credits"
+  },
+  "Text_License": {
+    "file": "Assets/UI/Pinto_UI_Refresh/Credits/Text_License.png",
+    "texture_size": [
+      328,
+      56
+    ],
+    "logical_size": [
+      164.0,
+      28.0
+    ],
+    "text": "LICENSES",
+    "intended_use": "Credits"
+  },
+  "Text_Waking": {
+    "file": "Assets/UI/Pinto_UI_Refresh/HowToPlay/Text_Waking.png",
+    "texture_size": [
+      773,
+      62
+    ],
+    "logical_size": [
+      386.5,
+      31.0
+    ],
+    "text": "THE WAKING WORLD",
+    "intended_use": "HowToPlay"
+  },
+  "Text_Spirit": {
+    "file": "Assets/UI/Pinto_UI_Refresh/HowToPlay/Text_Spirit.png",
+    "texture_size": [
+      462,
+      62
+    ],
+    "logical_size": [
+      231.0,
+      31.0
+    ],
+    "text": "TEAL DOORS",
+    "intended_use": "HowToPlay"
+  },
+  "Text_Gravity": {
+    "file": "Assets/UI/Pinto_UI_Refresh/HowToPlay/Text_Gravity.png",
+    "texture_size": [
+      545,
+      62
+    ],
+    "logical_size": [
+      272.5,
+      31.0
+    ],
+    "text": "VIOLET DOORS",
+    "intended_use": "HowToPlay"
+  },
+  "Portrait_Boy_Preview": {
+    "file": "Previews/Portrait_References/Portrait_Boy_Preview.png",
+    "texture_size": [
+      147,
+      179
+    ],
+    "preview_only": true,
+    "note": "Use original Unity character sprite instead of this screenshot extraction.",
+    "intended_use": "Preview only; use original Unity portrait"
+  },
+  "Portrait_Girl_Preview": {
+    "file": "Previews/Portrait_References/Portrait_Girl_Preview.png",
+    "texture_size": [
+      159,
+      180
+    ],
+    "preview_only": true,
+    "note": "Use original Unity character sprite instead of this screenshot extraction.",
+    "intended_use": "Preview only; use original Unity portrait"
+  }
+}

@@ -1,0 +1,158 @@
+{
+  "Separator_3.png": {
+    "width": 353,
+    "height": 7
+  },
+  "Title_Logo.png": {
+    "width": 528,
+    "height": 288
+  },
+  "Icon_Credits.png": {
+    "width": 49,
+    "height": 49
+  },
+  "Separator_2.png": {
+    "width": 353,
+    "height": 7
+  },
+  "Icon_Continue.png": {
+    "width": 49,
+    "height": 41
+  },
+  "Label_How_To_Play.png": {
+    "width": 225,
+    "height": 39
+  },
+  "Icon_How_To_Play.png": {
+    "width": 49,
+    "height": 46
+  },
+  "Separator_1.png": {
+    "width": 353,
+    "height": 7
+  },
+  "Label_Level_Map.png": {
+    "width": 194,
+    "height": 35
+  },
+  "Divider_Bottom.png": {
+    "width": 352,
+    "height": 53
+  },
+  "Selected_New_Journey_Exact.png": {
+    "width": 489,
+    "height": 124
+  },
+  "Icon_New_Journey.png": {
+    "width": 49,
+    "height": 66
+  },
+  "Icon_Level_Map.png": {
+    "width": 49,
+    "height": 48
+  },
+  "Label_Credits.png": {
+    "width": 153,
+    "height": 38
+  },
+  "Separator_5.png": {
+    "width": 353,
+    "height": 7
+  },
+  "Selected_Button_Blank.png": {
+    "width": 489,
+    "height": 124
+  },
+  "Divider_Top.png": {
+    "width": 467,
+    "height": 40
+  },
+  "Icon_Settings.png": {
+    "width": 49,
+    "height": 48
+  },
+  "Separator_4.png": {
+    "width": 353,
+    "height": 7
+  },
+  "Label_Continue.png": {
+    "width": 178,
+    "height": 41
+  },
+  "Label_Settings.png": {
+    "width": 171,
+    "height": 38
+  },
+  "Label_New_Journey.png": {
+    "width": 257,
+    "height": 41
+  },
+  "Main_Menu_States/Level_Map_Selected.png": {
+    "width": 489,
+    "height": 124
+  },
+  "Main_Menu_States/Continue_Selected.png": {
+    "width": 489,
+    "height": 124
+  },
+  "Main_Menu_States/New_Journey_Selected.png": {
+    "width": 489,
+    "height": 124
+  },
+  "Main_Menu_States/Credits_Unselected.png": {
+    "width": 489,
+    "height": 124
+  },
+  "Main_Menu_States/How_To_Play_Selected.png": {
+    "width": 489,
+    "height": 124
+  },
+  "Main_Menu_States/Credits_Selected.png": {
+    "width": 489,
+    "height": 124
+  },
+  "Main_Menu_States/New_Journey_Unselected.png": {
+    "width": 489,
+    "height": 124
+  },
+  "Main_Menu_States/How_To_Play_Unselected.png": {
+    "width": 489,
+    "height": 124
+  },
+  "Main_Menu_States/Continue_Unselected.png": {
+    "width": 489,
+    "height": 124
+  },
+  "Main_Menu_States/Settings_Selected.png": {
+    "width": 489,
+    "height": 124
+  },
+  "Main_Menu_States/Level_Map_Unselected.png": {
+    "width": 489,
+    "height": 124
+  },
+  "Main_Menu_States/Settings_Unselected.png": {
+    "width": 489,
+    "height": 124
+  },
+  "Main_Menu_States/Menu_Separator_1.png": {
+    "width": 353,
+    "height": 7
+  },
+  "Main_Menu_States/Menu_Separator_2.png": {
+    "width": 353,
+    "height": 7
+  },
+  "Main_Menu_States/Menu_Separator_3.png": {
+    "width": 353,
+    "height": 7
+  },
+  "Main_Menu_States/Menu_Separator_4.png": {
+    "width": 353,
+    "height": 7
+  },
+  "Main_Menu_States/Menu_Separator_5.png": {
+    "width": 353,
+    "height": 7
+  }
+}

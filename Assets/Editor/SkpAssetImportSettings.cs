@@ -16,6 +16,12 @@ public class SkpAssetImportSettings : AssetPostprocessor
 
     void OnPreprocessTexture()
     {
+        if (assetPath.StartsWith(SkpTitleArtwork.Sprites) && assetPath.EndsWith(".png"))
+        {
+            var importer = (TextureImporter)assetImporter;
+            ImportTitleSprite(importer);
+            return;
+        }
         if (!assetPath.StartsWith("Assets/Art/") || assetPath.StartsWith("Assets/Art/Smooth/")) return;
         var ti = (TextureImporter)assetImporter;
         // Keep source-specific PPU/pivots while applying the shared sampling rules, including unused source references.
@@ -51,6 +57,26 @@ public class SkpAssetImportSettings : AssetPostprocessor
         ti.SetTextureSettings(settings);
 
         ti.spriteBorder = BorderFor(n);
+    }
+
+    static void ImportTitleSprite(TextureImporter importer)
+    {
+        importer.textureType = TextureImporterType.Sprite;
+        importer.spriteImportMode = SpriteImportMode.Single;
+        importer.alphaIsTransparency = true;
+        importer.filterMode = FilterMode.Bilinear;
+        importer.textureCompression = TextureImporterCompression.Uncompressed;
+        importer.mipmapEnabled = false;
+        importer.wrapMode = TextureWrapMode.Clamp;
+        importer.npotScale = TextureImporterNPOTScale.None;
+        importer.maxTextureSize = 2048;
+        importer.isReadable = false;
+
+        var settings = new TextureImporterSettings();
+        importer.ReadTextureSettings(settings);
+        settings.spriteMeshType = SpriteMeshType.FullRect;
+        settings.spriteExtrude = 0;
+        importer.SetTextureSettings(settings);
     }
 
     public static bool IsCharacter(string n)

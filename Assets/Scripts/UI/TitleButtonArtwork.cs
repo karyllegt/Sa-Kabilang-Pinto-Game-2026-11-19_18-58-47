@@ -1,0 +1,21 @@
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Skp.UI
+{
+    /// <summary>Sprite pair for a title row. The Button retains its normal input and callbacks.</summary>
+    public sealed class TitleButtonArtwork : MonoBehaviour
+    {
+        public MainMenuSelectionController controller;
+        public Image image, hitArea;
+        public Sprite selected, unselected;
+
+        public void Show(bool available, bool highlighted)
+        {
+            if (image == null) return;
+            image.sprite = available && highlighted ? selected : unselected;
+            image.color = new Color(1f, 1f, 1f, available ? 1f : 0.46f);
+            if (hitArea != null) hitArea.raycastTarget = available;
+        }
+    }
+}
