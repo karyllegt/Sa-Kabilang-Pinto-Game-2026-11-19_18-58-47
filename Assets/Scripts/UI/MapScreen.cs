@@ -20,8 +20,26 @@ namespace Skp.UI
         public TextMeshProUGUI act, levelName, levelSub;
         public RectTransform topBar, infoPanel;
         public MapTapArea tapArea;
+        internal TextMeshProUGUI actNumber;
+        internal Image difficultyIcon;
+        internal RectTransform titleShade;
 
         public Action BackRequested;
+
+        void OnRectTransformDimensionsChange()
+        {
+            if (Application.isPlaying && actNumber != null)
+                FitActHeading(((RectTransform)transform).rect.width < 860);
+        }
+
+        internal void FitActHeading(bool narrow)
+        {
+            var heading = (RectTransform)act.transform.parent;
+            heading.anchoredPosition = new Vector2(0, narrow ? -59 : -1);
+            // The centered heading clears the right-hand buttons at wider sizes.
+            heading.sizeDelta = new Vector2(narrow ? -24 : -626, 79);
+            titleShade.offsetMin = new Vector2(0, narrow ? -320 : -136);
+        }
 
         public static MapScreen Build(Transform parent)
         {

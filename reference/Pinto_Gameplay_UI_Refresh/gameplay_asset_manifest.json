@@ -1,0 +1,403 @@
+{
+  "reference_canvas": [
+    960,
+    540
+  ],
+  "sprite_borders_order": "left,bottom,right,top",
+  "assets": [
+    {
+      "path": "Assets/UI/Pinto_UI_Refresh/Shared/Button_Normal.png",
+      "size_px": [
+        820,
+        172
+      ],
+      "intended_use": "Existing shared art; reuse same Unity asset/GUID if already imported.",
+      "existing_shared": true,
+      "sha256": "663d935a5785355037cdb32fa03b17ed6db80a0b6a4fe461c24cd73c0d52ca1a"
+    },
+    {
+      "path": "Assets/UI/Pinto_UI_Refresh/Shared/Button_Selected.png",
+      "size_px": [
+        820,
+        172
+      ],
+      "intended_use": "Existing shared art; reuse same Unity asset/GUID if already imported.",
+      "existing_shared": true,
+      "sha256": "920f6667cd5c40d22a46ef2b601c5dda0a67154cec7891252db2136c7c4fb5c2"
+    },
+    {
+      "path": "Assets/UI/Pinto_UI_Refresh/Shared/Button_Small.png",
+      "size_px": [
+        460,
+        152
+      ],
+      "intended_use": "Existing shared art; reuse same Unity asset/GUID if already imported.",
+      "existing_shared": true,
+      "sha256": "e04c6e9790f2422f1814388a58d633dd6b2e65a8691320e4674a040774ab7229"
+    },
+    {
+      "path": "Assets/UI/Pinto_UI_Refresh/Shared/Button_Small_Selected.png",
+      "size_px": [
+        460,
+        152
+      ],
+      "intended_use": "Existing shared art; reuse same Unity asset/GUID if already imported.",
+      "existing_shared": true,
+      "sha256": "44d0b3132b16c5738f66d2e4c5d5761412fbf17c9ff878855028212ac2cd0cae"
+    },
+    {
+      "path": "Assets/UI/Pinto_UI_Refresh/Shared/Icon_Credits.png",
+      "size_px": [
+        49,
+        49
+      ],
+      "intended_use": "Existing shared art; reuse same Unity asset/GUID if already imported.",
+      "existing_shared": true,
+      "sha256": "6004382fd440806f6d85f8f8737a26f6a7fc610895ba6d6b6c218ba809725b77"
+    },
+    {
+      "path": "Assets/UI/Pinto_UI_Refresh/Shared/Divider_Woven.png",
+      "size_px": [
+        1300,
+        64
+      ],
+      "intended_use": "Existing shared art; reuse same Unity asset/GUID if already imported.",
+      "existing_shared": true,
+      "sha256": "bf440344964dce6590d48e5c58692701ef4b50f9a2baa18c596a1054f8415c22"
+    },
+    {
+      "path": "Assets/UI/Pinto_UI_Refresh/Shared/Icon_New_Journey.png",
+      "size_px": [
+        49,
+        66
+      ],
+      "intended_use": "Existing shared art; reuse same Unity asset/GUID if already imported.",
+      "existing_shared": true,
+      "sha256": "172962698035d1e72166bd09ded53ac30c902a130b47cf3cc38fda6062f99566"
+    },
+    {
+      "path": "Assets/UI/Pinto_UI_Refresh/Shared/Panel_9Slice.png",
+      "size_px": [
+        720,
+        720
+      ],
+      "intended_use": "Existing shared art; reuse same Unity asset/GUID if already imported.",
+      "existing_shared": true,
+      "sha256": "f4549ca83c80a157f7ed6abb1b271570f9ea24db4dbb9931fb696546a705752d"
+    },
+    {
+      "path": "Assets/UI/Pinto_UI_Refresh/Shared/Button_Pressed.png",
+      "size_px": [
+        820,
+        172
+      ],
+      "intended_use": "Same geometry as existing normal/selected button family"
+    },
+    {
+      "path": "Assets/UI/Pinto_UI_Refresh/Shared/Button_Small_Pressed.png",
+      "size_px": [
+        460,
+        152
+      ],
+      "intended_use": "Same geometry as existing normal/selected button family"
+    },
+    {
+      "path": "Assets/UI/Pinto_UI_Refresh/Shared/Button_Disabled.png",
+      "size_px": [
+        820,
+        172
+      ],
+      "intended_use": "Same geometry as existing normal/selected button family"
+    },
+    {
+      "path": "Assets/UI/Pinto_UI_Refresh/Shared/Button_Small_Disabled.png",
+      "size_px": [
+        460,
+        152
+      ],
+      "intended_use": "Same geometry as existing normal/selected button family"
+    },
+    {
+      "path": "Assets/UI/Pinto_UI_Refresh/Shared/Panel_Minimal_9Slice.png",
+      "size_px": [
+        256,
+        128
+      ],
+      "intended_use": "Minimal gold/plum panel for all HUD text containers, dialogue, objective, hints, confirmations",
+      "sprite_border_px_LBRT": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "render": "Sliced",
+      "ornaments": "add separately as needed"
+    },
+    {
+      "path": "Assets/UI/Pinto_UI_Refresh/Shared/Control_Frame_Normal.png",
+      "size_px": [
+        192,
+        192
+      ],
+      "intended_use": "Reusable square skill/control button background; overlay icon and cooldown separately",
+      "sprite_border_px_LBRT": [
+        32,
+        32,
+        32,
+        32
+      ]
+    },
+    {
+      "path": "Assets/UI/Pinto_UI_Refresh/Shared/Control_Frame_Selected.png",
+      "size_px": [
+        192,
+        192
+      ],
+      "intended_use": "Reusable square skill/control button background; overlay icon and cooldown separately",
+      "sprite_border_px_LBRT": [
+        32,
+        32,
+        32,
+        32
+      ]
+    },
+    {
+      "path": "Assets/UI/Pinto_UI_Refresh/Shared/Control_Frame_Pressed.png",
+      "size_px": [
+        192,
+        192
+      ],
+      "intended_use": "Reusable square skill/control button background; overlay icon and cooldown separately",
+      "sprite_border_px_LBRT": [
+        32,
+        32,
+        32,
+        32
+      ]
+    },
+    {
+      "path": "Assets/UI/Pinto_UI_Refresh/Shared/Control_Frame_Disabled.png",
+      "size_px": [
+        192,
+        192
+      ],
+      "intended_use": "Reusable square skill/control button background; overlay icon and cooldown separately",
+      "sprite_border_px_LBRT": [
+        32,
+        32,
+        32,
+        32
+      ]
+    },
+    {
+      "path": "Assets/UI/Pinto_UI_Refresh/Shared/Window_Fantasy_9Slice.png",
+      "size_px": [
+        384,
+        384
+      ],
+      "intended_use": "Pause window, settings modal, confirmation and game over; attach decorative ornaments separately",
+      "sprite_border_px_LBRT": [
+        64,
+        64,
+        64,
+        64
+      ]
+    },
+    {
+      "path": "Assets/UI/Pinto_UI_Refresh/Shared/Ornament_Leaf.png",
+      "size_px": [
+        192,
+        160
+      ],
+      "intended_use": "Independent decorative overlay; do not bake into panel"
+    },
+    {
+      "path": "Assets/UI/Pinto_UI_Refresh/Shared/Ornament_Diamond.png",
+      "size_px": [
+        192,
+        160
+      ],
+      "intended_use": "Independent decorative overlay; do not bake into panel"
+    },
+    {
+      "path": "Assets/UI/Pinto_UI_Refresh/Shared/Ornament_Star_Left.png",
+      "size_px": [
+        256,
+        128
+      ],
+      "intended_use": "Independent decorative overlay; do not bake into panel"
+    },
+    {
+      "path": "Assets/UI/Pinto_UI_Refresh/Shared/Ornament_Star_Right.png",
+      "size_px": [
+        256,
+        128
+      ],
+      "intended_use": "Independent decorative overlay; do not bake into panel"
+    },
+    {
+      "path": "Assets/UI/Pinto_UI_Refresh/Gameplay/Icon_Skill_Veil.png",
+      "size_px": [
+        256,
+        256
+      ],
+      "intended_use": "Skill icon layered above shared Control_Frame; keep existing binding and effect"
+    },
+    {
+      "path": "Assets/UI/Pinto_UI_Refresh/Gameplay/Icon_Skill_Bolt.png",
+      "size_px": [
+        256,
+        256
+      ],
+      "intended_use": "Skill icon layered above shared Control_Frame; keep existing binding and effect"
+    },
+    {
+      "path": "Assets/UI/Pinto_UI_Refresh/Gameplay/Icon_Skill_Feathers.png",
+      "size_px": [
+        256,
+        256
+      ],
+      "intended_use": "Skill icon layered above shared Control_Frame; keep existing binding and effect"
+    },
+    {
+      "path": "Assets/UI/Pinto_UI_Refresh/Gameplay/Icon_Skill_Dash.png",
+      "size_px": [
+        256,
+        256
+      ],
+      "intended_use": "Skill icon layered above shared Control_Frame; keep existing binding and effect"
+    },
+    {
+      "path": "Assets/UI/Pinto_UI_Refresh/Gameplay/Heart_Full.png",
+      "size_px": [
+        192,
+        192
+      ],
+      "intended_use": "Repeat one heart sprite for each vitality slot; swap full/empty"
+    },
+    {
+      "path": "Assets/UI/Pinto_UI_Refresh/Gameplay/Heart_Empty.png",
+      "size_px": [
+        192,
+        192
+      ],
+      "intended_use": "Repeat one heart sprite for each vitality slot; swap full/empty"
+    },
+    {
+      "path": "Assets/UI/Pinto_UI_Refresh/Gameplay/Icon_Pause.png",
+      "size_px": [
+        128,
+        128
+      ],
+      "intended_use": "Overlay on small button sprite or Control_Frame"
+    },
+    {
+      "path": "Assets/UI/Pinto_UI_Refresh/Gameplay/Flame_Frame.png",
+      "size_px": [
+        768,
+        96
+      ],
+      "intended_use": "Ornate flame meter outer frame, retain fixed aspect; place track/fill and flame icon separately",
+      "track_rect_px": [
+        110,
+        17,
+        590,
+        62
+      ],
+      "icon_rect_px": [
+        57,
+        18,
+        43,
+        60
+      ]
+    },
+    {
+      "path": "Assets/UI/Pinto_UI_Refresh/Gameplay/Flame_Track.png",
+      "size_px": [
+        640,
+        72
+      ],
+      "intended_use": "Empty flame track, fixed bounds under fill"
+    },
+    {
+      "path": "Assets/UI/Pinto_UI_Refresh/Gameplay/Flame_Fill.png",
+      "size_px": [
+        640,
+        72
+      ],
+      "intended_use": "Unity Image Filled/Horizontal, origin Left, fillAmount = normalized value; clip within track"
+    },
+    {
+      "path": "Assets/UI/Pinto_UI_Refresh/Gameplay/Icon_Flame.png",
+      "size_px": [
+        128,
+        128
+      ],
+      "intended_use": "Flame icon separate from frame and fill"
+    },
+    {
+      "path": "Assets/UI/Pinto_UI_Refresh/Shared/Ornament_Diamond_Simple.png",
+      "size_px": [
+        128,
+        128
+      ],
+      "intended_use": "Minimal top center hint/dialogue ornament, also health row decoration"
+    },
+    {
+      "path": "Assets/UI/Pinto_UI_Refresh/Pause/Text_Paused.png",
+      "size_px": [
+        252,
+        53
+      ],
+      "intended_use": "Optional fixed pause label; use existing TMP instead if localization needed"
+    },
+    {
+      "path": "Assets/UI/Pinto_UI_Refresh/Pause/Text_Resume.png",
+      "size_px": [
+        188,
+        41
+      ],
+      "intended_use": "Optional fixed pause label; use existing TMP instead if localization needed"
+    },
+    {
+      "path": "Assets/UI/Pinto_UI_Refresh/Pause/Text_Settings.png",
+      "size_px": [
+        207,
+        39
+      ],
+      "intended_use": "Optional fixed pause label; use existing TMP instead if localization needed"
+    },
+    {
+      "path": "Assets/UI/Pinto_UI_Refresh/Pause/Text_To_Lantern.png",
+      "size_px": [
+        272,
+        39
+      ],
+      "intended_use": "Optional fixed pause label; use existing TMP instead if localization needed"
+    },
+    {
+      "path": "Assets/UI/Pinto_UI_Refresh/Pause/Text_Restart_Level.png",
+      "size_px": [
+        331,
+        39
+      ],
+      "intended_use": "Optional fixed pause label; use existing TMP instead if localization needed"
+    },
+    {
+      "path": "Assets/UI/Pinto_UI_Refresh/Pause/Text_Save_And_Quit.png",
+      "size_px": [
+        323,
+        45
+      ],
+      "intended_use": "Optional fixed pause label; use existing TMP instead if localization needed"
+    },
+    {
+      "path": "Assets/UI/Pinto_UI_Refresh/Shared/Overlay_Cooldown.png",
+      "size_px": [
+        64,
+        64
+      ],
+      "intended_use": "Overlay for cooldown/disabled state; use fill or mask, not one icon per skill"
+    }
+  ]
+}

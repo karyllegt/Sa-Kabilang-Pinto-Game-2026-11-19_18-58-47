@@ -183,7 +183,7 @@ namespace Skp.Tests
             touch.forceShow = true;
             ui.ApplySettings(new GameSettings { touch = TouchMode.On });
             yield return null;
-            Assert.IsTrue(ui.hud.TallChips, "touch layout: tall chips");
+            Assert.IsFalse(ui.hud.TallChips, "the HUD uses compact icons in touch mode");
             Assert.IsFalse(touch.veil.activeSelf, "no VEIL before it is learned");
             Assert.IsFalse(touch.bolt.activeSelf, "no BOLT before it is learned");
 
@@ -195,7 +195,7 @@ namespace Skp.Tests
             var veilChip = ui.hud.chips[System.Array.IndexOf(SkillIds.All, SkillIds.Veil)];
             Assert.IsTrue(veilChip.gameObject.activeInHierarchy, "the veil chip");
             Assert.IsTrue(veilChip.IsReady, "gold outline when ready");
-            Assert.GreaterOrEqual(((RectTransform)veilChip.transform).rect.height, UiKit.MinTarget - 0.5f, "48 dp tall in the touch layout");
+            Assert.GreaterOrEqual(((RectTransform)touch.veil.transform).rect.height, UiKit.MinTarget - 0.5f, "48 dp tall touch target");
 
             runner.Session.Skills.Learn(SkillIds.Bolt);
             yield return null;

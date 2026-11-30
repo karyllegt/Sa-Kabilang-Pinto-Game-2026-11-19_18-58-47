@@ -13,6 +13,7 @@ namespace Skp.Preview
     {
         public const string ScenePath = "Assets/Art/Smooth/ActI/Act I Smooth Preview.unity";
         public const string SessionKey = "Skp.SmoothActIPreview";
+        public const string UiReviewSessionKey = "Skp.ActIUiReview";
 
         [SerializeField] LevelRunner level;
         [SerializeField] Sprite fullHeart;
@@ -31,7 +32,8 @@ namespace Skp.Preview
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterAssembliesLoaded)]
         static void IsolateEditorSave()
         {
-            if (UnityEditor.SessionState.GetBool(SessionKey, false))
+            if (UnityEditor.SessionState.GetBool(SessionKey, false) ||
+                UnityEditor.SessionState.GetBool(UiReviewSessionKey, false))
                 GameRoot.SaveDirectoryOverride = NewSaveDirectory();
         }
 #endif

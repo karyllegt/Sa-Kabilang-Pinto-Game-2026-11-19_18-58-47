@@ -31,13 +31,23 @@ namespace Skp.UI
         LevelSession _session;
         bool _playing, _wired, _lineHooked;
         bool _lanternHud;
+        bool _gameplaySkin;
+
+        public void ApplyGameplaySkin()
+        {
+            if (_gameplaySkin) return;
+            var skin = GameplayUiSkin.Load();
+            if (skin == null) return;
+            skin.Apply(this);
+            _gameplaySkin = true;
+        }
 
         public void UseLanternHud() => _lanternHud = true;
 
         public void PaintLanternHud()
         {
             if (!_lanternHud) return;
-            bool visible = !Paused && !pause.IsOpen && !clear.IsOpen;
+            bool visible = (_gameplaySkin || (!Paused && !pause.IsOpen)) && !clear.IsOpen;
             if (hud.gameObject.activeSelf != visible) hud.gameObject.SetActive(visible);
         }
 
@@ -54,6 +64,7 @@ namespace Skp.UI
             _runner = runner;
             _session = session;
             _playing = false;
+            ApplyGameplaySkin();
             Wire();
             hud.SetLevel(session);
             hud.Show(session);
@@ -166,12 +177,13 @@ namespace Skp.UI
             var line = new DialogLine
             {
                 Who = Speaker.Player,
-                Sub = spec.endless ? Loc.Format("level.endless.sub", _session.Loop + 1) : LevelCatalog.ActNames[Mathf.Clamp(spec.act - 1, 0, 2)],
-                Name = _session.Level >= 0 ? Loc.Format("level.node", _session.Level + 1, spec.name.ToUpperInvariant()) : spec.name.ToUpperInvariant(),
+                Sub = spec.endless ? Loc.Format("level.endless.sub", _session.Loop + 1) :
+                    LevelCatalog.ActNames[Mathf.Clamp(spec.act - 1, 0, 2)].Replace(" - ", " · "),
+                Name = _session.Level >= 0 ? Loc.Format("level.node", _session.Level + 1, spec.name) : spec.name,
                 Text = spec.endless ? Loc.Get("level.endless.intro") : spec.intro,
                 Button = Loc.Get("common.begin"),
             };
-            dialog.Show(new[] { line }, () => BeginPlay(true), PlayerIsBoy);
+            dialog.ShowChapterIntro(line, () => BeginPlay(true), PlayerIsBoy);
         }
 
         void BeginPlay(bool wipe)

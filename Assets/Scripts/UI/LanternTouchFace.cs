@@ -13,7 +13,21 @@ namespace Skp.UI
         TMP_Text _label;
         UiTheme _theme;
         Color _accent;
+        Sprite _normal, _pressedSprite, _disabled;
         bool _available = true, _pressed;
+
+        public void UseSprites(Sprite normal, Sprite pressed, Sprite disabled, Sprite icon)
+        {
+            _normal = normal;
+            _pressedSprite = pressed;
+            _disabled = disabled;
+            if (icon != null)
+            {
+                _icon.sprite = icon;
+                _accent = Color.white;
+            }
+            Paint();
+        }
 
         public void Initialize(Image face, Image icon, TMP_Text label, UiTheme theme, Color accent)
         {
@@ -55,7 +69,12 @@ namespace Skp.UI
         void Paint()
         {
             if (_face == null) return;
-            _face.color = !_available ? _theme.disabledFace : _pressed ? _theme.pressedFace : Color.white;
+            if (_normal != null)
+            {
+                _face.sprite = !_available ? _disabled : _pressed ? _pressedSprite : _normal;
+                _face.color = Color.white;
+            }
+            else _face.color = !_available ? _theme.disabledFace : _pressed ? _theme.pressedFace : Color.white;
             _icon.color = _available ? _accent : _theme.textDisabled;
             if (_label != null) _label.color = _available ? _theme.text : _theme.textDisabled;
         }

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 namespace Skp.UI
@@ -25,22 +26,28 @@ namespace Skp.UI
     }
 
     /// <summary>
-    /// The portrait dialog box used for Lola, level intros, letters and creature lines: bottom of the
-    /// screen, square portrait on the left with the NEXT/BEGIN button under it, location subtitle in teal,
-    /// speaker in gold, body with a typewriter. Tap anywhere on the box (or Submit) first completes the
-    /// line, then advances; Back does the same. Never reaches the top of the screen, so it cannot cover the
-    /// pause button.
+    /// Controls both portrait dialogue and the chapter intro overlay. Tap the box, Submit or Back
+    /// to complete the typewriter line first, then advance.
     /// </summary>
     public class DialogBox : UiScreen, IPointerClickHandler
     {
         public const float Height = 196f;
         public const float CharSeconds = 0.022f;
 
-        public Image portrait;
-        public TextMeshProUGUI sub, speaker, body;
-        public PixelButton next;
-        public RectTransform box;
+        [SerializeField, FormerlySerializedAs("portrait")] Image standardPortrait;
+        [SerializeField, FormerlySerializedAs("sub")] TextMeshProUGUI standardSub;
+        [SerializeField, FormerlySerializedAs("speaker")] TextMeshProUGUI standardSpeaker;
+        [SerializeField, FormerlySerializedAs("body")] TextMeshProUGUI standardBody;
+        [SerializeField, FormerlySerializedAs("next")] PixelButton standardNext;
+        [SerializeField, FormerlySerializedAs("box")] RectTransform standardBox;
         internal GameObject coveredCard;
+
+        public Image portrait => _showChapterIntro ? _chapterIntro.Portrait : standardPortrait;
+        public TextMeshProUGUI sub => _showChapterIntro ? _chapterIntro.Act : standardSub;
+        public TextMeshProUGUI speaker => _showChapterIntro ? _chapterIntro.Title : standardSpeaker;
+        public TextMeshProUGUI body => _showChapterIntro ? _chapterIntro.Story : standardBody;
+        public PixelButton next => _showChapterIntro ? _chapterIntro.Begin : standardNext;
+        public RectTransform box => _showChapterIntro ? _chapterIntro.Frame : standardBox;
 
         public bool IsTyping { get; private set; }
         public int LineIndex { get; private set; }
@@ -52,6 +59,8 @@ namespace Skp.UI
         float _typeT, _completedAt;
         bool _wired;
         bool _isPlayerBoy;
+        bool _showChapterIntro;
+        ChapterIntroOverlay _chapterIntro;
 
         /// <summary>Raised when the last line is dismissed (after the completion callback).</summary>
         public event Action Finished;
@@ -66,7 +75,7 @@ namespace Skp.UI
             var d = root.gameObject.AddComponent<DialogBox>();
 
             var frame = UiKit.Box(root, "Box");
-            d.box = frame.rectTransform;
+            d.standardBox = frame.rectTransform;
             d.box.anchorMin = new Vector2(0, 0);
             d.box.anchorMax = new Vector2(1, 0);
             d.box.pivot = new Vector2(0.5f, 0);
@@ -82,16 +91,16 @@ namespace Skp.UI
             UiKit.Size(left, 112, -1, 0);
             var pf = UiKit.Box(left.transform, "PortraitFrame", th.buttonBoxScale);
             UiKit.Size(pf, 112, 104);
-            d.portrait = UiKit.Picture(pf.transform, "Portrait", th.portraitLola, new Vector2(88, 88));
+            d.standardPortrait = UiKit.Picture(pf.transform, "Portrait", th.portraitLola, new Vector2(88, 88));
             UiKit.Stretch(d.portrait.rectTransform, 8, 8, 8, 8);
             d.portrait.preserveAspect = true;
-            d.next = UiKit.Button(left.transform, "Next", Loc.Get("common.next"), new Vector2(112, UiKit.MinTarget), th.smallSize);
+            d.standardNext = UiKit.Button(left.transform, "Next", Loc.Get("common.next"), new Vector2(112, UiKit.MinTarget), th.smallSize);
 
             var col = UiKit.VStack(row.transform, "Text", 6, null, TextAnchor.UpperLeft);
             UiKit.Size(col, -1, -1, 1, 1);
-            d.sub = UiKit.Text(col.transform, "Sub", "THE LANTERN PATH", th.tinySize, th.teal, TextAlignmentOptions.Left);
-            d.speaker = UiKit.Text(col.transform, "Speaker", "LOLA", th.headingSize - 4, th.gold, TextAlignmentOptions.Left);
-            d.body = UiKit.Text(col.transform, "Body", "", th.bodySize, th.text, TextAlignmentOptions.TopLeft);
+            d.standardSub = UiKit.Text(col.transform, "Sub", "THE LANTERN PATH", th.tinySize, th.teal, TextAlignmentOptions.Left);
+            d.standardSpeaker = UiKit.Text(col.transform, "Speaker", "LOLA", th.headingSize - 4, th.gold, TextAlignmentOptions.Left);
+            d.standardBody = UiKit.Text(col.transform, "Body", "", th.bodySize, th.text, TextAlignmentOptions.TopLeft);
             UiKit.Size(d.body, -1, -1, 1, 1);
 
             d.firstSelected = d.next;
@@ -108,20 +117,42 @@ namespace Skp.UI
         public override void Close()
         {
             base.Close();
+            if (_showChapterIntro) SelectLayout(false);
             if (coveredCard != null) coveredCard.SetActive(true);
         }
 
         void Wire()
         {
-            if (_wired || next == null) return;
+            if (_wired || standardNext == null) return;
             _wired = true;
-            next.Clicked += Advance;
+            standardNext.Clicked += Advance;
+        }
+
+        void SelectLayout(bool chapterIntro)
+        {
+            if (chapterIntro && _chapterIntro == null)
+            {
+                _chapterIntro = new ChapterIntroOverlay(transform);
+                _chapterIntro.Begin.Clicked += Advance;
+            }
+
+            _showChapterIntro = chapterIntro;
+            standardBox.gameObject.SetActive(!chapterIntro);
+            if (_chapterIntro != null) _chapterIntro.Frame.gameObject.SetActive(chapterIntro);
+            firstSelected = next;
         }
 
         /// <summary>Shows the lines; <paramref name="done"/> runs when the last one is dismissed.</summary>
         public void Show(IList<DialogLine> lines, Action done, bool playerIsBoy = false)
+            => Present(lines, done, playerIsBoy, false);
+
+        public void ShowChapterIntro(DialogLine line, Action done, bool playerIsBoy)
+            => Present(new[] { line }, done, playerIsBoy, true);
+
+        void Present(IList<DialogLine> lines, Action done, bool playerIsBoy, bool chapterIntro)
         {
             Wire();
+            SelectLayout(chapterIntro);
             _lines.Clear();
             _lines.AddRange(lines);
             _done = done;
@@ -138,7 +169,7 @@ namespace Skp.UI
             portrait.sprite = l.Portrait != null ? l.Portrait : PortraitFor(l.Who, th);
             sub.text = l.Sub ?? "";
             speaker.text = l.Name ?? "";
-            speaker.color = l.NameColor ?? th.gold;
+            speaker.color = l.NameColor ?? (_showChapterIntro ? ChapterIntroOverlay.TitleInk : th.gold);
             body.text = l.Text ?? "";
             body.maxVisibleCharacters = 0;
             next.Text = LineIndex < _lines.Count - 1 ? Loc.Get("common.next") : (string.IsNullOrEmpty(l.Button) ? Loc.Get("common.close") : l.Button);

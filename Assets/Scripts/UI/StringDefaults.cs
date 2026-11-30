@@ -80,6 +80,8 @@ namespace Skp.UI
             ["map.ready"] = "READY",
             ["map.cleared"] = "CLEARED",
             ["map.locked"] = "LOCKED: clear level {0} first",
+            ["map.locked_short"] = "LOCKED",
+            ["map.stage_status"] = "STAGE {0}  ·  {1}",
             ["map.node"] = "{0}. {1}",
             ["map.sub"] = "{0} - {1}",
 
@@ -138,7 +140,7 @@ namespace Skp.UI
             ["hud.level"] = "{0} / 9 - {1}",
             ["hud.lives"] = "Lives {0}  Score {1}",
             ["hud.lives.inf"] = "Lives -  Score {0}",
-            ["hud.flame"] = "FLAME {0}",
+            ["hud.score"] = "Score {0}",
             ["hud.dim.1"] = "WAKING WORLD",
             ["hud.dim.2"] = "SPIRIT",
             ["hud.dim.4"] = "INVERTED / GRAVITY UP",
@@ -151,6 +153,7 @@ namespace Skp.UI
             ["obj.final"] = "ENTER THE FINAL DOOR",
             ["obj.findroom"] = "FIND THE CLUE IN THIS ROOM",
             ["obj.climb"] = "CLIMB TO THE LANTERN ABOVE - room {0} of {1}",
+            ["obj.climb.short"] = "Climb to the lantern above",
             ["boss.name"] = "THE BELLKEEPER",
 
             // toasts

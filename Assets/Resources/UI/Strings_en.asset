@@ -181,6 +181,10 @@ MonoBehaviour:
     text: CLEARED
   - key: map.locked
     text: 'LOCKED: clear level {0} first'
+  - key: map.locked_short
+    text: LOCKED
+  - key: map.stage_status
+    text: "STAGE {0}  \xB7  {1}"
   - key: map.node
     text: '{0}. {1}'
   - key: map.sub
@@ -225,8 +229,8 @@ MonoBehaviour:
     text: Lives {0}  Score {1}
   - key: hud.lives.inf
     text: Lives -  Score {0}
-  - key: hud.flame
-    text: FLAME {0}
+  - key: hud.score
+    text: Score {0}
   - key: hud.dim.1
     text: WAKING WORLD
   - key: hud.dim.2
@@ -251,6 +255,8 @@ MonoBehaviour:
     text: FIND THE CLUE IN THIS ROOM
   - key: obj.climb
     text: CLIMB TO THE LANTERN ABOVE - room {0} of {1}
+  - key: obj.climb.short
+    text: Climb to the lantern above
   - key: boss.name
     text: THE BELLKEEPER
   - key: toast.lantern

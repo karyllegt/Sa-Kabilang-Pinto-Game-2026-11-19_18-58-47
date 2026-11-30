@@ -25,7 +25,9 @@ public static class SkpSmoothActIPreview
     enum Fit { Stretch, Contain }
 
     const string PlayOpenSceneMenu = "Sa Kabilang Pinto/Play Open Scene Once";
+    const string ReviewActIMenu = "Sa Kabilang Pinto/Play Act I UI Review";
     static bool _playOpenScene;
+    static bool _reviewActI;
 
     [InitializeOnLoadMethod]
     static void ConfigurePlayMode()
@@ -52,6 +54,8 @@ public static class SkpSmoothActIPreview
         {
             bool playOpenScene = _playOpenScene;
             _playOpenScene = false;
+            bool reviewActI = _reviewActI;
+            _reviewActI = false;
             if (!playOpenScene) SetCampaignStartScene();
 
             string path = SceneManager.GetActiveScene().path;
@@ -60,19 +64,34 @@ public static class SkpSmoothActIPreview
                 Array.IndexOf(SmoothEnvironmentPreview.ScenePaths, path) >= 0 ||
                 Array.IndexOf(SmoothInteractionPreview.ScenePaths, path) >= 0 || path == SmoothUiPreview.ScenePath);
             SessionState.SetBool(SmoothActIPreview.SessionKey, preview);
-            if (preview) Skp.Core.GameRoot.SaveDirectoryOverride = SmoothActIPreview.NewSaveDirectory();
+            SessionState.SetBool(SmoothActIPreview.UiReviewSessionKey, reviewActI);
+            if (preview || reviewActI) Skp.Core.GameRoot.SaveDirectoryOverride = SmoothActIPreview.NewSaveDirectory();
         }
         else if (change == PlayModeStateChange.EnteredEditMode)
         {
-            if (SessionState.GetBool(SmoothActIPreview.SessionKey, false))
+            if (SessionState.GetBool(SmoothActIPreview.SessionKey, false) ||
+                SessionState.GetBool(SmoothActIPreview.UiReviewSessionKey, false))
                 Skp.Core.GameRoot.SaveDirectoryOverride = null;
             SessionState.EraseBool(SmoothActIPreview.SessionKey);
+            SessionState.EraseBool(SmoothActIPreview.UiReviewSessionKey);
             SetCampaignStartScene();
         }
     }
 
     [MenuItem(PlayOpenSceneMenu, true)]
     static bool CanPlayOpenScene() => !EditorApplication.isPlayingOrWillChangePlaymode;
+
+    [MenuItem(ReviewActIMenu, true)]
+    static bool CanReviewActI() => !EditorApplication.isPlayingOrWillChangePlaymode;
+
+    [MenuItem(ReviewActIMenu)]
+    static void PlayActIReview()
+    {
+        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+        _reviewActI = true;
+        SetCampaignStartScene();
+        EditorApplication.EnterPlaymode();
+    }
 
     [MenuItem(PlayOpenSceneMenu)]
     static void PlayOpenScene()

@@ -37,6 +37,24 @@ namespace Skp.UI
         UiTheme _lanternTheme;
         Color _restingFace;
         internal Image selectionMark;
+        Sprite _spritePressed, _spriteDisabled;
+        ColorBlock? _spriteColors;
+
+        public void UseSpriteStates(Sprite normal, Sprite selected, Sprite pressed, Sprite disabled, ColorBlock? colors = null)
+        {
+            refreshNormal = normal;
+            refreshSelected = selected;
+            _spritePressed = pressed;
+            _spriteDisabled = disabled;
+            _spriteColors = colors;
+            frame.type = Image.Type.Simple;
+            frame.preserveAspect = true;
+            frame.color = Color.white;
+            frame.transform.Find("BrassInlay")?.gameObject.SetActive(false);
+            if (highlight != null) highlight.enabled = false;
+            highlight = null;
+            Refresh();
+        }
 
         public void UseLanternFace(UiTheme theme)
         {
@@ -95,7 +113,12 @@ namespace Skp.UI
             if (refreshNormal != null)
             {
                 bool selected = _interactable && Highlighted;
-                frame.sprite = selected ? refreshSelected : refreshNormal;
+                frame.sprite = !_interactable && _spriteDisabled != null ? _spriteDisabled :
+                    _interactable && _pressed && _spritePressed != null ? _spritePressed :
+                    selected ? refreshSelected : refreshNormal;
+                if (_spriteColors is ColorBlock colors)
+                    frame.color = !_interactable ? colors.disabledColor : _pressed ? colors.pressedColor :
+                        selected ? colors.selectedColor : colors.normalColor;
                 if (highlight != null) highlight.enabled = selected;
                 if (refreshContents != null) refreshContents.alpha = _interactable ? 1f : 0.52f;
                 if (refreshLock != null) refreshLock.SetActive(!_interactable);
@@ -129,7 +152,7 @@ namespace Skp.UI
 
         public void OnPointerDown(PointerEventData e)
         {
-            if (_lanternTheme == null || e.button != PointerEventData.InputButton.Left) return;
+            if ((_lanternTheme == null && _spritePressed == null) || e.button != PointerEventData.InputButton.Left) return;
             _pressed = true;
             Refresh();
         }

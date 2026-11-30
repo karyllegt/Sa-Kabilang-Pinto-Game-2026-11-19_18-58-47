@@ -278,13 +278,15 @@ namespace Skp.Tests
             var ui = runner.ui;
             var sim = runner.Session.Sim;
             Assert.IsTrue(ui.dialog.IsOpen, "before-stage dialog first");
-            StringAssert.Contains("FIESTA NIGHT", ui.dialog.speaker.text);
+            Assert.AreEqual("1. Fiesta Night", ui.dialog.speaker.text);
+            var begin = ui.dialog.next;
+            Assert.AreSame(begin, ui.dialog.firstSelected);
             long t0 = sim.Tick;
             yield return Seconds(0.5f);
             Assert.AreEqual(t0, sim.Tick, "play waits for the dialog");
-            ui.dialog.Advance(); // completes the typewriter
+            begin.Press(); // completes the typewriter
             Assert.IsTrue(ui.dialog.IsOpen);
-            ui.dialog.Advance(); // BEGIN
+            begin.Press(); // BEGIN
             Assert.IsTrue(Root.Wipe.Busy, "circle wipe into the level");
             Assert.IsTrue(Root.Input.Blocked, "input blocked during the wipe");
             yield return WaitFor(() => ui.Playing && !UiGate.Blocked, 5, "play");
@@ -297,6 +299,7 @@ namespace Skp.Tests
             sim.Position = new Vector2(clue.Rect.center.x - sim.Size.x / 2, clue.Rect.y);
             yield return WaitFor(() => sim.HasClue, 3, "letter");
             yield return WaitFor(() => ui.dialog.IsOpen, 2, "letter dialog");
+            Assert.AreNotSame(begin, ui.dialog.next, "letters use the regular dialogue layout");
             StringAssert.Contains("Come home", ui.dialog.body.text);
             long t1 = sim.Tick;
             yield return Seconds(0.3f);
@@ -429,6 +432,90 @@ namespace Skp.Tests
             Assert.IsFalse(Root.Loader.Load(SceneNames.Level));
             yield return WaitFor(() => !Root.Loader.IsBusy, 10, "load");
             Assert.AreEqual(SceneNames.Map, SceneManager.GetActiveScene().name);
+        }
+
+        [UnityTest]
+        public IEnumerator GameplayRefresh_ShowsLiveStatsAndSavesFromPause()
+        {
+            yield return Boot(SceneNames.Title);
+            yield return StartLevel(0);
+            var runner = Object.FindAnyObjectByType<LevelRunner>();
+            var ui = runner.ui;
+            var sim = runner.Session.Sim;
+            sim.Flame = sim.MaxFlame / 2;
+            sim.Vitality = 1;
+            ui.hud.Show(runner.Session);
+            Assert.AreEqual(Image.Type.Sliced, ui.hud.flameFill.type);
+            Assert.AreEqual(0.5f, ui.hud.flameFill.rectTransform.anchorMax.x, 0.01f);
+            Assert.AreEqual("Capiz_Flame_Fill", ui.hud.flameFill.sprite.name);
+            Assert.IsEmpty(ui.hud.flameBar.GetComponentsInChildren<TMPro.TMP_Text>(true));
+            Assert.AreSame(ui.hud.levelName.font.material, ui.hud.levelName.fontSharedMaterial);
+            Assert.AreSame(ui.hud.livesScore.font.material, ui.hud.livesScore.fontSharedMaterial);
+            Assert.AreEqual("Heart_Full", ui.hud.hearts[0].sprite.name);
+            Assert.AreEqual("Heart_Empty", ui.hud.hearts[1].sprite.name);
+
+            var pickup = new Item { Rect = sim.Hitbox, Mask = sim.Dimension, Kind = ItemKind.Flame };
+            sim.World.Items.Add(pickup);
+            sim.Tick = 0;
+            int beforePickup = sim.Flame;
+            sim.Step(default);
+            ui.hud.Show(runner.Session);
+            Assert.IsTrue(pickup.Got);
+            Assert.AreEqual(beforePickup + 15, sim.Flame);
+            Assert.AreEqual(sim.Flame / (float)sim.MaxFlame, ui.hud.flameFill.rectTransform.anchorMax.x, 0.001f);
+
+            int beforeDash = sim.Flame;
+            sim.Step(new PlayerInputFrame { DashPressed = true });
+            ui.hud.Show(runner.Session);
+            Assert.Less(sim.Flame, beforeDash);
+            Assert.AreEqual(sim.Flame / (float)sim.MaxFlame, ui.hud.flameFill.rectTransform.anchorMax.x, 0.001f);
+            sim.Flame = 0;
+            ui.hud.Show(runner.Session);
+            Assert.IsFalse(ui.hud.flameFill.enabled);
+
+            var chip = ui.hud.chips.First(c => c.active);
+            chip.Set(0.5f, false, false);
+            Assert.AreEqual("Capiz_Skill", chip.border.sprite.name);
+            Color disabledFrame = chip.border.color;
+            Assert.IsTrue(chip.cooldown.enabled);
+            chip.Set(0f, true, true);
+            Assert.AreEqual("Capiz_Skill", chip.border.sprite.name);
+            Assert.AreNotEqual(disabledFrame, chip.border.color);
+            Assert.IsFalse(chip.cooldown.enabled);
+
+            Assert.AreEqual("Capiz_Pause", ui.hud.pause.frame.sprite.name);
+            ui.hud.pause.Press();
+            Assert.IsTrue(ui.Paused);
+            Assert.AreEqual("Button_Selected", ui.pause.resume.frame.sprite.name);
+            var pointer = new PointerEventData(EventSystem.current) { button = PointerEventData.InputButton.Left };
+            ui.pause.resume.OnPointerDown(pointer);
+            Assert.AreEqual("Button_Pressed", ui.pause.resume.frame.sprite.name);
+            ui.pause.resume.OnPointerUp(pointer);
+            ui.pause.resume.Interactable = false;
+            Assert.AreEqual("Button_Disabled", ui.pause.resume.frame.sprite.name);
+            ui.pause.resume.Interactable = true;
+            sim.Checkpoint = 1;
+            ui.pause.quit.Press();
+            yield return WaitFor(() => SceneManager.GetActiveScene().name == SceneNames.Title && !Root.Loader.IsBusy);
+            Assert.AreEqual(1, new SaveService(_dir).Load().cont.cp);
+        }
+
+        [UnityTest]
+        public IEnumerator SmokedCapiz_LoadsInEachAct()
+        {
+            yield return Boot(SceneNames.Title);
+            foreach (int level in new[] { 0, 3, 8 })
+            {
+                yield return StartLevel(level, "story");
+                var runner = Object.FindAnyObjectByType<LevelRunner>();
+                var hud = runner.ui.hud;
+                Assert.AreEqual(runner.Session.Spec.name, hud.levelName.text);
+                Assert.AreEqual("Story", hud.levelLabel.text);
+                Assert.AreEqual("Capiz_Plaque", hud.objectiveBox.GetComponent<Image>().sprite.name);
+                Assert.AreEqual("Capiz_Skill", hud.chips[0].border.sprite.name);
+                Assert.AreEqual("Capiz_Flame_Track", hud.flameBar.Find("Back").GetComponent<Image>().sprite.name);
+                Assert.IsEmpty(hud.flameBar.GetComponentsInChildren<TMPro.TMP_Text>(true));
+            }
         }
 
         [UnityTest]

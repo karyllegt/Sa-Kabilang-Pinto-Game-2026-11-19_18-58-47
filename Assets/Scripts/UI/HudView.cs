@@ -19,32 +19,79 @@ namespace Skp.UI
     public class HudView : MonoBehaviour
     {
         public const int MaxHearts = 8;
+        internal const float FlameInset = 3f;
         public const float ObjectiveTop = 84f;
         public const float SkillsTop = 48f, SideMargin = 14f, LaneGap = 12f, ObjectivePad = 14f;
+        const float CompactObjectiveTop = 76f, CompactSideMargin = 18f;
+        const float CompactSkillWidth = 42f, CompactSkillGap = 5f;
+        const float PauseInset = 76f, CenterWidth = 230f;
 
-        public TextMeshProUGUI levelName, dimension, levelLabel, livesScore, flameText, objective, bossName;
+        public TextMeshProUGUI levelName, dimension, levelLabel, livesScore, objective, bossName;
         public Image[] hearts = new Image[MaxHearts];
         public Image flameFill;
         public RectTransform flameBar, objectiveBox, bossBar;
         public Image bossFill;
         public PixelButton pause;
-        public RectTransform skillsColumn, chipRow, badgeGrid;
+        public RectTransform skillsColumn, badgeGrid;
         [Tooltip("One chip per skill, in SkillIds.All order.")]
         public SkillChip[] chips = new SkillChip[0];
 
         int _skillKey = -1; // owned skills as a bit mask (no string per frame)
         int _objectiveKey = int.MinValue;
         bool _tall = true;
+        bool _compact;
         float _laneFor = -1;
         /// <summary>Distance from the top of the HUD to the bottom of the objective line.</summary>
         public float LaneBottom { get; private set; } = ObjectiveTop + 26f;
         /// <summary>Widest the centered objective and toast may be.</summary>
         public float LaneWidth { get; private set; } = 9999f;
-        public bool TallChips => _tall;
+        public bool TallChips => !_compact && _tall;
 
         int _vit = -1, _maxVit = -1, _flame = -1, _maxFlame = -1, _score = -1, _lives = -2;
         Dim _dim = (Dim)(-1);
         string _objective;
+        Sprite _heartFull, _heartEmpty;
+
+        public void UseCompactLayout()
+        {
+            _compact = true;
+            var left = levelName.transform.parent.GetComponent<VerticalLayoutGroup>();
+            var right = levelLabel.transform.parent.GetComponent<VerticalLayoutGroup>();
+            left.padding = new RectOffset(16, 16, 3, 3);
+            right.padding = new RectOffset(16, 16, 3, 3);
+            left.spacing = 0;
+            right.spacing = 0;
+            left.childForceExpandWidth = right.childForceExpandWidth = true;
+            var rightAnchor = Vector2.one;
+            UiKit.Place((RectTransform)left.transform, Vector2.up, Vector2.up, new Vector2(CompactSideMargin, -10), new Vector2(274, 64));
+            UiKit.Place((RectTransform)right.transform, rightAnchor, rightAnchor, new Vector2(-PauseInset, -10), new Vector2(216, 60));
+
+            var center = flameBar.GetComponentInParent<VerticalLayoutGroup>();
+            center.spacing = 8;
+            ((RectTransform)center.transform).sizeDelta = new Vector2(CenterWidth, 60);
+            hearts[0].GetComponentInParent<HorizontalLayoutGroup>().spacing = 5;
+            foreach (var heart in hearts) UiKit.Size(heart, 25, 25);
+            UiKit.Size(flameBar, CenterWidth, 17);
+            var topCenter = new Vector2(0.5f, 1);
+            UiKit.Place(objectiveBox, topCenter, topCenter, new Vector2(0, -CompactObjectiveTop), new Vector2(314, 34));
+            var objectiveLayout = objectiveBox.GetComponent<HorizontalLayoutGroup>();
+            objectiveLayout.childAlignment = TextAnchor.MiddleCenter;
+            objectiveLayout.padding = new RectOffset(14, 14, 5, 5);
+
+            skillsColumn.anchoredPosition = new Vector2(CompactSideMargin + 12, -75);
+            var grid = badgeGrid.GetComponent<GridLayoutGroup>();
+            grid.cellSize = new Vector2(CompactSkillWidth, 36);
+            grid.spacing = new Vector2(CompactSkillGap, 5);
+            grid.constraintCount = 4;
+            _laneFor = -1;
+        }
+
+        public void UseHeartSprites(Sprite full, Sprite empty)
+        {
+            _heartFull = full;
+            _heartEmpty = empty;
+            _vit = _maxVit = -1;
+        }
 
         public static HudView Build(Transform safe)
         {
@@ -60,13 +107,11 @@ namespace Skp.UI
             h.levelName.textWrappingMode = TextWrappingModes.NoWrap;
             h.dimension = UiKit.Text(left.transform, "Dimension", "WAKING WORLD", th.tinySize, th.gold, TextAlignmentOptions.Left);
 
-            // skill chips: active skills on the first row, passive badges in a grid of three under them
+            // Skill chips share a compact grid with active skills first.
             var sk = UiKit.VStack(root, "Skills", 4, null, TextAnchor.UpperLeft);
             h.skillsColumn = (RectTransform)sk.transform;
             UiKit.Place(h.skillsColumn, new Vector2(0, 1), new Vector2(0, 1), new Vector2(SideMargin, -SkillsTop), new Vector2(140, 10));
             UiKit.Fit(sk);
-            var chipRow = UiKit.HStack(sk.transform, "Active", 6, null, TextAnchor.UpperLeft);
-            h.chipRow = (RectTransform)chipRow.transform;
             var grid = UiKit.Rect(sk.transform, "Badges");
             h.badgeGrid = grid;
             var gl = grid.gameObject.AddComponent<GridLayoutGroup>();
@@ -79,10 +124,12 @@ namespace Skp.UI
             UiKit.Fit(gl);
             var lib = UiKit.SkillArt;
             var list = new List<SkillChip>();
+            int activeCount = 0;
             foreach (var id in SkillIds.All)
             {
                 bool act = SkillIds.IsActive(id);
-                var chip = SkillChip.Build(act ? chipRow.transform : grid, lib != null ? lib.Get(id) : null, id, act);
+                var chip = SkillChip.Build(grid, lib != null ? lib.Get(id) : null, id, act);
+                if (act) chip.transform.SetSiblingIndex(activeCount++);
                 chip.gameObject.SetActive(false);
                 list.Add(chip);
             }
@@ -108,13 +155,6 @@ namespace Skp.UI
             var frt = h.flameFill.rectTransform;
             frt.anchorMin = new Vector2(0, 0); frt.anchorMax = new Vector2(1, 1);
             frt.offsetMin = new Vector2(2, 2); frt.offsetMax = new Vector2(-2, -2);
-            // Keep the number readable against both the amber fill and the low-flame red state.
-            var numberBack = UiKit.Fill(bar.transform, "NumberBack", th.panel);
-            UiKit.Place(numberBack.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(110, 14));
-            h.flameText = UiKit.Label(bar.transform, "Text", "FLAME 100", th.tinySize, th.text, TextAlignmentOptions.Center, false);
-            UiKit.Stretch(h.flameText.rectTransform);
-            h.flameText.outlineWidth = 0.2f;
-            h.flameText.outlineColor = new Color32(0, 0, 0, 255);
 
             h.pause = UiKit.Button(root, "Pause", "II", new Vector2(UiKit.MinTarget, UiKit.MinTarget), th.bodySize);
             UiKit.Place((RectTransform)h.pause.transform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-12, -8), new Vector2(UiKit.MinTarget, UiKit.MinTarget));
@@ -162,7 +202,7 @@ namespace Skp.UI
             levelName.text = s.Spec.name;
             string diff = Loc.Get("diff." + (s.DifficultyKey == "endless" ? "endless" : s.DifficultyKey));
             diff = diff.Length > 1 ? diff.Substring(0, 1) + diff.Substring(1).ToLowerInvariant() : diff;
-            levelLabel.text = s.Level >= 0 ? Loc.Format("hud.level", s.Level + 1, diff) : diff;
+            levelLabel.text = !_compact && s.Level >= 0 ? Loc.Format("hud.level", s.Level + 1, diff) : diff;
             _vit = _maxVit = _flame = _maxFlame = _score = -1; _lives = -2; _dim = (Dim)(-1); _objective = null; _skillKey = -1; _objectiveKey = int.MinValue; _laneFor = -1;
         }
 
@@ -177,28 +217,41 @@ namespace Skp.UI
                 for (int i = 0; i < hearts.Length; i++)
                 {
                     hearts[i].gameObject.SetActive(i < _maxVit);
-                    hearts[i].sprite = i < _vit ? th.heartFull : th.heartEmpty;
+                    hearts[i].sprite = i < _vit ? (_heartFull ?? th.heartFull) : (_heartEmpty ?? th.heartEmpty);
                 }
             }
             if (sim.Flame != _flame || sim.MaxFlame != _maxFlame)
             {
                 _flame = sim.Flame; _maxFlame = sim.MaxFlame;
-                flameFill.rectTransform.anchorMax = new Vector2(Mathf.Clamp01(_flame / (float)Mathf.Max(1, _maxFlame)), 1);
-                flameFill.color = _flame < 25 ? th.danger : (Color)new Color32(0xe8, 0x9a, 0x3a, 0xff);
-                flameText.SetText(Loc.Get("hud.flame"), (float)_flame); // TMP formats the number without a new string
+                float fraction = Mathf.Clamp01(_flame / (float)Mathf.Max(1, _maxFlame));
+                if (_compact)
+                {
+                    // Resize the sliced artwork so the end stays rounded at every fill level.
+                    var fill = flameFill.rectTransform;
+                    fill.anchorMax = new Vector2(fraction, 1);
+                    fill.offsetMax = new Vector2(Mathf.Lerp(FlameInset, -FlameInset, fraction), fill.offsetMax.y);
+                    flameFill.enabled = fraction > 0;
+                }
+                else if (flameFill.type == Image.Type.Filled) flameFill.fillAmount = fraction;
+                else
+                {
+                    flameFill.rectTransform.anchorMax = new Vector2(fraction, 1);
+                    flameFill.color = _flame < 25 ? th.danger : (Color)new Color32(0xe8, 0x9a, 0x3a, 0xff);
+                }
             }
             int lives = sim.InfiniteLives ? -1 : sim.Lives;
             if (lives != _lives || sim.Score != _score)
             {
                 _lives = lives; _score = sim.Score;
-                if (lives < 0) livesScore.SetText(Loc.Get("hud.lives.inf"), (float)_score);
+                if (lives < 0) livesScore.SetText(Loc.Get(_compact ? "hud.score" : "hud.lives.inf"), (float)_score);
                 else livesScore.SetText(Loc.Get("hud.lives"), (float)lives, (float)_score);
             }
             if (sim.Dimension != _dim)
             {
                 _dim = sim.Dimension;
                 dimension.text = Loc.Get("hud.dim." + (int)_dim);
-                dimension.color = _dim == Dim.Spirit ? th.teal : _dim == Dim.Inverted ? th.violet : th.gold;
+                dimension.color = _dim == Dim.Spirit ? th.teal : _dim == Dim.Inverted ? th.violet :
+                    _compact ? (Color)GameplayUiSkin.HudInk : th.gold;
             }
             ShowSkills(sim);
             // the objective text is formatted only when what it says changes (no string per frame)
@@ -206,17 +259,18 @@ namespace Skp.UI
             if (ok != _objectiveKey)
             {
                 _objectiveKey = ok;
-                var o = Objective(s);
+                var o = Objective(s, includeRoomProgress: !_compact);
                 if (o != _objective) { _objective = o; objective.text = o; _laneFor = -1; }
             }
             FitLanes();
         }
 
-        /// <summary>Keyboard and gamepad: compact chips. Touch layout: chips at least 48 dp tall.</summary>
+        /// <summary>Legacy chip sizing. The compact HUD uses a fixed icon grid and separate touch targets.</summary>
         public void SetTallChips(bool tall)
         {
             if (_tall == tall && _skillKey >= 0) return;
             _tall = tall;
+            if (_compact) return;
             foreach (var c in chips) if (c != null) c.SetTall(tall);
             if (badgeGrid != null)
             {
@@ -233,17 +287,16 @@ namespace Skp.UI
             if (k != _skillKey)
             {
                 _skillKey = k;
-                bool any = false, anyActive = false, anyBadge = false;
+                int visible = 0;
                 for (int i = 0; i < chips.Length && i < SkillIds.All.Length; i++)
                 {
                     bool own = sim.Has(SkillIds.All[i]);
                     if (chips[i] != null && chips[i].gameObject.activeSelf != own) chips[i].gameObject.SetActive(own);
-                    any |= own;
-                    if (own && SkillIds.IsActive(SkillIds.All[i])) anyActive = true; else if (own) anyBadge = true;
+                    if (own) visible++;
                 }
-                if (skillsColumn != null && skillsColumn.gameObject.activeSelf != any) skillsColumn.gameObject.SetActive(any);
-                if (chipRow != null) chipRow.gameObject.SetActive(anyActive);
-                if (badgeGrid != null) badgeGrid.gameObject.SetActive(anyBadge);
+                bool any = visible > 0;
+                if (skillsColumn.gameObject.activeSelf != any) skillsColumn.gameObject.SetActive(any);
+                if (_compact) badgeGrid.GetComponent<GridLayoutGroup>().constraintCount = Mathf.Clamp(visible, 1, 4);
                 _laneFor = -1;
             }
             var st = sim.SkillTuning ?? SkillTuning.Default;
@@ -271,14 +324,9 @@ namespace Skp.UI
             get
             {
                 if (skillsColumn == null || !skillsColumn.gameObject.activeSelf) return 0;
-                int act = 0, badges = 0;
-                for (int i = 0; i < chips.Length; i++)
-                    if (chips[i] != null && chips[i].gameObject.activeSelf) { if (chips[i].active) act++; else badges++; }
-                float b = _tall ? SkillChip.BadgeTall : SkillChip.BadgeShort;
-                float wa = act > 0 ? act * SkillChip.ActiveWidth + (act - 1) * 6 : 0;
-                int cols = Mathf.Min(3, badges);
-                float wb = cols > 0 ? cols * b + (cols - 1) * 4 : 0;
-                return Mathf.Max(wa, wb);
+                var grid = badgeGrid.GetComponent<GridLayoutGroup>();
+                int columns = grid.constraintCount;
+                return columns * grid.cellSize.x + (columns - 1) * grid.spacing.x + (_compact ? 12 : 0);
             }
         }
 
@@ -292,11 +340,20 @@ namespace Skp.UI
             if (width <= 0) return;
             if (!force && Mathf.Approximately(width, _laneFor)) return;
             _laneFor = width;
+            if (_compact)
+            {
+                float availableSide = (width - CenterWidth) * 0.5f - LaneGap;
+                var left = (RectTransform)levelName.transform.parent;
+                var right = (RectTransform)levelLabel.transform.parent;
+                left.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, Mathf.Clamp(availableSide - CompactSideMargin, 1, 274));
+                right.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, Mathf.Clamp(availableSide - PauseInset, 1, 216));
+            }
             float side = SkillsWidth;
-            float gutter = side > 0 ? SideMargin + side + LaneGap : 0;
+            float gutter = side > 0 ? (_compact ? CompactSideMargin : SideMargin) + side + LaneGap : 0;
             LaneWidth = side > 0 ? width - 2 * gutter : 9999f;
             var le = objective.GetComponent<LayoutElement>();
-            float maxText = LaneWidth - 2 * ObjectivePad;
+            float maxText = Mathf.Max(1, (_compact ? Mathf.Min(380, LaneWidth) : LaneWidth) - 2 * ObjectivePad);
+            if (_compact) le.minWidth = Mathf.Min(314 - 2 * ObjectivePad, maxText);
             string text = objective.text ?? "";
             float natural = objective.GetPreferredValues(text).x;
             float h;
@@ -312,7 +369,7 @@ namespace Skp.UI
                 le.preferredWidth = -1;
                 h = objective.GetPreferredValues(text).y;
             }
-            LaneBottom = ObjectiveTop + h + 12f;
+            LaneBottom = _compact ? CompactObjectiveTop + h + 10f : ObjectiveTop + h + 12f;
         }
 
         /// <summary>A number that changes exactly when <see cref="Objective"/> would say something else.</summary>
@@ -326,7 +383,7 @@ namespace Skp.UI
         }
 
         /// <summary>The objective line (prototype objective()).</summary>
-        public static string Objective(LevelSession s)
+        public static string Objective(LevelSession s, bool includeRoomProgress = true)
         {
             var sim = s.Sim;
             var L = s.Layout;
@@ -339,7 +396,7 @@ namespace Skp.UI
             if (s.Spec.boss && cp >= L.Rooms - 1) return Loc.Get("obj.arena");
             if (lastRoom && !s.Spec.boss) return L.NeedClue && !sim.HasClue ? Loc.Get("obj.findfinal") : Loc.Get("obj.final");
             if (L.NeedClue && !sim.HasClue && cp == L.ClueRoom) return Loc.Get("obj.findroom");
-            return Loc.Format("obj.climb", Mathf.Min(cp + 1, L.Rooms), L.Rooms);
+            return includeRoomProgress ? Loc.Format("obj.climb", Mathf.Min(cp + 1, L.Rooms), L.Rooms) : Loc.Get("obj.climb.short");
         }
 
         public void SetBoss(bool visible, float fraction)

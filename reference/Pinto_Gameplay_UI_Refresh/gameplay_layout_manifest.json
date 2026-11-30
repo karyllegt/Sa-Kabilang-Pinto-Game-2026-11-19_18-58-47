@@ -1,0 +1,104 @@
+{
+  "reference_canvas": [
+    960,
+    540
+  ],
+  "coordinate_origin": "top-left",
+  "notes": "Illustrative bounds from supplied mockups, adjust for safe areas and existing hierarchy. Dynamic text is not baked.",
+  "HUD": {
+    "level_panel": [
+      18,
+      28,
+      267,
+      53
+    ],
+    "health_row": [
+      350,
+      12,
+      260,
+      28
+    ],
+    "flame_frame": [
+      316,
+      46,
+      324,
+      38
+    ],
+    "stats_panel": [
+      702,
+      28,
+      239,
+      55
+    ],
+    "pause_button": [
+      886,
+      33,
+      50,
+      45
+    ],
+    "skills_grid": [
+      32,
+      97,
+      108,
+      98
+    ],
+    "objective": [
+      268,
+      105,
+      424,
+      36
+    ],
+    "hint_dialogue": [
+      218,
+      159,
+      532,
+      47
+    ]
+  },
+  "Pause": {
+    "window": [
+      268,
+      97,
+      424,
+      390
+    ],
+    "title": [
+      398,
+      125,
+      164,
+      30
+    ],
+    "button_rects": [
+      [
+        310,
+        178,
+        340,
+        45
+      ],
+      [
+        310,
+        234,
+        340,
+        45
+      ],
+      [
+        310,
+        290,
+        340,
+        45
+      ],
+      [
+        310,
+        346,
+        340,
+        45
+      ],
+      [
+        310,
+        402,
+        340,
+        45
+      ]
+    ]
+  }
+}
