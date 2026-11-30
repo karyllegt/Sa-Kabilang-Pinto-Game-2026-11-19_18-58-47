@@ -19,7 +19,7 @@ namespace Skp.UI
         public Image highlight;
         public TextMeshProUGUI label;
         public TitleButtonArtwork titleArtwork;
-        [SerializeField] Sprite refreshNormal, refreshSelected;
+        [SerializeField] Sprite refreshNormal, refreshSelected, refreshPressed, refreshDisabled;
         [SerializeField] CanvasGroup refreshContents;
         [SerializeField] GameObject refreshLock, refreshUnlockedIcon;
         [Tooltip("Optional gold arrow (menu rows).")]
@@ -37,15 +37,14 @@ namespace Skp.UI
         UiTheme _lanternTheme;
         Color _restingFace;
         internal Image selectionMark;
-        Sprite _spritePressed, _spriteDisabled;
         ColorBlock? _spriteColors;
 
         public void UseSpriteStates(Sprite normal, Sprite selected, Sprite pressed, Sprite disabled, ColorBlock? colors = null)
         {
             refreshNormal = normal;
             refreshSelected = selected;
-            _spritePressed = pressed;
-            _spriteDisabled = disabled;
+            refreshPressed = pressed;
+            refreshDisabled = disabled;
             _spriteColors = colors;
             frame.type = Image.Type.Simple;
             frame.preserveAspect = true;
@@ -113,12 +112,14 @@ namespace Skp.UI
             if (refreshNormal != null)
             {
                 bool selected = _interactable && Highlighted;
-                frame.sprite = !_interactable && _spriteDisabled != null ? _spriteDisabled :
-                    _interactable && _pressed && _spritePressed != null ? _spritePressed :
+                frame.sprite = !_interactable && refreshDisabled != null ? refreshDisabled :
+                    _interactable && _pressed && refreshPressed != null ? refreshPressed :
                     selected ? refreshSelected : refreshNormal;
                 if (_spriteColors is ColorBlock colors)
                     frame.color = !_interactable ? colors.disabledColor : _pressed ? colors.pressedColor :
                         selected ? colors.selectedColor : colors.normalColor;
+                else if (refreshPressed == null)
+                    frame.canvasRenderer.SetAlpha(_interactable && _pressed ? 0.8f : 1f);
                 if (highlight != null) highlight.enabled = selected;
                 if (refreshContents != null) refreshContents.alpha = _interactable ? 1f : 0.52f;
                 if (refreshLock != null) refreshLock.SetActive(!_interactable);
@@ -128,7 +129,7 @@ namespace Skp.UI
             if (titleArtwork != null)
             {
                 button.interactable = _interactable;
-                titleArtwork.Show(_interactable, Highlighted);
+                titleArtwork.Show(_interactable, Highlighted, _pressed);
                 return;
             }
             var th = UiTheme.Load();
@@ -152,7 +153,7 @@ namespace Skp.UI
 
         public void OnPointerDown(PointerEventData e)
         {
-            if ((_lanternTheme == null && _spritePressed == null) || e.button != PointerEventData.InputButton.Left) return;
+            if (!_interactable || e.button != PointerEventData.InputButton.Left) return;
             _pressed = true;
             Refresh();
         }

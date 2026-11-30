@@ -15,6 +15,7 @@ namespace Skp.UI
         [SerializeField] Sprite buttonNormal, buttonSelected, buttonPressed, buttonDisabled;
         [SerializeField] Sprite introButtonNormal, introButtonSelected, introButtonPressed, introButtonDisabled;
         [SerializeField] Sprite introPortraitBadge, introNext;
+        [SerializeField] Sprite letterPaper, letterEnvelope, letterPocket, letterFlap, letterSeal, letterDivider, letterAction;
         [SerializeField] Sprite controlNormal, controlPressed, controlDisabled, cooldown;
         [SerializeField] Sprite capizPlaque, capizSkill, capizPause, capizFlameTrack, capizFlameFill;
         [SerializeField] Sprite heartFull, heartEmpty, pauseIcon;
@@ -23,6 +24,12 @@ namespace Skp.UI
         [SerializeField] TMP_FontAsset font;
 
         public static GameplayUiSkin Load() => Resources.Load<GameplayUiSkin>("Presentation/GameplayUiSkin");
+
+        internal bool HasLetterArt => letterPaper != null && letterEnvelope != null && letterPocket != null &&
+            letterFlap != null && letterSeal != null && letterAction != null;
+
+        internal LetterOverlay CreateLetter(Transform parent) => new LetterOverlay(parent, font, letterPaper,
+            letterEnvelope, letterPocket, letterFlap, letterSeal, letterDivider, letterAction, introNext);
 
         internal void ApplyChapterIntro(Image badge, PixelButton begin, params TextMeshProUGUI[] copy)
         {
@@ -43,10 +50,12 @@ namespace Skp.UI
             ApplyHud(hud);
             Panel(ui.toast.box, minimalPanel);
             Panel(ui.dialog.box.GetComponent<Image>(), minimalPanel);
+            if (HasLetterArt) ui.dialog.UseLetterSkin(this);
             foreach (var label in ui.dialog.GetComponentsInChildren<TextMeshProUGUI>(true)) UseFont(label);
             UseFont(ui.toast.label);
             Ornament(ui.toast.box.rectTransform, diamond, new Vector2(0.5f, 1f), Vector2.zero, 16);
             ApplyPause(ui.pause);
+            ApplyResults(ui);
             if (ui.touch != null)
             {
                 foreach (var slot in ui.touch.slots)
@@ -57,6 +66,69 @@ namespace Skp.UI
             }
         }
 
+        void ApplyResults(LevelUi ui)
+        {
+            var clear = ui.clear;
+            StyleResult(clear, 660, 34, clear.next, clear.replay, clear.map);
+            ResultText(clear.levelName, 24, HudInk);
+            ResultText(clear.clueLabel, 17, UiKit.Theme.goldBright);
+            ResultText(clear.clue, 23, HudInk);
+            clear.clue.fontStyle = FontStyles.Italic;
+            UseFont(clear.skillText);
+
+            foreach (var value in new[] { clear.time, clear.score, clear.fragments })
+            {
+                var tile = value.transform.parent;
+                Panel(tile.GetComponent<Image>(), capizPlaque, CapizPlaqueScale);
+                var layout = tile.GetComponent<VerticalLayoutGroup>();
+                layout.padding = UiKit.Pad(12, 8);
+                layout.spacing = 2;
+                ResultText(tile.Find("Label").GetComponent<TextMeshProUGUI>(), 17, UiKit.Theme.goldBright);
+                ResultText(value, 27, HudInk);
+            }
+
+            StyleResult(ui.gameOver, 540, 30, ui.gameOver.retry, ui.gameOver.map);
+            ResultText(ui.gameOver.stats, 22, HudInk);
+            StyleResult(ui.ending, 704, 42, ui.ending.menu);
+            ResultText(ui.ending.body, 23, HudInk);
+            ResultText(ui.ending.stats, 20, UiKit.Theme.goldBright);
+        }
+
+        void StyleResult(UiScreen screen, float width, float headingSize, params PixelButton[] buttons)
+        {
+            var box = (RectTransform)screen.transform.Find("Box");
+            Panel(box.GetComponent<Image>(), pauseWindow);
+            box.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width);
+            var layout = box.GetComponent<VerticalLayoutGroup>();
+            layout.padding = UiKit.Pad(30, 27);
+            layout.spacing = 8;
+            var title = box.Find("Title").GetComponent<TextMeshProUGUI>();
+            UiKit.Size(title, width - layout.padding.horizontal);
+            ResultText(title, headingSize, UiKit.Theme.goldBright);
+            title.fontStyle = FontStyles.Bold;
+            foreach (Transform child in box)
+                if (child.name == "Carved header trim") child.gameObject.SetActive(false);
+            Ornament(box, leaf, new Vector2(0.5f, 1), Vector2.zero, 48);
+            Ornament(box, diamond, new Vector2(0.5f, 0), Vector2.zero, 34);
+
+            var scrim = screen.transform.Find("Scrim").GetComponent<Image>();
+            scrim.rectTransform.anchorMin = -Vector2.one;
+            scrim.rectTransform.anchorMax = 2 * Vector2.one;
+            scrim.color = new Color(0.055f, 0.025f, 0.08f, 0.84f);
+            foreach (var button in buttons)
+            {
+                button.UseSpriteStates(introButtonNormal, introButtonSelected, introButtonPressed, introButtonDisabled);
+                ResultText(button.label, 21, HudInk);
+            }
+        }
+
+        void ResultText(TextMeshProUGUI label, float size, Color color)
+        {
+            UseFont(label);
+            label.fontSize = size;
+            label.color = color;
+        }
+
         void ApplyHud(HudView hud)
         {
             hud.UseCompactLayout();
@@ -64,7 +136,7 @@ namespace Skp.UI
             var right = hud.levelLabel.transform.parent;
             Backing(left, "Level label ink");
             Backing(right, "Score label ink");
-            HudLabel(hud.levelName, 24, 34, TextAlignmentOptions.MidlineLeft);
+            HudLabel(hud.levelName, 23, 34, TextAlignmentOptions.MidlineLeft);
             HudLabel(hud.dimension, 15, 24, TextAlignmentOptions.MidlineLeft);
             HudLabel(hud.levelLabel, 19, 27, TextAlignmentOptions.MidlineRight);
             HudLabel(hud.livesScore, 19, 27, TextAlignmentOptions.MidlineRight);

@@ -105,7 +105,7 @@ MonoBehaviour:
       Keys: A/D or arrows move. Space jump. Q dash. F ward. C veil. X bolt. E door. Esc pause.
 
 
-      Gamepad and touch are supported.'
+      Touch: Use the arrows to move. DOOR appears nearby. VEIL and BOLT appear as you learn them. Tap the top-right button to pause.'
   - key: settings.title
     text: SETTINGS
   - key: settings.music
@@ -181,16 +181,16 @@ MonoBehaviour:
     text: CLEARED
   - key: map.locked
     text: 'LOCKED: clear level {0} first'
-  - key: map.locked_short
-    text: LOCKED
-  - key: map.stage_status
-    text: "STAGE {0}  \xB7  {1}"
+  - key: map.stage_number
+    text: STAGE {0}
+  - key: map.unlock_hint
+    text: Clear level {0} first
   - key: map.node
     text: '{0}. {1}'
   - key: map.sub
     text: '{0} - {1}'
   - key: lola.name
-    text: LOLA
+    text: Lola
   - key: lola.sub
     text: THE LANTERN PATH
   - key: lola.first.1
@@ -307,6 +307,8 @@ MonoBehaviour:
     text: THE NIGHT TAKES YOU
   - key: over.stats
     text: Level {0}. Score {1}. Fragments {2}/3.
+  - key: over.loop.stats
+    text: Loop {0}. Score {1}.
   - key: over.retry
     text: TRY AGAIN
   - key: over.map
@@ -322,9 +324,9 @@ MonoBehaviour:
 
       <color=#8fd3ff>DOUBLE JUMP</color>  JUMP again in mid-air
 
-      <color=#c07dff>LAMBONG VEIL</color>  C: no harm for 3 s
+      <color=#c07dff>LAMBONG VEIL</color>  VEIL protects for 3 s
 
-      <color=#ffd36a>LIWANAG BOLT</color>  X: stun creatures, burn roots
+      <color=#ffd36a>LIWANAG BOLT</color>  BOLT stuns creatures and burns roots
 
       <color=#ff9a5a>SWIFT DASH</color>  a cheaper, quicker dash
 
@@ -339,14 +341,18 @@ MonoBehaviour:
     text: SKILLS
   - key: skills.title
     text: SKILLS
+  - key: skills.level
+    text: Level {0}
   - key: skills.locked
     text: '? ? ?'
   - key: skills.lockedsub
     text: Hidden in the letter of level {0}.
   - key: skill.new.sub
-    text: NEW SKILL - {0}
+    text: NEW SKILL  /  {0}
   - key: skill.known.sub
-    text: SKILL KNOWN - {0}
+    text: SKILL KNOWN  /  {0}
+  - key: skill.banner.continue
+    text: Continue
   - key: clear.newskill
     text: 'NEW SKILL: {0}'
   - key: toast.noflame

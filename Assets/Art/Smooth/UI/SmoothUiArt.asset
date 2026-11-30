@@ -22,12 +22,21 @@ MonoBehaviour:
   mapPanel: {fileID: 21300000, guid: 9f23a8c42c9f1684c93345af56ce9f09, type: 3}
   mapDivider: {fileID: 21300000, guid: 77aa1f8ca052a4147bb8d17b8dc7b0a6, type: 3}
   mapMedallion: {fileID: 21300000, guid: d87f1eeb7e3a6c954e704e4a1642fbf2, type: 3}
+  mapHeadingMark: {fileID: -6023856872222276620, guid: cdba48049521c144489dbad8b4da4f5f, type: 3}
+  mapMenuRule: {fileID: 21300000, guid: cf5e59ff336815e499ef15abba4d79b9, type: 3}
+  mapStagePanel: {fileID: 21300000, guid: 68f5d30f03db41878665d207334a1be8, type: 3}
   mapButton: {fileID: 21300000, guid: 07b67bb6221be2d4ab552b1569ca69f5, type: 3}
-  mapFocus: {fileID: 21300000, guid: 5c396eba4790986498c77483dfb3b850, type: 3}
   mapEnter: {fileID: 21300000, guid: 4fbbd278d8b1cba49b6cbd5e4b9d767d, type: 3}
   mapStoryIcon: {fileID: 21300000, guid: 7b7d6c3d222e8d04d90d6324dfcc7fe7, type: 3}
   mapStandardIcon: {fileID: 21300000, guid: fbcc850f8745df748adb3a48a7a6c8a8, type: 3}
   mapNightmareIcon: {fileID: 21300000, guid: 2e7906c6be09a6246b2f6c734d9b312b, type: 3}
+  backFace: {fileID: 21300000, guid: 03261389dcb198b4692d0e18b57a399d, type: 3}
+  backText: {fileID: 21300000, guid: 16e436eeffa1ce64caadfaf7309191b9, type: 3}
+  backArrow: {fileID: 21300000, guid: a074c857260695841b9d14590e9bcb8b, type: 3}
+  mapWindow: {fileID: 21300000, guid: c7e245105790448c8ebdb4c420c491a8, type: 3}
+  portraitRing: {fileID: 21300000, guid: d05ed1c71b12b98b5fd3ef8a0f4fe5ed, type: 3}
+  lolaDialoguePortrait: {fileID: 21300000, guid: 6f881998ea144b2ab704aaff0309872e, type: 3}
+  skillLock: {fileID: 21300000, guid: be802824312daf446a8e8fac2becd577, type: 3}
   girl: {fileID: 11400000, guid: ef874a3d1e164b758bd9688a0ebe9221, type: 2}
   boy: {fileID: 11400000, guid: d7945335b7b84b26bd90ba6a3861571f, type: 2}
   lolaFrames:

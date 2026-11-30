@@ -28,6 +28,13 @@ MonoBehaviour:
   introButtonDisabled: {fileID: 21300000, guid: d6d606cfe1d9449bbb7c9fa75de69733, type: 3}
   introPortraitBadge: {fileID: 21300000, guid: d2c0321272cf4fa1b80b711536b3a0fa, type: 3}
   introNext: {fileID: 21300000, guid: e723fd8ad1c27ac4595f741848e96ff9, type: 3}
+  letterPaper: {fileID: 21300000, guid: f35eb58b4ed34437b0adc1d600b87a40, type: 3}
+  letterEnvelope: {fileID: 21300000, guid: e981ea0e64d20b3f9343d4fd3abb4458, type: 3}
+  letterPocket: {fileID: 21300000, guid: 19f3043822984a52b018abd921179d0f, type: 3}
+  letterFlap: {fileID: 21300000, guid: a4877af1ca8041208d3acd9643ce7d2f, type: 3}
+  letterSeal: {fileID: 21300000, guid: 52962f8fceb740c7b54d4cbc5a8be09c, type: 3}
+  letterDivider: {fileID: 21300000, guid: 77aa1f8ca052a4147bb8d17b8dc7b0a6, type: 3}
+  letterAction: {fileID: 21300000, guid: 4fbbd278d8b1cba49b6cbd5e4b9d767d, type: 3}
   controlNormal: {fileID: 21300000, guid: 41be33e755e1411d95d333aacafbf4f0, type: 3}
   controlPressed: {fileID: 21300000, guid: ffcc1b24e9fe404e8cbf2c37713001be, type: 3}
   controlDisabled: {fileID: 21300000, guid: 878aa07eca7542da8de2ed540cad8bd5, type: 3}

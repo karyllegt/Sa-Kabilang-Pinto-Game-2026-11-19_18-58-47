@@ -9,7 +9,7 @@ namespace Skp.UI
 {
     /// <summary>
     /// The Map scene: draws the overworld (blended act backdrop, dotted path, nine nodes with numbers
-    /// above them, Lola with her "!" marker, the Tala token), walks the token, follows it with the camera
+    /// above them, Lola with her "!" marker, the Tala token), walks the token, pans or follows it with the camera
     /// and drives the <see cref="MapScreen"/> overlay and Lola's dialog. Arrows/D-pad step between nodes,
     /// Submit or a tap on the selected node enters it, Up reaches the top bar, Back returns to the title.
     /// </summary>
@@ -59,6 +59,8 @@ namespace Skp.UI
         float _t, _firstMeetingAt = -1;
         SaveData _save;
         string _diff;
+        bool _browsing;
+        int _visibleAct = -1;
 
         GameRoot Root => GameRoot.Instance;
 
@@ -85,6 +87,7 @@ namespace Skp.UI
             screen.difficulty.Clicked += CycleDifficulty;
             screen.skills.Clicked += ShowSkills;
             screen.tapArea.Tapped += OnTap;
+            screen.tapArea.Dragged += Pan;
             UiNavigator.Fallback = () => true;
         }
 
@@ -96,6 +99,8 @@ namespace Skp.UI
             _save = save;
             _diff = System.Array.IndexOf(DiffCycle, save.diff) >= 0 ? save.diff : "standard";
             Model = new MapModel(save, from);
+            _browsing = false;
+            _visibleAct = -1;
             BuildWorld();
             CameraX = TargetCameraX();
             Refresh();
@@ -142,7 +147,7 @@ namespace Skp.UI
                     icon.main.transform.localScale *= 1.5f;
                     _nodePlates[i].transform.localScale *= 1.18f;
                 }
-                // the number sits ABOVE the node so the info panel never hides it (docs/04 issue 3)
+                // The menu layout positions these badges after the camera frames the route.
                 var num = Place(cat.mapNumber, p + new Vector2(0, lanternTheme != null ? -29 : -27)).label;
                 num.text = (i + 1).ToString();
                 if (menuPlaque != null && menuMedallion != null && lanternLabelBacking != null)
@@ -151,7 +156,6 @@ namespace Skp.UI
                     num.fontSharedMaterial = font.material;
                     _nodeBadges.Add(BackMapLabel(num, menuPlaque));
                     _nodeMedallions.Add(AddMedallion(icon.main));
-                    icon.main.transform.localScale *= 0.77f;
                 }
                 else if (lanternTheme != null) BackMapLabel(num);
                 _nodeNumbers.Add(num);
@@ -228,24 +232,23 @@ namespace Skp.UI
         {
             var badge = _nodeBadges[index];
             var number = _nodeNumbers[index];
-            bool cleared = !selected && state == NodeState.Cleared;
+            bool cleared = state == NodeState.Cleared;
             bool locked = state == NodeState.Locked;
-            string status = cleared ? Loc.Get("map.cleared") : locked ? Loc.Get("map.locked_short") : null;
-            string copy = status == null ? (index + 1).ToString() : $"{index + 1}  {status}";
-            if (number.text != copy)
-            {
-                number.text = copy;
-                FitMapBadge(number, badge, true);
-            }
-            number.color = cleared ? new Color32(170, 232, 216, 255) : locked ? lanternTheme.textDim : lanternTheme.text;
-            badge.color = cleared ? new Color32(145, 225, 217, 255) : locked ? new Color32(167, 145, 190, 255) : Color.white;
+            number.color = selected ? lanternTheme.text : cleared ? new Color32(170, 232, 216, 255) : lanternTheme.textDim;
+            badge.color = selected ? Color.white : cleared ? new Color32(145, 225, 217, 255) : new Color32(167, 145, 190, 255);
 
             var disk = _nodeMedallions[index];
             disk.gameObject.SetActive(!selected);
             disk.color = cleared ? new Color32(111, 175, 165, 255) : new Color32(151, 132, 170, 255);
             _nodePlates[index].color = selected ? lanternTheme.goldBright : disk.color;
-            _nodeIcons[index].color = locked ? new Color32(205, 185, 224, 255) : Color.white;
-            _nodeIcons[index].enabled = !selected || Model.Walking;
+            var icon = _nodeIcons[index];
+            bool replay = selected && cleared;
+            if (replay) icon.sprite = lanternTheme.Mark(LanternMark.Cleared);
+            icon.transform.position = MapModel.ToWorld(MapModel.Nodes[index] +
+                (replay ? new Vector2(-13, 10) : new Vector2(0, index == 8 ? -10 : -11)));
+            icon.transform.localScale = Vector3.one * (replay ? 0.52f : 1.155f);
+            icon.color = locked ? new Color32(243, 221, 213, 255) : Color.white;
+            icon.enabled = !selected || replay || Model.Walking;
         }
 
         Sprite[] Frames() => _save != null && _save.@char == "boy" ? boyFrames : girlFrames;
@@ -291,26 +294,45 @@ namespace Skp.UI
             string stateText = state == NodeState.Cleared ? Loc.Get("map.cleared") : state == NodeState.Ready ? Loc.Get("map.ready") : Loc.Format("map.locked", i0);
             screen.enter.Text = Loc.Get(state == NodeState.Cleared ? "map.replay" : "map.enter");
             screen.enter.Interactable = state != NodeState.Locked;
-            string actName = Skp.Levels.LevelCatalog.ActNames[MapModel.ActOf(Model.Selected)];
             if (screen.actNumber != null)
             {
-                // The level catalog supplies the shared "ACT … - …" heading.
-                int separator = actName.IndexOf(" - ", System.StringComparison.Ordinal);
-                screen.actNumber.text = actName.Substring(0, separator);
-                screen.act.text = actName.Substring(separator + 3);
                 screen.levelName.text = spec;
-                screen.levelSub.text = Loc.Format("map.stage_status", i0 + 1, stateText);
+                screen.levelSub.text = Loc.Format("map.stage_number", i0 + 1);
+                if (state == NodeState.Locked) screen.levelSub.text += "  ·  " + Loc.Format("map.unlock_hint", i0);
                 screen.enter.label.color = state == NodeState.Locked ? th.textDisabled : th.text;
-                screen.difficultyIcon.sprite = _diff == "story" ? storyIcon : _diff == "nightmare" ? nightmareIcon : standardIcon;
             }
             else
             {
-                screen.act.text = actName;
                 screen.levelName.text = Loc.Format("map.node", i0 + 1, spec.ToUpperInvariant());
                 screen.levelSub.text = Loc.Format("map.sub", Skp.Levels.LevelCatalog.ActNames[MapModel.ActOf(i0)], stateText);
             }
-            screen.difficulty.Text = Loc.Get("diff." + _diff);
+            screen.SetDifficulty(Loc.Get("diff." + _diff),
+                _diff == "story" ? storyIcon : _diff == "nightmare" ? nightmareIcon : standardIcon);
             PlaceToken();
+        }
+
+        void UpdateActHeading()
+        {
+            int act = MapModel.ActOf(Model.Selected);
+            if (_browsing)
+            {
+                float center = CameraX + HalfViewPx();
+                // Act boundaries lie between the last stage of one act and the first of the next.
+                float actTwo = (MapModel.Nodes[2].x + MapModel.Nodes[3].x) * 0.5f;
+                float actThree = (MapModel.Nodes[5].x + MapModel.Nodes[6].x) * 0.5f;
+                act = center < actTwo ? 0 : center < actThree ? 1 : 2;
+            }
+            if (act == _visibleAct) return;
+            _visibleAct = act;
+            string name = Skp.Levels.LevelCatalog.ActNames[act];
+            if (screen.actNumber == null)
+            {
+                screen.act.text = name;
+                return;
+            }
+            int separator = name.IndexOf(" - ", System.StringComparison.Ordinal);
+            screen.actNumber.text = name.Substring(0, separator);
+            screen.act.text = name.Substring(separator + 3);
         }
 
         string LevelName(int i)
@@ -337,6 +359,7 @@ namespace Skp.UI
                 cam.transform.position = new Vector3(CameraX / 16f + HalfViewPx() / 16f, halfH, -10);
                 if (framed) FitNodeLabelsToViewport();
             }
+            UpdateActHeading();
         }
 
         void FitNodeLabelsToViewport()
@@ -355,7 +378,7 @@ namespace Skp.UI
                 var badge = _nodeBadges[i];
                 float halfWidth = badge.size.x * badge.transform.localScale.x * 8;
                 p.x = Mathf.Clamp(p.x, left + halfWidth, right - halfWidth);
-                p.y += i == Model.Selected ? -41 : 5;
+                p.y += i == Model.Selected ? 10 : 8;
                 label.transform.position = MapModel.ToWorld(p);
             }
         }
@@ -369,7 +392,8 @@ namespace Skp.UI
 
         float HalfViewPx() => cam != null ? cam.orthographicSize * cam.aspect * 16f : MapModel.ViewWidth / 2f;
 
-        float TargetCameraX() => Mathf.Clamp(Model.Token.x - HalfViewPx(), 0, Mathf.Max(0, MapModel.MapWidth - 2 * HalfViewPx()));
+        float ClampCameraX(float x) => Mathf.Clamp(x, 0, Mathf.Max(0, MapModel.MapWidth - 2 * HalfViewPx()));
+        float TargetCameraX() => ClampCameraX(Model.Token.x - HalfViewPx());
 
         // ------------------------------------------------------------------ input
 
@@ -382,9 +406,13 @@ namespace Skp.UI
                 _lola.sprite = lolaFrames[frame];
             }
             Model.Step(Time.unscaledDeltaTime);
-            float target = TargetCameraX();
-            CameraX += (target - CameraX) * (1 - Mathf.Pow(1 - 0.12f, Time.unscaledDeltaTime * 60f));
-            if (Mathf.Abs(target - CameraX) < 0.3f) CameraX = target;
+            if (!_browsing)
+            {
+                float target = TargetCameraX();
+                CameraX += (target - CameraX) * (1 - Mathf.Pow(1 - 0.12f, Time.unscaledDeltaTime * 60f));
+                if (Mathf.Abs(target - CameraX) < 0.3f) CameraX = target;
+            }
+            CameraX = ClampCameraX(CameraX);
             bool wasWalking = _wasWalking;
             _wasWalking = Model.Walking;
             if (wasWalking && !Model.Walking) Refresh(); else PlaceToken();
@@ -407,12 +435,20 @@ namespace Skp.UI
                 return;
             }
             int dx = input.NavigateXPressed;
-            if (dx != 0) { if (Model.Select(Model.Selected + dx)) { UiAudio.Cue("select"); Refresh(); } }
+            if (dx != 0) { if (SelectStage(Model.Selected + dx)) UiAudio.Cue("select"); }
             else if (input.Navigate.y > 0.5f && es != null) es.SetSelectedGameObject(screen.talk.gameObject);
             else if (input.SubmitPressed) Enter();
         }
 
         bool _wasWalking;
+
+        void Pan(float screenDeltaX)
+        {
+            if (UiGate.Blocked || UiNavigator.Top != screen || Entering || cam == null || cam.pixelWidth <= 0) return;
+            _browsing = true;
+            CameraX = ClampCameraX(CameraX - screenDeltaX * (2 * HalfViewPx() / cam.pixelWidth));
+            PlaceToken();
+        }
 
         void OnTap(Vector2 screenPos)
         {
@@ -434,30 +470,40 @@ namespace Skp.UI
                 Refresh();
                 return;
             }
-            if (i == Model.Selected && Model.At == Model.Selected && !Model.Walking) Enter();
-            else if (Model.Select(i)) { UiAudio.Cue("select"); Refresh(); }
+            bool enter = i == Model.Selected && Model.At == i && !Model.Walking;
+            bool changed = SelectStage(i);
+            if (enter) Enter();
+            else if (changed) UiAudio.Cue("select");
         }
 
-        public void Step(int dir)
+        public void Step(int dir) => SelectStage(Model.Selected + dir);
+
+        bool SelectStage(int i)
         {
-            if (Model.Select(Model.Selected + dir)) Refresh();
+            bool needsRefresh = _browsing || Model.Peek >= 0;
+            _browsing = false;
+            bool changed = Model.Select(i);
+            if (changed || needsRefresh) Refresh();
+            return changed;
         }
 
         /// <summary>Enters the selected level (once: a second press during the wipe is ignored).</summary>
         public bool Enter()
         {
             if (Entering || UiGate.Blocked) return false;
-            if (!Model.CanEnter)
+            if (Model.State(Model.InfoNode) == NodeState.Locked)
             {
-                if (Model.State(Model.Selected) == NodeState.Locked) UiAudio.Cue("locked");
+                UiAudio.Cue("locked");
                 return false;
             }
+            if (!Model.CanEnter) return false;
             int i = Model.Selected;
             _save.diff = _diff;
             _save.cont = new ResumeState();
             Root.Save.Save();
             GameSession.Pending = new LevelRequest { Level = i, Difficulty = _diff };
             Vector2 focus = cam != null ? (Vector2)cam.WorldToViewportPoint(MapModel.ToWorld(MapModel.Nodes[i] + new Vector2(0, -8))) : new Vector2(0.5f, 0.5f);
+            if (focus.x < 0 || focus.x > 1) focus = new Vector2(0.5f, 0.5f);
             Entering = Root.Loader.Load(SceneNames.Level, focus);
             if (Entering) UiAudio.Cue("door");
             return Entering;

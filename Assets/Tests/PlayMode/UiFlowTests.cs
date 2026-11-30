@@ -359,7 +359,7 @@ namespace Skp.Tests
             map.TapNode(4);
             Assert.AreEqual("locked", UiAudio.LastCue);
             Assert.AreEqual(4, map.Model.InfoNode);
-            StringAssert.Contains("LOCKED: clear level 4 first", map.screen.levelSub.text);
+            StringAssert.Contains("clear level 4 first", map.screen.levelSub.text.ToLowerInvariant());
             Assert.IsFalse(map.screen.enter.Interactable, "ENTER disabled");
             int before = UiAudio.CueCount;
             map.screen.enter.Press();
@@ -370,6 +370,67 @@ namespace Skp.Tests
             yield return Seconds(0.8f);
             Assert.AreEqual(SceneNames.Map, SceneManager.GetActiveScene().name);
             Assert.IsFalse(Root.Loader.IsBusy);
+        }
+
+        [UnityTest]
+        public IEnumerator MapTouch_CanBrowseEveryActFromAFirstStageSave()
+        {
+            _save.Data.metLola = true;
+            yield return Boot(SceneNames.Map);
+            var map = Object.FindAnyObjectByType<MapController>();
+            var camera = map.cam;
+            camera.aspect = 20f / 9f;
+            yield return null; // Let the map reframe before projecting stage positions.
+            var phone = InputSystem.AddDevice<Touchscreen>();
+            try
+            {
+                var left = (Vector2)camera.ViewportToScreenPoint(new Vector3(0.14f, 0.55f));
+                var right = (Vector2)camera.ViewportToScreenPoint(new Vector3(0.86f, 0.55f));
+                var first = (Vector2)camera.WorldToScreenPoint(MapModel.ToWorld(MapModel.Nodes[0]));
+                // Releasing a swipe on the selected stage must not launch it.
+                yield return MapTouch(phone, first - new Vector2(0.08f * camera.pixelWidth, 0), first);
+                Assert.That(map.CameraX, Is.EqualTo(0).Within(0.01f));
+                Assert.IsFalse(map.Entering);
+
+                yield return MapTouch(phone, right, left);
+                StringAssert.Contains("THE ROOTS REMEMBER", map.screen.act.text);
+                for (int i = 0; i < 3; i++) yield return MapTouch(phone, right, left);
+                float rightEdge = MapModel.MapWidth - MapModel.MapHeight * camera.aspect;
+                yield return Seconds(0.3f);
+                Assert.That(map.CameraX, Is.EqualTo(rightEdge).Within(0.01f));
+                StringAssert.Contains("THE LAST BELL", map.screen.act.text);
+                Assert.AreEqual(0, map.Model.Selected);
+                Assert.AreEqual(1, _save.Data.unlocked);
+
+                var last = (Vector2)camera.WorldToScreenPoint(MapModel.ToWorld(MapModel.Nodes[8]));
+                yield return MapTouch(phone, last, last);
+                Assert.AreEqual(8, map.Model.InfoNode);
+                Assert.IsFalse(map.screen.enter.Interactable);
+                Assert.IsFalse(map.Enter());
+
+                for (int i = 0; i < 3; i++) yield return MapTouch(phone, left, right);
+                Assert.That(map.CameraX, Is.EqualTo(0).Within(0.01f));
+                StringAssert.Contains("THE HOUSE WAKES", map.screen.act.text);
+                yield return MapTouch(phone, first, first);
+                Assert.IsTrue(map.Entering, "the selected stage still responds to a tap");
+            }
+            finally { InputSystem.RemoveDevice(phone); }
+        }
+
+        static IEnumerator MapTouch(Touchscreen phone, Vector2 start, Vector2 finish)
+        {
+            InputSystem.QueueStateEvent(phone, new TouchState
+                { touchId = 1, phase = UnityEngine.InputSystem.TouchPhase.Began, position = start });
+            yield return null;
+            if (finish != start)
+            {
+                InputSystem.QueueStateEvent(phone, new TouchState
+                    { touchId = 1, phase = UnityEngine.InputSystem.TouchPhase.Moved, position = finish });
+                yield return null;
+            }
+            InputSystem.QueueStateEvent(phone, new TouchState
+                { touchId = 1, phase = UnityEngine.InputSystem.TouchPhase.Ended, position = finish });
+            yield return null;
         }
 
         [UnityTest]
@@ -498,6 +559,54 @@ namespace Skp.Tests
             ui.pause.quit.Press();
             yield return WaitFor(() => SceneManager.GetActiveScene().name == SceneNames.Title && !Root.Loader.IsBusy);
             Assert.AreEqual(1, new SaveService(_dir).Load().cont.cp);
+        }
+
+        [UnityTest]
+        public IEnumerator MobileInterface_RefreshesTouchAndUsesButtonStates()
+        {
+            yield return Boot(SceneNames.Title);
+            var title = Object.FindAnyObjectByType<TitleFlow>();
+            title.Swap(title.difficulty);
+            var pointer = new PointerEventData(EventSystem.current) { button = PointerEventData.InputButton.Left };
+            title.difficulty.standard.OnPointerDown(pointer);
+            Assert.AreEqual("Button_Pressed", title.difficulty.standard.frame.sprite.name);
+            title.difficulty.standard.OnPointerUp(pointer);
+            Assert.AreEqual("Button_Selected", title.difficulty.standard.frame.sprite.name);
+            Assert.AreEqual("Button_Disabled", title.difficulty.endless.frame.sprite.name);
+
+            yield return StartLevel(0);
+            var ui = Object.FindAnyObjectByType<LevelRunner>().ui;
+            ui.touch.Apply(new GameSettings { touch = TouchMode.Off });
+            Assert.IsFalse(ui.touch.buttons.activeSelf);
+            ui.touch.Apply(new GameSettings { touch = TouchMode.Auto, leftHanded = true });
+            var phone = InputSystem.AddDevice<Touchscreen>();
+            try
+            {
+                yield return null;
+                Assert.IsTrue(ui.touch.buttons.activeSelf);
+                var left = ui.touch.slots.First(slot => slot.rect.name == "Left");
+                var right = ui.touch.slots.First(slot => slot.rect.name == "Right");
+                Assert.Less(left.rect.anchoredPosition.x, right.rect.anchoredPosition.x);
+                foreach (var slot in ui.touch.slots)
+                {
+                    Assert.AreEqual(1f - slot.anchor.x, slot.rect.anchorMin.x);
+                    var original = slot.rect == left.rect ? right : slot.rect == right.rect ? left : slot;
+                    Assert.AreEqual(-original.position.x, slot.rect.anchoredPosition.x);
+                }
+                ui.Pause();
+                yield return null;
+                Assert.IsFalse(ui.touch.buttons.activeSelf);
+                ui.Resume();
+                yield return null;
+                Assert.IsTrue(ui.touch.buttons.activeSelf);
+                ui.ShowGameOver();
+                yield return null;
+                Assert.IsTrue(ui.gameOver.IsOpen);
+                Assert.IsFalse(ui.touch.buttons.activeSelf);
+                Assert.IsFalse(ui.hud.gameObject.activeSelf);
+                Assert.AreEqual("Button_Small_Selected", ui.gameOver.retry.frame.sprite.name);
+            }
+            finally { InputSystem.RemoveDevice(phone); }
         }
 
         [UnityTest]

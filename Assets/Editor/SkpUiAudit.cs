@@ -105,11 +105,32 @@ public static class SkpUiAudit
             ["09_before_stage"] = 3,
             ["13b_level_clear_new_skill"] = 2,
         };
+        if (!comparison)
+        {
+            targetStates["02_character"] = 0;
+            targetStates["03_difficulty"] = 0;
+            targetStates["05_settings"] = 0;
+            targetStates["06_credits"] = 0;
+            targetStates["10f_hud_8_skills_lefthanded"] = 7;
+            targetStates["12_letter"] = 3;
+            targetStates["15_game_over"] = 3;
+            targetStates["16_ending"] = 8;
+        }
         var report = new Report();
         var previousReport = new Report();
         var save = new SaveService(Skp.Preview.SmoothActIPreview.NewSaveDirectory());
         var output = comparison ? CampaignOutDir : SmoothOutDir;
         var samples = States().Where(s => targetStates.ContainsKey(s.Name)).ToList();
+        if (!comparison)
+        {
+            const string controls = "04c_how_to_controls";
+            targetStates[controls] = 0;
+            samples.Add(new State
+            {
+                Scene = SceneNames.Title, Name = controls,
+                Setup = c => { c.Title.howTo.Open(); c.Title.howTo.ShowPage(2); },
+            });
+        }
         if (comparison)
         {
             AddCheckpoint("gameplay_act_i", 2);

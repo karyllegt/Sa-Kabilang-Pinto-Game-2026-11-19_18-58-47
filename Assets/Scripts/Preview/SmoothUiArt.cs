@@ -5,6 +5,7 @@ using Skp.Skills;
 using Skp.UI;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -22,8 +23,12 @@ namespace Skp.Preview
         [SerializeField] LevelPrefabCatalog mapCatalog;
         [Header("Map menu artwork")]
         [SerializeField] Sprite mapPanel, mapDivider, mapMedallion;
-        [SerializeField] Sprite mapButton, mapFocus, mapEnter;
+        [SerializeField] Sprite mapHeadingMark, mapMenuRule, mapStagePanel;
+        [SerializeField] Sprite mapButton, mapEnter;
         [SerializeField] Sprite mapStoryIcon, mapStandardIcon, mapNightmareIcon;
+        [SerializeField] Sprite backFace, backText, backArrow;
+        [SerializeField] Sprite mapWindow, portraitRing, skillLock;
+        [SerializeField] Sprite lolaDialoguePortrait;
         [SerializeField] PlayerAnimSet girl, boy;
         [SerializeField] Sprite[] lolaFrames;
         [SerializeField] LevelArt environment;
@@ -60,6 +65,8 @@ namespace Skp.Preview
                             new Vector2(0.5f, 0.5f), Vector2.zero, 23);
                     }
                     button.UseLanternFace(theme);
+                    if (button.name == "Back" && button.label != null && backFace != null)
+                        StyleBack(button);
                 }
             }
             // Finish the shared theme pass before styling named widgets. The level
@@ -69,7 +76,6 @@ namespace Skp.Preview
                 foreach (var dialog in root.GetComponentsInChildren<DialogBox>(true)) StyleDialog(dialog);
                 foreach (var flow in root.GetComponentsInChildren<TitleFlow>(true)) StyleTitle(flow);
                 foreach (var settings in root.GetComponentsInChildren<SettingsScreen>(true)) StyleHeading(settings);
-                foreach (var map in root.GetComponentsInChildren<MapController>(true)) StyleMap(map, aspect);
                 foreach (var runner in root.GetComponentsInChildren<LevelRunner>(true))
                 {
                     if (configureLevelArt)
@@ -93,6 +99,8 @@ namespace Skp.Preview
                     if (pixelCamera != null) pixelCamera.enabled = false;
                 }
             }
+            foreach (var root in roots)
+                foreach (var map in root.GetComponentsInChildren<MapController>(true)) StyleMap(map);
             FitTitle(scene, aspect);
         }
 
@@ -139,7 +147,7 @@ namespace Skp.Preview
                 new Vector2(0, -63), size);
         }
 
-        void StyleMap(MapController map, float aspect)
+        void StyleMap(MapController map)
         {
             map.background.sprite = mapBackdrop;
             Grade(map.background, 0);
@@ -159,7 +167,9 @@ namespace Skp.Preview
                 map.storyIcon = mapStoryIcon;
                 map.standardIcon = mapStandardIcon;
                 map.nightmareIcon = mapNightmareIcon;
-                StyleMapMenu(screen, aspect);
+                StyleMapMenu(screen);
+                StyleMapTalk(map.dialog);
+                if (map.skillsScreen != null) StyleMapSkills(map.skillsScreen);
             }
 
             map.girlFrames = MapFrames(girl);
@@ -167,7 +177,7 @@ namespace Skp.Preview
             map.lolaFrames = lolaFrames;
         }
 
-        void StyleMapMenu(MapScreen screen, float aspect)
+        void StyleMapMenu(MapScreen screen)
         {
             var top = screen.topBar;
             top.GetComponent<HorizontalLayoutGroup>().enabled = false;
@@ -175,101 +185,333 @@ namespace Skp.Preview
             top.offsetMax = new Vector2(-22, -12);
             var shade = UiKit.Picture(screen.transform, "Act title shade", hudFade, Vector2.zero);
             shade.preserveAspect = false;
-            screen.titleShade = shade.rectTransform;
             shade.rectTransform.anchorMin = new Vector2(-1, 1);
             shade.rectTransform.anchorMax = new Vector2(2, 1);
+            shade.rectTransform.offsetMin = new Vector2(0, -196);
             shade.rectTransform.offsetMax = new Vector2(0, 36);
             shade.transform.SetSiblingIndex(top.GetSiblingIndex());
 
-            MenuMapButton(screen.back, 94, Vector2.up, new Vector2(0, -30), theme.Mark(LanternMark.Left));
-            MenuMapButton(screen.talk, 86, Vector2.one, new Vector2(0, -30), theme.portraitLola);
-            screen.difficultyIcon = MenuMapButton(screen.difficulty, 122, Vector2.one, new Vector2(-92, -30), mapNightmareIcon);
-            MenuMapButton(screen.skills, 94, Vector2.one, new Vector2(-220, -30), theme.Mark(LanternMark.Capiz));
+            UiKit.Place((RectTransform)screen.back.transform, Vector2.up, new Vector2(0, 0.5f),
+                new Vector2(0, -26), new Vector2(118, UiKit.MinTarget));
+            MapUtility(screen.talk, 65, 0, theme.portraitLola, 21);
+            screen.difficultyIcon = MapUtility(screen.difficulty, 113, 70, mapNightmareIcon, 17);
+            MapUtility(screen.skills, 75, 188, theme.Mark(LanternMark.Capiz), 20);
             screen.skills.Text = Loc.Get("skills.title");
 
             var actPanel = (RectTransform)screen.act.transform.parent;
             actPanel.GetComponent<Image>().enabled = false;
             actPanel.Find("BrassInlay")?.gameObject.SetActive(false);
             actPanel.pivot = new Vector2(0.5f, 1);
-            actPanel.anchorMin = new Vector2(0, 1);
-            actPanel.anchorMax = Vector2.one;
+            actPanel.anchorMin = new Vector2(0.14f, 1);
+            actPanel.anchorMax = new Vector2(0.86f, 1);
+            actPanel.anchoredPosition = Vector2.zero;
+            actPanel.sizeDelta = new Vector2(0, 105);
+            PlaceMenuArt(actPanel, "Title star", mapHeadingMark, new Vector2(0.5f, 1),
+                new Vector2(0, -14), new Vector2(28, 26));
+            var actNumberBacking = UiKit.Fill(actPanel, "Act number backing", new Color(0.07f, 0.045f, 0.10f, 0.82f));
+            UiKit.Place(actNumberBacking.rectTransform, new Vector2(0.5f, 1), Vector2.one * 0.5f,
+                new Vector2(0, -35), new Vector2(82, 22));
             screen.actNumber = UiKit.Label(actPanel, "Act number", "", 16, theme.goldBright, wrap: false);
-            var safe = SafeAreaFitter.NormalizedSafeArea();
-            screen.FitActHeading(aspect * safe.width < 1.5f * safe.height);
-            UiKit.Place(screen.actNumber.rectTransform, new Vector2(0.5f, 1), new Vector2(0.5f, 1),
-                Vector2.zero, new Vector2(140, 20));
-            MapLabel(screen.actNumber, 16, 16, theme.goldBright, 10);
-            UiKit.Stretch(screen.act.rectTransform, 3, 13, 3, 26);
-            MapLabel(screen.act, 30, 18, theme.text, 2);
-            var divider = UiKit.Picture(actPanel, "Main menu divider", mapDivider, new Vector2(188, 16));
-            UiKit.Place(divider.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0),
-                Vector2.zero, new Vector2(188, 16));
+            UiKit.Place(screen.actNumber.rectTransform, new Vector2(0.5f, 1), Vector2.one * 0.5f,
+                new Vector2(0, -35), new Vector2(140, 20));
+            MapLabel(screen.actNumber, 16, 16, theme.text, 9);
+            UiKit.Stretch(screen.act.rectTransform, 3, 23, 3, 46);
+            MapLabel(screen.act, 36, 21, Color.white, 3);
+            screen.act.fontStyle = FontStyles.Bold;
+            screen.act.enableVertexGradient = true;
+            screen.act.colorGradient = new VertexGradient(new Color32(255, 239, 188, 255),
+                new Color32(255, 239, 188, 255), new Color32(248, 180, 95, 255), new Color32(248, 180, 95, 255));
+            PlaceMenuArt(actPanel, "Main menu divider", mapDivider, new Vector2(0.5f, 0),
+                new Vector2(0, 8), new Vector2(266, 23));
 
             var info = screen.infoPanel;
             UiKit.Place(info, new Vector2(0.5f, 0), new Vector2(0.5f, 0),
-                new Vector2(0, 9), new Vector2(582, 70));
+                new Vector2(0, 3), new Vector2(612, 70));
             var frame = info.GetComponent<Image>();
-            frame.sprite = mapPanel;
+            frame.sprite = mapStagePanel;
+            frame.type = Image.Type.Simple;
             frame.color = Color.white;
-            frame.pixelsPerUnitMultiplier = 5;
             info.Find("BrassInlay")?.gameObject.SetActive(false);
-
-            Mark(info, LanternMark.Parol, "Map card parol", new Vector2(0, 0.5f), new Vector2(39, 0), 39);
-            var rule = UiKit.Fill(info, "Gold rule", new Color32(161, 106, 72, 255));
-            UiKit.Place(rule.rectTransform, new Vector2(0, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(72, 0), new Vector2(1, 40));
-            Mark(info, LanternMark.Capiz, "Capiz on rule", new Vector2(0, 0.5f), new Vector2(72, 0), 8);
 
             var copy = (RectTransform)screen.levelName.transform.parent;
             copy.GetComponent<VerticalLayoutGroup>().enabled = false;
-            UiKit.Stretch(copy, 85, 8, 180, 9);
-            UiKit.Stretch(screen.levelName.rectTransform, 0, 1, 0, 24);
-            UiKit.Stretch(screen.levelSub.rectTransform, 0, 31, 0, 1);
-            MapLabel(screen.levelName, 28, 19, theme.text, 0);
-            MapLabel(screen.levelSub, 16, 15, theme.goldBright, 2);
-            MenuMapButton(screen.enter, 164, new Vector2(1, 0.5f), new Vector2(-15, 0), theme.Mark(LanternMark.Right), true);
+            UiKit.Stretch(copy, 88, 8, 180, 9);
+            UiKit.Stretch(screen.levelName.rectTransform, 0, 1, 0, 26);
+            UiKit.Stretch(screen.levelSub.rectTransform, 0, 29, 0, 0);
+            MapLabel(screen.levelName, 26, 19, theme.text, 0);
+            screen.levelName.fontStyle = FontStyles.Bold;
+            MapLabel(screen.levelSub, 16, 15, theme.goldBright, 4);
+            StyleMapEnter(screen.enter);
         }
 
-        Image MenuMapButton(PixelButton button, float width, Vector2 anchor, Vector2 position, Sprite icon, bool primary = false)
+        static Image PlaceMenuArt(Transform parent, string name, Sprite art, Vector2 anchor, Vector2 offset, Vector2 size)
         {
-            var pivot = new Vector2(anchor.x, 0.5f);
-            UiKit.Place((RectTransform)button.transform, anchor, pivot, position, new Vector2(width, UiKit.MinTarget));
+            var image = UiKit.Picture(parent, name, art, size);
+            UiKit.Place(image.rectTransform, anchor, Vector2.one * 0.5f, offset, size);
+            return image;
+        }
+
+        void StyleBack(PixelButton button)
+        {
+            // The root keeps its top-left layout and raycast area. The aspect-fitted art
+            // uses a centered pivot so it aligns with the arrow and lettering in every screen.
+            button.frame.color = Color.clear;
+            button.frame.transform.Find("BrassInlay")?.gameObject.SetActive(false);
+            var face = UiKit.Picture(button.transform, "Back face", backFace, Vector2.zero);
+            UiKit.Stretch(face.rectTransform);
+            face.transform.SetAsFirstSibling();
+            button.frame = face;
+            button.UseSpriteStates(backFace, backFace, backFace, backFace, new ColorBlock
+            {
+                normalColor = Color.white,
+                selectedColor = new Color32(255, 231, 180, 255),
+                pressedColor = new Color32(205, 164, 147, 255),
+                disabledColor = new Color32(170, 149, 176, 255)
+            });
+            button.label.enabled = false;
+            PlaceMenuArt(button.transform, "Back arrow", backArrow, Vector2.one * 0.5f,
+                new Vector2(-24, 0), new Vector2(24, 24));
+            PlaceMenuArt(button.transform, "Back text artwork", backText, Vector2.one * 0.5f,
+                new Vector2(10, 0), new Vector2(49, 16));
+        }
+
+        Image MapUtility(PixelButton button, float width, float right, Sprite icon, float iconSize)
+        {
+            UiKit.Place((RectTransform)button.transform, Vector2.one, new Vector2(1, 0.5f),
+                new Vector2(-right, -26), new Vector2(width, UiKit.MinTarget));
+            var hitArea = button.frame;
+            hitArea.color = Color.clear;
+            hitArea.transform.Find("BrassInlay")?.gameObject.SetActive(false);
+            var rule = PlaceMenuArt(button.transform, "Menu separator", mapMenuRule, new Vector2(0.5f, 0),
+                new Vector2(0, 14), new Vector2(width - 7, 2));
+            rule.preserveAspect = false;
+            button.frame = rule;
+            button.UseSpriteStates(mapMenuRule, mapMenuRule, mapMenuRule, mapMenuRule, new ColorBlock
+            {
+                normalColor = new Color(1, 1, 1, 0.83f),
+                selectedColor = Color.white,
+                pressedColor = theme.goldBright,
+                disabledColor = theme.textDisabled
+            });
+            rule.preserveAspect = false;
+            button.highlight = PlaceMenuArt(button.transform, "Capiz focus", mapDivider, new Vector2(0.5f, 0),
+                new Vector2(0, 12), new Vector2(width - 10, 7));
+            button.highlight.enabled = false;
+            UiKit.Stretch(button.label.rectTransform, 23, 5, 2, 5);
+            MapLabel(button.label, 16, 15, theme.text, 0);
+            return PlaceMenuArt(button.transform, "Map action icon", icon, new Vector2(0, 0.5f),
+                new Vector2(11, 0), Vector2.one * iconSize);
+        }
+
+        void StyleMapEnter(PixelButton button)
+        {
+            UiKit.Place((RectTransform)button.transform, new Vector2(1, 0.5f), new Vector2(1, 0.5f),
+                new Vector2(-11, 0), new Vector2(164, UiKit.MinTarget));
+            StyleAmberAction(button);
+        }
+
+        void StyleAmberAction(PixelButton button)
+        {
             var colors = new ColorBlock
             {
-                normalColor = primary ? new Color32(223, 179, 177, 255) : new Color32(218, 196, 216, 255),
-                selectedColor = primary ? new Color32(223, 179, 177, 255) : Color.white,
+                normalColor = new Color32(223, 179, 177, 255),
+                selectedColor = new Color32(236, 191, 186, 255),
                 pressedColor = new Color32(212, 165, 137, 255),
                 disabledColor = new Color32(169, 155, 177, 255)
             };
-            if (primary) button.UseSpriteStates(mapEnter, mapFocus, mapFocus, mapButton, colors);
-            else
-            {
-                // Keep the full touch target while the visible face follows the compact map design.
-                button.frame.color = Color.clear;
-                button.frame.transform.Find("BrassInlay")?.gameObject.SetActive(false);
-                var face = UiKit.Picture(button.transform, "Button face", mapPanel, new Vector2(width, 42));
-                UiKit.Place(face.rectTransform, Vector2.one * 0.5f, Vector2.one * 0.5f,
-                    Vector2.zero, new Vector2(width, 42));
-                face.transform.SetAsFirstSibling();
-                button.frame = face;
-                button.UseSpriteStates(mapPanel, mapPanel, mapPanel, mapPanel, colors);
-                button.frame.type = Image.Type.Sliced;
-                button.frame.pixelsPerUnitMultiplier = 4;
-                var focus = UiKit.Picture(button.transform, "Capiz focus", mapDivider, new Vector2(62, 8));
-                UiKit.Place(focus.rectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0),
-                    new Vector2(0, 8), new Vector2(62, 8));
-                focus.enabled = false;
-                button.highlight = focus;
-            }
+            button.UseSpriteStates(mapEnter, mapEnter, mapEnter, mapButton, colors);
             button.frame.preserveAspect = false;
-            UiKit.Stretch(button.label.rectTransform, primary ? 16 : 27, 5, primary ? 28 : 8, 5);
-            bool difficulty = icon == mapNightmareIcon;
-            MapLabel(button.label, primary ? 20 : difficulty ? 15 : 16, 15, theme.text, primary ? 5 : difficulty ? 0 : 2);
-            var size = new Vector2(icon == theme.portraitLola ? 20 : 18, icon == theme.portraitLola ? 20 : 18);
-            var art = UiKit.Picture(button.transform, "Map action icon", icon, size);
-            UiKit.Place(art.rectTransform, new Vector2(primary ? 1 : 0, 0.5f), new Vector2(0.5f, 0.5f),
-                new Vector2(primary ? -30 : 19, 0), size);
-            return art;
+            UiKit.Stretch(button.label.rectTransform, 16, 5, 28, 5);
+            MapLabel(button.label, 20, 15, theme.text, 5);
+            PlaceMenuArt(button.transform, "Action arrow", theme.Mark(LanternMark.Right), new Vector2(1, 0.5f),
+                new Vector2(-30, 0), new Vector2(18, 18));
+        }
+
+        void StyleMapTalk(DialogBox dialog)
+        {
+            var box = dialog.box;
+            var shade = UiKit.Scrim(dialog.transform);
+            shade.color = new Color(0.07f, 0.035f, 0.11f, 0.42f);
+            shade.gameObject.AddComponent<EventTrigger>(); // Block clicks behind the dialogue rail.
+            shade.rectTransform.anchorMin = -Vector2.one;
+            shade.rectTransform.anchorMax = 2 * Vector2.one;
+            shade.transform.SetAsFirstSibling();
+            box.anchorMin = new Vector2(0.07f, 0);
+            box.anchorMax = new Vector2(0.93f, 0);
+            box.pivot = new Vector2(0.5f, 0);
+            box.anchoredPosition = new Vector2(0, 16);
+            box.sizeDelta = new Vector2(0, 177);
+            StyleMapWindow(box.GetComponent<Image>());
+            box.Find("BrassInlay")?.gameObject.SetActive(false);
+
+            var row = (RectTransform)box.Find("Row");
+            var left = (RectTransform)row.Find("Left");
+            var textColumn = (RectTransform)row.Find("Text");
+            row.GetComponent<HorizontalLayoutGroup>().enabled = false;
+            left.GetComponent<VerticalLayoutGroup>().enabled = false;
+            textColumn.GetComponent<VerticalLayoutGroup>().enabled = false;
+            UiKit.Stretch(row);
+            UiKit.Stretch(left);
+            UiKit.Stretch(textColumn);
+
+            var portrait = dialog.portrait;
+            dialog.lolaPortraitOverride = lolaDialoguePortrait;
+            var portraitFill = portrait.transform.parent.GetComponent<Image>();
+            portraitFill.sprite = mapMedallion;
+            portraitFill.type = Image.Type.Simple;
+            portraitFill.preserveAspect = true;
+            portraitFill.color = new Color32(68, 44, 64, 255);
+            portraitFill.transform.Find("BrassInlay")?.gameObject.SetActive(false);
+            portraitFill.transform.Find("Portrait capiz")?.gameObject.SetActive(false);
+            UiKit.Place(portraitFill.rectTransform, new Vector2(0, 0.5f), Vector2.one * 0.5f,
+                new Vector2(82, 0), new Vector2(96, 96));
+            // The dialogue portrait's circular alpha edge extends slightly under the gold rim.
+            UiKit.Stretch(portrait.rectTransform, 6, 4, 6, 8);
+            PlaceMenuArt(portraitFill.transform, "Lola portrait ring", portraitRing, Vector2.one * 0.5f,
+                Vector2.zero, new Vector2(100, 100));
+            var line = UiKit.Fill(box, "Portrait rule", new Color32(114, 75, 89, 255));
+            UiKit.Place(line.rectTransform, new Vector2(0, 0.5f), Vector2.one * 0.5f,
+                new Vector2(141, 0), new Vector2(1, 125));
+            Mark(box, LanternMark.Capiz, "Portrait rule capiz", new Vector2(0, 0.5f), new Vector2(141, 0), 9);
+
+            var sub = dialog.sub;
+            UiKit.Stretch(sub.rectTransform, 158, 143, 24, 14);
+            MapLabel(sub, 15, 15, theme.goldBright, 4);
+            var speaker = dialog.speaker;
+            UiKit.Stretch(speaker.rectTransform, 158, 106, 24, 36);
+            MapLabel(speaker, 28, 25, theme.text, 0);
+            speaker.fontStyle = FontStyles.Bold;
+            dialog.standardSpeakerInk = theme.text;
+
+            var body = dialog.body;
+            UiKit.Stretch(body.rectTransform, 158, 48, 24, 74);
+            MapLabel(body, 20, 16, theme.text, 0);
+            body.textWrappingMode = TextWrappingModes.Normal;
+            body.lineSpacing = 2;
+
+            var next = dialog.next;
+            UiKit.Place((RectTransform)next.transform, new Vector2(1, 0), new Vector2(1, 0.5f),
+                new Vector2(-16, 29), new Vector2(133, UiKit.MinTarget));
+            StyleAmberAction(next);
+            next.label.fontSizeMax = 18;
+            next.label.characterSpacing = 2;
+        }
+
+        void StyleMapWindow(Image image)
+        {
+            image.sprite = mapWindow;
+            image.type = Image.Type.Sliced;
+            image.pixelsPerUnitMultiplier = 2.7f;
+            image.color = Color.white;
+        }
+
+        void StyleMapSkills(SkillsScreen screen)
+        {
+            var root = screen.transform;
+            var shade = root.Find("Scrim").GetComponent<Image>();
+            shade.color = new Color(0.09f, 0.04f, 0.14f, 0.78f);
+            shade.rectTransform.anchorMin = -Vector2.one;
+            shade.rectTransform.anchorMax = 2 * Vector2.one;
+            var backdropSpace = UiKit.Rect(root, "Skills backdrop bounds");
+            backdropSpace.anchorMin = new Vector2(-0.06f, -0.06f);
+            backdropSpace.anchorMax = new Vector2(1.06f, 1.06f);
+            backdropSpace.offsetMin = backdropSpace.offsetMax = Vector2.zero;
+            backdropSpace.SetAsFirstSibling();
+            var backdrop = UiKit.Picture(backdropSpace, "Skills backdrop", theme.menuBackdrop, Vector2.zero);
+            var cover = backdrop.gameObject.AddComponent<AspectRatioFitter>();
+            cover.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+            cover.aspectRatio = theme.menuBackdrop.rect.width / theme.menuBackdrop.rect.height;
+            root.Find("Column").gameObject.SetActive(false);
+
+            var heading = root.Find("Heading").GetComponent<TextMeshProUGUI>();
+            UiKit.Place(heading.rectTransform, new Vector2(0.5f, 1), Vector2.one * 0.5f,
+                new Vector2(0, -52), new Vector2(390, 45));
+            MapLabel(heading, 39, 31, theme.goldBright, 3);
+            heading.fontStyle = FontStyles.Bold;
+            PlaceMenuArt(root, "Title star", mapHeadingMark, new Vector2(0.5f, 1),
+                new Vector2(0, -22), new Vector2(21, 23));
+            PlaceMenuArt(root, "Skills divider", mapDivider, new Vector2(0.5f, 1),
+                new Vector2(0, -83), new Vector2(242, 19));
+
+            var content = UiKit.Rect(root, "Skill selection");
+            UiKit.Stretch(content, 48, 88, 48, 112);
+            var grid = UiKit.Rect(content, "Skill grid");
+            grid.anchorMin = Vector2.zero;
+            grid.anchorMax = new Vector2(0.46f, 1);
+            grid.offsetMin = Vector2.zero;
+            grid.offsetMax = new Vector2(-9, 0);
+
+            int count = SkillIds.All.Length;
+            var tiles = new PixelButton[count];
+            var tileIcons = new Image[count];
+            var selection = new Image[count];
+            for (int i = 0; i < count; i++)
+            {
+                var tile = tiles[i] = UiKit.Button(grid, "Skill tile " + (i + 1), "", Vector2.one, 17);
+                var rect = tile.frame.rectTransform;
+                float left = (i % 2) * 0.5f;
+                float top = 1f - (i / 2) * 0.25f;
+                rect.anchorMin = new Vector2(left, top - 0.25f);
+                rect.anchorMax = new Vector2(left + 0.5f, top);
+                rect.offsetMin = new Vector2(3, 3);
+                rect.offsetMax = new Vector2(-3, -3);
+                tile.UseSpriteStates(mapWindow, mapWindow, mapWindow, mapWindow, new ColorBlock
+                {
+                    normalColor = new Color32(213, 186, 213, 255),
+                    selectedColor = Color.white,
+                    pressedColor = new Color32(224, 163, 141, 255),
+                    disabledColor = theme.textDisabled
+                });
+                StyleMapWindow(tile.frame);
+                tile.frame.color = new Color32(213, 186, 213, 255);
+                selection[i] = UiKit.Fill(rect, "Selected skill", Color.white);
+                StyleMapWindow(selection[i]);
+                selection[i].color = new Color32(255, 211, 171, 255);
+                UiKit.Stretch(selection[i].rectTransform, 2, 2, 2, 2);
+                selection[i].transform.SetAsFirstSibling();
+                selection[i].enabled = false;
+                tile.highlight = PlaceMenuArt(rect, "Skill focus", mapDivider, new Vector2(0.5f, 0),
+                    new Vector2(0, 9), new Vector2(75, 9));
+                tile.highlight.enabled = false;
+                tileIcons[i] = PlaceMenuArt(rect, "Skill icon", skillLock, new Vector2(0, 0.5f),
+                    new Vector2(30, 0), new Vector2(38, 33));
+                UiKit.Stretch(tile.label.rectTransform, 54, 5, 8, 5);
+                tile.label.alignment = TextAlignmentOptions.MidlineLeft;
+                MapLabel(tile.label, 17, 14, theme.text, 0);
+                tile.label.fontStyle = FontStyles.Bold;
+            }
+
+            var detail = UiKit.Fill(content, "Skill details", Color.white);
+            StyleMapWindow(detail);
+            var detailRect = detail.rectTransform;
+            detailRect.anchorMin = new Vector2(0.46f, 0);
+            detailRect.anchorMax = Vector2.one;
+            detailRect.offsetMin = new Vector2(9, 3);
+            detailRect.offsetMax = new Vector2(0, -3);
+            var art = PlaceMenuArt(detailRect, "Selected skill icon", skillLock, new Vector2(0.5f, 0.76f),
+                Vector2.zero, new Vector2(123, 82));
+            PlaceMenuArt(detailRect, "Skill detail divider", mapDivider, new Vector2(0.5f, 0.53f),
+                Vector2.zero, new Vector2(228, 19));
+            var name = SkillDetailLabel(detailRect, "Selected skill name", 30, 22, theme.text, 0.42f, 39);
+            name.fontStyle = FontStyles.Bold;
+            var alias = SkillDetailLabel(detailRect, "Selected skill alias", 19, 16, theme.goldBright, 0.285f, 26);
+            var description = SkillDetailLabel(detailRect, "Selected skill description", 21, 16, theme.text, 0.14f, 68);
+            description.textWrappingMode = TextWrappingModes.Normal;
+            description.lineSpacing = 1;
+            screen.UseGrid(tiles, tileIcons, selection, art, name, alias, description, skillLock);
+        }
+
+        TextMeshProUGUI SkillDetailLabel(RectTransform parent, string name, float size, float minimum,
+            Color color, float centerY, float height)
+        {
+            var label = UiKit.Label(parent, name, "", size, color, wrap: false);
+            var rect = label.rectTransform;
+            rect.anchorMin = new Vector2(0, centerY);
+            rect.anchorMax = new Vector2(1, centerY);
+            rect.offsetMin = new Vector2(22, -height / 2);
+            rect.offsetMax = new Vector2(-22, height / 2);
+            MapLabel(label, size, minimum, color, 0);
+            return label;
         }
 
         void MapLabel(TextMeshProUGUI label, float size, float minimum, Color color, float spacing)

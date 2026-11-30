@@ -587,8 +587,8 @@ RectTransform:
   - {fileID: 8000000000000000004}
   m_Father: {fileID: 8000000000000000001}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.0229166667, y: 0.898148148}
-  m_AnchorMax: {x: 0.141666667, y: 0.961111111}
+  m_AnchorMin: {x: 0.0229166667, y: 0.87037037}
+  m_AnchorMax: {x: 0.141666667, y: 0.98888889}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 1}
@@ -694,6 +694,8 @@ MonoBehaviour:
   cue: select
   refreshNormal: {fileID: 21300000, guid: 03261389dcb198b4692d0e18b57a399d, type: 3}
   refreshSelected: {fileID: 21300000, guid: 2679d6d057666ea4182d52e4d11554ec, type: 3}
+  refreshPressed: {fileID: 21300000, guid: 63fdc17d0c664f84a536d70d74f026c9, type: 3}
+  refreshDisabled: {fileID: 21300000, guid: 9c48203160fe41658aedf6b648876eff, type: 3}
   refreshContents: {fileID: 8000000000000000005}
 --- !u!114 &5182296114841319111
 MonoBehaviour:
@@ -1721,8 +1723,8 @@ RectTransform:
   - {fileID: 8000000000000000096}
   m_Father: {fileID: 8000000000000000001}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.554166667, y: 0.0587962963}
-  m_AnchorMax: {x: 0.70625, y: 0.130092593}
+  m_AnchorMin: {x: 0.554166667, y: 0.03518519}
+  m_AnchorMax: {x: 0.70625, y: 0.15370370}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -1828,6 +1830,8 @@ MonoBehaviour:
   cue: select
   refreshNormal: {fileID: 21300000, guid: 03261389dcb198b4692d0e18b57a399d, type: 3}
   refreshSelected: {fileID: 21300000, guid: 2679d6d057666ea4182d52e4d11554ec, type: 3}
+  refreshPressed: {fileID: 21300000, guid: 63fdc17d0c664f84a536d70d74f026c9, type: 3}
+  refreshDisabled: {fileID: 21300000, guid: 9c48203160fe41658aedf6b648876eff, type: 3}
   refreshContents: {fileID: 8000000000000000097}
 --- !u!114 &524663426881388271
 MonoBehaviour:
@@ -1890,8 +1894,8 @@ RectTransform:
   - {fileID: 8000000000000000081}
   m_Father: {fileID: 8000000000000000001}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.29375, y: 0.0587962963}
-  m_AnchorMax: {x: 0.445833333, y: 0.130092593}
+  m_AnchorMin: {x: 0.29375, y: 0.03518519}
+  m_AnchorMax: {x: 0.445833333, y: 0.15370370}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -1997,6 +2001,8 @@ MonoBehaviour:
   cue: select
   refreshNormal: {fileID: 21300000, guid: 03261389dcb198b4692d0e18b57a399d, type: 3}
   refreshSelected: {fileID: 21300000, guid: 2679d6d057666ea4182d52e4d11554ec, type: 3}
+  refreshPressed: {fileID: 21300000, guid: 63fdc17d0c664f84a536d70d74f026c9, type: 3}
+  refreshDisabled: {fileID: 21300000, guid: 9c48203160fe41658aedf6b648876eff, type: 3}
   refreshContents: {fileID: 8000000000000000082}
 --- !u!114 &2223847797606226701
 MonoBehaviour:
@@ -2053,7 +2059,7 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 8000000000000000001}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.19375, y: 0.24351852}
+  m_AnchorMin: {x: 0.19375, y: 0.20851852}
   m_AnchorMax: {x: 0.803125, y: 0.75462963}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}

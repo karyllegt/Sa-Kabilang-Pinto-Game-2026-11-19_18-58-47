@@ -47,7 +47,8 @@ namespace Skp.UI
         public void PaintLanternHud()
         {
             if (!_lanternHud) return;
-            bool visible = (_gameplaySkin || (!Paused && !pause.IsOpen)) && !clear.IsOpen;
+            bool visible = (_gameplaySkin || (!Paused && !pause.IsOpen)) &&
+                !dialog.IsOpen && !clear.IsOpen && !gameOver.IsOpen && !ending.IsOpen;
             if (hud.gameObject.activeSelf != visible) hud.gameObject.SetActive(visible);
         }
 
@@ -241,11 +242,11 @@ namespace Skp.UI
                 {
                     Who = Speaker.Skill,
                     Sub = Loc.Format(fresh ? "skill.new.sub" : "skill.known.sub", def.tag),
-                    Name = def.FullName,
-                    NameColor = def.color,
+                    Name = def.displayName,
+                    SkillAlias = def.filipinoName,
                     Text = def.description,
                     Portrait = def.icon,
-                    Button = Loc.Get("common.continue"),
+                    Button = Loc.Get("skill.banner.continue"),
                     HoldSeconds = SkillHoldSeconds,
                 });
             }
@@ -304,7 +305,10 @@ namespace Skp.UI
             _playing = false;
             toast.Hide();
             var sim = _session.Sim;
-            gameOver.stats.text = Loc.Format("over.stats", _session.Level + 1, sim.Score, sim.Shards);
+            bool endless = _session.Spec.endless;
+            gameOver.stats.text = Loc.Format(endless ? "over.loop.stats" : "over.stats",
+                endless ? _session.Loop + 1 : _session.Level + 1, sim.Score, sim.Shards);
+            gameOver.map.Text = Loc.Get(endless ? "clear.menu" : "over.map");
             gameOver.Open();
         }
 
@@ -313,6 +317,7 @@ namespace Skp.UI
             if (_session == null || _runner == null) return;
             bool frozen = !_playing || Paused || UiNavigator.Top != null || UiGate.Blocked || _session.Completed || _session.Over;
             _runner.player.Frozen = frozen;
+            if (touch != null) hud.SetTallChips(touch.Wanted);
             hud.Show(_session);
             SyncLanes();
             var sim = _session.Sim;

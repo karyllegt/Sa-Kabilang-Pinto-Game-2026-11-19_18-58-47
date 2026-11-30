@@ -15,6 +15,7 @@ namespace Skp.UI
     {
         public Speaker Who;
         public string Sub, Name, Text;
+        public string SkillAlias;
         /// <summary>Label of the button on the last line (BEGIN, CONTINUE); NEXT is used before that.</summary>
         public string Button;
         /// <summary>Overrides the speaker portrait (the skill card shows the skill icon).</summary>
@@ -41,13 +42,21 @@ namespace Skp.UI
         [SerializeField, FormerlySerializedAs("next")] PixelButton standardNext;
         [SerializeField, FormerlySerializedAs("box")] RectTransform standardBox;
         internal GameObject coveredCard;
+        internal Color? standardSpeakerInk;
+        internal Sprite lolaPortraitOverride;
 
-        public Image portrait => _showChapterIntro ? _chapterIntro.Portrait : standardPortrait;
-        public TextMeshProUGUI sub => _showChapterIntro ? _chapterIntro.Act : standardSub;
-        public TextMeshProUGUI speaker => _showChapterIntro ? _chapterIntro.Title : standardSpeaker;
-        public TextMeshProUGUI body => _showChapterIntro ? _chapterIntro.Story : standardBody;
-        public PixelButton next => _showChapterIntro ? _chapterIntro.Begin : standardNext;
-        public RectTransform box => _showChapterIntro ? _chapterIntro.Frame : standardBox;
+        public Image portrait => _showChapterIntro ? _chapterIntro.Portrait : _showSkillBanner ? _skillBanner.Icon :
+            _showLetter ? _letter.Portrait : standardPortrait;
+        public TextMeshProUGUI sub => _showChapterIntro ? _chapterIntro.Act : _showSkillBanner ? _skillBanner.Status :
+            _showLetter ? _letter.Location : standardSub;
+        public TextMeshProUGUI speaker => _showChapterIntro ? _chapterIntro.Title : _showSkillBanner ? _skillBanner.Title :
+            _showLetter ? _letter.Title : standardSpeaker;
+        public TextMeshProUGUI body => _showChapterIntro ? _chapterIntro.Story : _showSkillBanner ? _skillBanner.Description :
+            _showLetter ? _letter.Clue : standardBody;
+        public PixelButton next => _showChapterIntro ? _chapterIntro.Begin : _showSkillBanner ? _skillBanner.Continue :
+            _showLetter ? _letter.Next : standardNext;
+        public RectTransform box => _showChapterIntro ? _chapterIntro.Frame : _showSkillBanner ? _skillBanner.Frame :
+            _showLetter ? _letter.Frame : standardBox;
 
         public bool IsTyping { get; private set; }
         public int LineIndex { get; private set; }
@@ -60,7 +69,12 @@ namespace Skp.UI
         bool _wired;
         bool _isPlayerBoy;
         bool _showChapterIntro;
+        bool _showSkillBanner;
+        bool _showLetter;
         ChapterIntroOverlay _chapterIntro;
+        SkillBanner _skillBanner;
+        GameplayUiSkin _letterSkin;
+        LetterOverlay _letter;
 
         /// <summary>Raised when the last line is dismissed (after the completion callback).</summary>
         public event Action Finished;
@@ -117,7 +131,7 @@ namespace Skp.UI
         public override void Close()
         {
             base.Close();
-            if (_showChapterIntro) SelectLayout(false);
+            if (_showChapterIntro || _showSkillBanner || _showLetter) SelectLayout(false, null);
             if (coveredCard != null) coveredCard.SetActive(true);
         }
 
@@ -128,18 +142,38 @@ namespace Skp.UI
             standardNext.Clicked += Advance;
         }
 
-        void SelectLayout(bool chapterIntro)
+        internal void UseLetterSkin(GameplayUiSkin skin) => _letterSkin = skin;
+
+        void SelectLayout(bool chapterIntro, Speaker? who)
         {
+            bool skillBanner = !chapterIntro && who == Speaker.Skill;
+            bool letter = !chapterIntro && who == Speaker.Clue && _letterSkin != null;
             if (chapterIntro && _chapterIntro == null)
             {
                 _chapterIntro = new ChapterIntroOverlay(transform);
                 _chapterIntro.Begin.Clicked += Advance;
             }
+            if (skillBanner && _skillBanner == null)
+            {
+                _skillBanner = new SkillBanner(transform);
+                _skillBanner.Continue.Clicked += Advance;
+            }
+            if (letter && _letter == null)
+            {
+                _letter = _letterSkin.CreateLetter(transform);
+                _letter.Next.Clicked += Advance;
+            }
 
             _showChapterIntro = chapterIntro;
-            standardBox.gameObject.SetActive(!chapterIntro);
+            _showSkillBanner = skillBanner;
+            _showLetter = letter;
+            standardBox.gameObject.SetActive(!chapterIntro && !skillBanner && !letter);
             if (_chapterIntro != null) _chapterIntro.Frame.gameObject.SetActive(chapterIntro);
+            if (_skillBanner != null) _skillBanner.Frame.gameObject.SetActive(skillBanner);
+            _letter?.SetActive(letter);
+            var oldSelection = firstSelected;
             firstSelected = next;
+            if (IsOpen && firstSelected != oldSelection) SelectDefault();
         }
 
         /// <summary>Shows the lines; <paramref name="done"/> runs when the last one is dismissed.</summary>
@@ -152,12 +186,12 @@ namespace Skp.UI
         void Present(IList<DialogLine> lines, Action done, bool playerIsBoy, bool chapterIntro)
         {
             Wire();
-            SelectLayout(chapterIntro);
             _lines.Clear();
             _lines.AddRange(lines);
             _done = done;
             _isPlayerBoy = playerIsBoy;
             LineIndex = 0;
+            SelectLayout(chapterIntro, CurrentLine.Who);
             Open();
             Paint();
         }
@@ -166,11 +200,23 @@ namespace Skp.UI
         {
             var l = _lines[LineIndex];
             var th = UiKit.Theme;
-            portrait.sprite = l.Portrait != null ? l.Portrait : PortraitFor(l.Who, th);
             sub.text = l.Sub ?? "";
-            speaker.text = l.Name ?? "";
-            speaker.color = l.NameColor ?? (_showChapterIntro ? ChapterIntroOverlay.TitleInk : th.gold);
-            body.text = l.Text ?? "";
+            if (_showLetter)
+            {
+                _letter.SetClue(l.Name, l.Text);
+                _letter.BeginOpening();
+            }
+            else
+            {
+                portrait.sprite = l.Portrait != null ? l.Portrait : PortraitFor(l.Who, th);
+                if (_showSkillBanner) _skillBanner.SetTitle(l.Name, l.SkillAlias);
+                else
+                {
+                    speaker.text = l.Name ?? "";
+                    speaker.color = l.NameColor ?? (_showChapterIntro ? ChapterIntroOverlay.TitleInk : standardSpeakerInk ?? th.gold);
+                }
+                body.text = l.Text ?? "";
+            }
             body.maxVisibleCharacters = 0;
             next.Text = LineIndex < _lines.Count - 1 ? Loc.Get("common.next") : (string.IsNullOrEmpty(l.Button) ? Loc.Get("common.close") : l.Button);
             _typeT = 0;
@@ -183,6 +229,7 @@ namespace Skp.UI
             switch (who)
             {
                 case Speaker.Player: return _isPlayerBoy ? th.portraitBoy : th.portraitGirl;
+                case Speaker.Lola: return lolaPortraitOverride != null ? lolaPortraitOverride : th.portraitLola;
                 case Speaker.Clue: return th.portraitClue;
                 case Speaker.Anino: return th.portraitAnino;
                 case Speaker.Boss: return th.portraitBoss;
@@ -193,6 +240,11 @@ namespace Skp.UI
         void Update()
         {
             if (!IsTyping) return;
+            if (_showLetter)
+            {
+                if (_letter.StepOpening(Time.unscaledDeltaTime)) CompleteLine();
+                return;
+            }
             _typeT += Time.unscaledDeltaTime;
             int n = Mathf.FloorToInt(_typeT / CharSeconds);
             int len = body.text.Length;
@@ -205,6 +257,7 @@ namespace Skp.UI
         {
             if (IsTyping) _completedAt = Time.unscaledTime;
             IsTyping = false;
+            if (_showLetter) _letter.FinishOpening();
             if (body != null) body.maxVisibleCharacters = 99999;
         }
 
@@ -217,6 +270,7 @@ namespace Skp.UI
             if (LineIndex < _lines.Count - 1)
             {
                 LineIndex++;
+                SelectLayout(_showChapterIntro, CurrentLine.Who);
                 Paint();
                 return;
             }

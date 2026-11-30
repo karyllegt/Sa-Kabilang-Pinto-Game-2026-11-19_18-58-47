@@ -8,9 +8,8 @@ namespace Skp.UI
 {
     /// <summary>
     /// The level map's overlay: top bar (Back, act name, Skills, difficulty toggle, Talk) and a short bottom
-    /// info panel (level number and name, act and state, ENTER/REPLAY). Taps on the map itself go
-    /// through <see cref="TapArea"/> to the <see cref="MapController"/>. The info panel is kept short
-    /// (docs/04 known layout issue 3); node numbers sit above the nodes.
+    /// info panel (stage number, name and ENTER/REPLAY). Taps on the map itself go
+    /// through <see cref="MapTapArea"/> to the <see cref="MapController"/>.
     /// </summary>
     public class MapScreen : UiScreen
     {
@@ -22,23 +21,22 @@ namespace Skp.UI
         public MapTapArea tapArea;
         internal TextMeshProUGUI actNumber;
         internal Image difficultyIcon;
-        internal RectTransform titleShade;
 
         public Action BackRequested;
 
-        void OnRectTransformDimensionsChange()
+        internal void SetDifficulty(string text, Sprite icon)
         {
-            if (Application.isPlaying && actNumber != null)
-                FitActHeading(((RectTransform)transform).rect.width < 860);
-        }
-
-        internal void FitActHeading(bool narrow)
-        {
-            var heading = (RectTransform)act.transform.parent;
-            heading.anchoredPosition = new Vector2(0, narrow ? -59 : -1);
-            // The centered heading clears the right-hand buttons at wider sizes.
-            heading.sizeDelta = new Vector2(narrow ? -24 : -626, 79);
-            titleShade.offsetMin = new Vector2(0, narrow ? -320 : -136);
+            difficulty.Text = text;
+            if (difficultyIcon == null) return;
+            difficultyIcon.sprite = icon;
+            const float gap = 5f;
+            var button = (RectTransform)difficulty.transform;
+            float iconWidth = difficultyIcon.rectTransform.rect.width;
+            float labelWidth = Mathf.Min(difficulty.label.GetPreferredValues(text).x + 4f,
+                button.rect.width - iconWidth - gap - 4f);
+            float start = (button.rect.width - labelWidth - gap - iconWidth) * 0.5f;
+            difficultyIcon.rectTransform.anchoredPosition = new Vector2(start + iconWidth * 0.5f, 0);
+            UiKit.Stretch(difficulty.label.rectTransform, start + iconWidth + gap, 5, start, 5);
         }
 
         public static MapScreen Build(Transform parent)

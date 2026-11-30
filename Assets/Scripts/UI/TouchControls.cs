@@ -12,8 +12,8 @@ namespace Skp.UI
     /// Gameplay actions as keyboard and gamepad). Thumb layout (docs/04 known layout issue 1): left thumb
     /// moves; right thumb has JUMP in the corner with DASH and WARD beside it on the bottom row; the second row
     /// holds BOLT (above DASH) and VEIL (above WARD) once learned, and DOOR (above JUMP) only when Tala stands at
-    /// a door, so the play area stays clear. Two rows at most. The whole
-    /// layout mirrors for left-handed players. Shown only during play, per the Touch controls setting.
+    /// a door, so the play area stays clear. Two rows at most. The thumb groups swap sides for left-handed
+    /// players. Shown only during play, per the Touch controls setting.
     /// </summary>
     public class TouchControls : MonoBehaviour
     {
@@ -66,7 +66,7 @@ namespace Skp.UI
         bool _left;
         bool _playing = true;
 
-        public static bool TouchAvailable => Touchscreen.current != null;
+        public static bool TouchAvailable => Application.isMobilePlatform || Touchscreen.current != null;
 
         public bool Wanted => forceShow || _mode == TouchMode.On || (_mode == TouchMode.Auto && TouchAvailable);
         public bool LeftHanded => _left;
@@ -81,15 +81,21 @@ namespace Skp.UI
             Refresh();
         }
 
-        /// <summary>Places every button for the current hand: mirrored anchors and offsets for left-handed.</summary>
+        /// <summary>Moves the thumb groups to opposite sides for left-handed play, keeping the arrows in order.</summary>
         public void Layout()
         {
+            var leftArrow = Array.Find(slots, s => s.rect != null && s.rect.name == "Left");
+            var rightArrow = Array.Find(slots, s => s.rect != null && s.rect.name == "Right");
+            bool moveArrows = _left && leftArrow.rect != null && rightArrow.rect != null;
             foreach (var s in slots)
             {
                 if (s.rect == null) continue;
-                var a = _left ? new Vector2(1 - s.anchor.x, s.anchor.y) : s.anchor;
+                var slot = s;
+                if (moveArrows && s.rect == leftArrow.rect) slot = rightArrow;
+                else if (moveArrows && s.rect == rightArrow.rect) slot = leftArrow;
+                var a = _left ? new Vector2(1 - slot.anchor.x, slot.anchor.y) : slot.anchor;
                 s.rect.anchorMin = s.rect.anchorMax = a;
-                s.rect.anchoredPosition = _left ? new Vector2(-s.position.x, s.position.y) : s.position;
+                s.rect.anchoredPosition = _left ? new Vector2(-slot.position.x, slot.position.y) : slot.position;
             }
         }
 
@@ -103,14 +109,14 @@ namespace Skp.UI
         public void SetPlaying(bool playing, bool nearDoor)
         {
             if (door != null && door.activeSelf != nearDoor) door.SetActive(nearDoor);
-            if (_playing == playing) return;
             _playing = playing;
             Refresh();
         }
 
         public void Refresh()
         {
-            if (buttons != null) buttons.SetActive(Wanted && _playing);
+            bool visible = Wanted && _playing;
+            if (buttons != null && buttons.activeSelf != visible) buttons.SetActive(visible);
         }
     }
 }
