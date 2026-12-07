@@ -22,12 +22,26 @@ namespace Skp.Player
         public CameraFollow cameraFollow;
 
         public PlayerSim Sim { get; private set; }
+        internal UI.TouchControls TouchInput { get; set; }
+        bool SmoothMotion => view != null && view.SmoothMotion;
+        internal float RenderAlpha => _clock.Alpha;
+        internal float TicksBehind => (Sim.Tick - _previousTick) * (1f - RenderAlpha);
+        internal float VisualTick => Sim.Tick - TicksBehind;
+        internal event Action BeforeTick;
 
         /// <summary>Stops the simulation (dialogs, pause, level clear). Input pressed while frozen is dropped, never replayed.</summary>
         public bool Frozen
         {
             get => _frozen;
-            set { if (_frozen && !value) { _latch.Clear(); _clock.Reset(); } _frozen = value; }
+            set
+            {
+                if (_frozen && !value)
+                {
+                    _latch.Clear();
+                    if (!SmoothMotion) _clock.Reset();
+                }
+                _frozen = value;
+            }
         }
         bool _frozen;
 
@@ -45,6 +59,7 @@ namespace Skp.Player
         public float HitStopLeft => _hitStop;
         readonly PlayerInputLatch _latch = new PlayerInputLatch();
         Vector2 _prevPos;
+        long _previousTick;
 
         void Start()
         {
@@ -78,6 +93,8 @@ namespace Skp.Player
             var save = GameRoot.Instance != null ? GameRoot.Instance.Save.Data : null;
             if (view != null) { view.useBoy = save != null && save.@char == "boy"; view.Bind(Sim); }
             _prevPos = Sim.Position;
+            _previousTick = Sim.Tick;
+            _clock.Reset();
             _latch.Clear();
             if (cameraFollow != null) { cameraFollow.bounds = sim.World.Bounds; cameraFollow.SnapTo(Sim.Center, Sim.GravitySign); }
             DebugOverlay.ExtraLines -= DebugLine;
@@ -93,13 +110,13 @@ namespace Skp.Player
         void Update()
         {
             if (Sim == null) return;
-            if (_frozen) { if (view != null) view.Render(Sim, Sim.Position, 1f); return; }
+            if (_frozen) { DrawPlayer(true); return; }
             if (_hitStop > 0f)
             {
                 // hit-stop: the world holds for a few frames; input is kept, the clock does not run
                 _hitStop -= Time.deltaTime;
                 _latch.Collect(ReadInput());
-                if (view != null) view.Render(Sim, Sim.Position, 1f);
+                DrawPlayer(true);
                 return;
             }
             _latch.Collect(ReadInput());
@@ -107,25 +124,43 @@ namespace Skp.Player
             for (int i = 0; i < n; i++)
             {
                 _prevPos = Sim.Position;
+                _previousTick = Sim.Tick;
+                var dimension = Sim.Dimension;
+                var life = Sim.Life;
+                BeforeTick?.Invoke();
                 Sim.Step(_latch.Consume());
+                // A portal or respawn is a cut, so never draw intermediate positions across rooms.
+                if (SmoothMotion && (dimension != Sim.Dimension || life != Sim.Life ||
+                    (Sim.Position - _prevPos).sqrMagnitude > 1f)) _prevPos = Sim.Position;
                 if (view != null) view.Tick(Sim);
                 if (cameraFollow != null) cameraFollow.Tick(Sim.Center, Sim.GravitySign);
                 Ticked?.Invoke(Sim);
             }
-            if (view != null) view.Render(Sim, _prevPos, _clock.Alpha);
+            DrawPlayer(false);
+        }
+
+        void DrawPlayer(bool held)
+        {
+            if (SmoothMotion && cameraFollow != null) cameraFollow.Render(RenderAlpha);
+            if (view == null) return;
+            if (held && !SmoothMotion) view.Render(Sim, Sim.Position, 1f);
+            else view.Render(Sim, _prevPos, RenderAlpha, VisualTick);
         }
 
         PlayerInputFrame ReadInput()
         {
             if (InputOverride != null) return InputOverride();
             var input = GameRoot.Instance != null ? GameRoot.Instance.Input : null;
-            if (input == null) return default;
+            if (input == null || input.Blocked) return default;
+            int move = TouchInput != null ? TouchInput.MoveDirection : 0;
+            int dashDirection = TouchInput != null ? TouchInput.TakeDashDirection() : 0;
             return new PlayerInputFrame
             {
-                MoveX = PlayerInputFrame.Digital(input.MoveX),
+                MoveX = move != 0 ? move : PlayerInputFrame.Digital(input.MoveX),
                 JumpHeld = input.JumpHeld,
                 JumpPressed = input.JumpPressed,
-                DashPressed = input.DashPressed,
+                DashPressed = input.DashPressed || dashDirection != 0,
+                DashDirection = dashDirection,
                 WardPressed = input.WardPressed,
                 VeilPressed = input.VeilPressed,
                 BoltPressed = input.BoltPressed,

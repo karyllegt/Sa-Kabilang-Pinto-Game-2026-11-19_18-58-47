@@ -5,28 +5,28 @@ using Skp.Player;
 using Skp.Skills;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 namespace Skp.UI
 {
     /// <summary>
-    /// Gameplay HUD in the top band of the safe area: level name and dimension (left) with the skill chips
-    /// under them, hearts and flame bar (center), level and difficulty, lives and score (right), the pause
-    /// button top-right, the objective line under it (its own lane, the toast has the next one) and the boss bar
-    /// (boss level only). While chips show, the objective and toast lanes narrow so they never reach the chip
-    /// column. Values are written only when they change.
+    /// Gameplay HUD in the safe area with skills at top-left, hearts and flame at center, and score and pause
+    /// at top-right. The objective and toast narrow when skills occupy the left edge. The boss has its own bar.
     /// </summary>
     public class HudView : MonoBehaviour
     {
         public const int MaxHearts = 8;
         internal const float FlameInset = 3f;
         public const float ObjectiveTop = 84f;
-        public const float SkillsTop = 48f, SideMargin = 14f, LaneGap = 12f, ObjectivePad = 14f;
+        public const float SkillsTop = 10f, SideMargin = 14f, LaneGap = 12f, ObjectivePad = 14f;
         const float CompactObjectiveTop = 76f, CompactSideMargin = 18f;
         const float CompactSkillWidth = 42f, CompactSkillGap = 5f;
-        const float PauseInset = 76f, CenterWidth = 230f;
+        const float PauseInset = 76f, CenterWidth = 230f, ScoreWidth = 162f;
 
-        public TextMeshProUGUI levelName, dimension, levelLabel, livesScore, objective, bossName;
+        [FormerlySerializedAs("livesScore")]
+        public TextMeshProUGUI score;
+        public TextMeshProUGUI objective, bossName;
         public Image[] hearts = new Image[MaxHearts];
         public Image flameFill;
         public RectTransform flameBar, objectiveBox, bossBar;
@@ -47,24 +47,14 @@ namespace Skp.UI
         public float LaneWidth { get; private set; } = 9999f;
         public bool TallChips => !_compact && _tall;
 
-        int _vit = -1, _maxVit = -1, _flame = -1, _maxFlame = -1, _score = -1, _lives = -2;
-        Dim _dim = (Dim)(-1);
+        int _vit = -1, _maxVit = -1, _flame = -1, _maxFlame = -1, _score = -1;
         string _objective;
         Sprite _heartFull, _heartEmpty;
 
         public void UseCompactLayout()
         {
             _compact = true;
-            var left = levelName.transform.parent.GetComponent<VerticalLayoutGroup>();
-            var right = levelLabel.transform.parent.GetComponent<VerticalLayoutGroup>();
-            left.padding = new RectOffset(16, 16, 3, 3);
-            right.padding = new RectOffset(16, 16, 3, 3);
-            left.spacing = 0;
-            right.spacing = 0;
-            left.childForceExpandWidth = right.childForceExpandWidth = true;
-            var rightAnchor = Vector2.one;
-            UiKit.Place((RectTransform)left.transform, Vector2.up, Vector2.up, new Vector2(CompactSideMargin, -10), new Vector2(274, 64));
-            UiKit.Place((RectTransform)right.transform, rightAnchor, rightAnchor, new Vector2(-PauseInset, -10), new Vector2(216, 60));
+            PlaceTopRow();
 
             var center = flameBar.GetComponentInParent<VerticalLayoutGroup>();
             center.spacing = 8;
@@ -78,13 +68,35 @@ namespace Skp.UI
             objectiveLayout.childAlignment = TextAnchor.MiddleCenter;
             objectiveLayout.padding = new RectOffset(14, 14, 5, 5);
 
-            skillsColumn.anchoredPosition = new Vector2(CompactSideMargin + 12, -75);
             var grid = badgeGrid.GetComponent<GridLayoutGroup>();
             grid.cellSize = new Vector2(CompactSkillWidth, 36);
             grid.spacing = new Vector2(CompactSkillGap, 5);
             grid.constraintCount = 4;
             _laneFor = -1;
         }
+
+        void PlaceTopRow()
+        {
+            // Existing scene instances may still contain the old level, dimension, and difficulty labels.
+            var oldPlaque = transform.Find("Left");
+            if (oldPlaque != null) oldPlaque.gameObject.SetActive(false);
+            var right = score.transform.parent.GetComponent<VerticalLayoutGroup>();
+            var oldDifficulty = right.transform.Find("Level");
+            if (oldDifficulty != null) oldDifficulty.gameObject.SetActive(false);
+            if (right.TryGetComponent(out ContentSizeFitter fit)) fit.enabled = false;
+            right.padding = new RectOffset(10, 10, 4, 4);
+            right.spacing = 0;
+            right.childForceExpandWidth = true;
+            right.childAlignment = TextAnchor.MiddleCenter;
+            score.alignment = TextAlignmentOptions.Center;
+            UiKit.Place((RectTransform)right.transform, Vector2.one, Vector2.one,
+                new Vector2(-PauseInset, -14f), new Vector2(ScoreWidth, 40f));
+            skillsColumn.anchoredPosition = new Vector2(_compact ? CompactSideMargin : SideMargin, -SkillsTop);
+            _laneFor = -1;
+        }
+
+        internal static void PlacePauseButton(RectTransform rect) =>
+            UiKit.Place(rect, Vector2.one, Vector2.one, new Vector2(-12, -8), Vector2.one * UiKit.MinTarget);
 
         public void UseHeartSprites(Sprite full, Sprite empty)
         {
@@ -99,13 +111,6 @@ namespace Skp.UI
             var root = UiKit.Rect(safe, "Hud");
             UiKit.Stretch(root);
             var h = root.gameObject.AddComponent<HudView>();
-
-            var left = UiKit.VStack(root, "Left", 4, null, TextAnchor.UpperLeft);
-            UiKit.Place((RectTransform)left.transform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(14, -10), new Vector2(270, 60));
-            UiKit.Fit(left, false, true);
-            h.levelName = UiKit.Text(left.transform, "LevelName", "Fiesta Night", th.smallSize, th.text, TextAlignmentOptions.Left);
-            h.levelName.textWrappingMode = TextWrappingModes.NoWrap;
-            h.dimension = UiKit.Text(left.transform, "Dimension", "WAKING WORLD", th.tinySize, th.gold, TextAlignmentOptions.Left);
 
             // Skill chips share a compact grid with active skills first.
             var sk = UiKit.VStack(root, "Skills", 4, null, TextAnchor.UpperLeft);
@@ -157,13 +162,12 @@ namespace Skp.UI
             frt.offsetMin = new Vector2(2, 2); frt.offsetMax = new Vector2(-2, -2);
 
             h.pause = UiKit.Button(root, "Pause", "II", new Vector2(UiKit.MinTarget, UiKit.MinTarget), th.bodySize);
-            UiKit.Place((RectTransform)h.pause.transform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-12, -8), new Vector2(UiKit.MinTarget, UiKit.MinTarget));
+            PlacePauseButton((RectTransform)h.pause.transform);
 
-            var right = UiKit.VStack(root, "Right", 6, null, TextAnchor.UpperRight);
-            UiKit.Place((RectTransform)right.transform, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-12 - UiKit.MinTarget - 12, -12), new Vector2(204, 40));
-            UiKit.Fit(right, false, true);
-            h.levelLabel = UiKit.Text(right.transform, "Level", "1 / 9 - Standard", th.tinySize, th.text, TextAlignmentOptions.Right);
-            h.livesScore = UiKit.Text(right.transform, "LivesScore", "Lives 5  Score 0", th.tinySize, th.text, TextAlignmentOptions.Right);
+            var right = UiKit.VStack(root, "Right");
+            h.score = UiKit.Text(right.transform, "Score", Loc.Format("hud.score", 0), th.smallSize, th.text);
+            h.score.textWrappingMode = TextWrappingModes.NoWrap;
+            h.PlaceTopRow();
 
             var obj = UiKit.Fill(root, "Objective", new Color(0.03f, 0.02f, 0.05f, 0.9f));
             h.objectiveBox = obj.rectTransform;
@@ -189,7 +193,7 @@ namespace Skp.UI
             brt.offsetMin = new Vector2(10, 8); brt.offsetMax = new Vector2(-10, 16);
             boss.gameObject.SetActive(false);
             // HUD text floats over the moving world: a black outline keeps it readable on any ledge or backdrop
-            foreach (var t in new[] { h.levelName, h.dimension, h.levelLabel, h.livesScore, h.objective })
+            foreach (var t in new[] { h.score, h.objective })
             {
                 t.outlineWidth = 0.25f;
                 t.outlineColor = new Color32(0, 0, 0, 255);
@@ -199,11 +203,11 @@ namespace Skp.UI
 
         public void SetLevel(LevelSession s)
         {
-            levelName.text = s.Spec.name;
-            string diff = Loc.Get("diff." + (s.DifficultyKey == "endless" ? "endless" : s.DifficultyKey));
-            diff = diff.Length > 1 ? diff.Substring(0, 1) + diff.Substring(1).ToLowerInvariant() : diff;
-            levelLabel.text = !_compact && s.Level >= 0 ? Loc.Format("hud.level", s.Level + 1, diff) : diff;
-            _vit = _maxVit = _flame = _maxFlame = _score = -1; _lives = -2; _dim = (Dim)(-1); _objective = null; _skillKey = -1; _objectiveKey = int.MinValue; _laneFor = -1;
+            if (!_compact) PlaceTopRow();
+            _score = s.Sim.Score;
+            score.text = Loc.Format("hud.score", _score);
+            _vit = _maxVit = _flame = _maxFlame = -1;
+            _objective = null; _skillKey = -1; _objectiveKey = int.MinValue; _laneFor = -1;
         }
 
         /// <summary>Writes the HUD from the simulation; cheap when nothing changed.</summary>
@@ -239,19 +243,10 @@ namespace Skp.UI
                     flameFill.color = _flame < 25 ? th.danger : (Color)new Color32(0xe8, 0x9a, 0x3a, 0xff);
                 }
             }
-            int lives = sim.InfiniteLives ? -1 : sim.Lives;
-            if (lives != _lives || sim.Score != _score)
+            if (sim.Score != _score)
             {
-                _lives = lives; _score = sim.Score;
-                if (lives < 0) livesScore.SetText(Loc.Get(_compact ? "hud.score" : "hud.lives.inf"), (float)_score);
-                else livesScore.SetText(Loc.Get("hud.lives"), (float)lives, (float)_score);
-            }
-            if (sim.Dimension != _dim)
-            {
-                _dim = sim.Dimension;
-                dimension.text = Loc.Get("hud.dim." + (int)_dim);
-                dimension.color = _dim == Dim.Spirit ? th.teal : _dim == Dim.Inverted ? th.violet :
-                    _compact ? (Color)GameplayUiSkin.HudInk : th.gold;
+                _score = sim.Score;
+                score.text = Loc.Format("hud.score", _score);
             }
             ShowSkills(sim);
             // the objective text is formatted only when what it says changes (no string per frame)
@@ -326,7 +321,7 @@ namespace Skp.UI
                 if (skillsColumn == null || !skillsColumn.gameObject.activeSelf) return 0;
                 var grid = badgeGrid.GetComponent<GridLayoutGroup>();
                 int columns = grid.constraintCount;
-                return columns * grid.cellSize.x + (columns - 1) * grid.spacing.x + (_compact ? 12 : 0);
+                return columns * grid.cellSize.x + (columns - 1) * grid.spacing.x;
             }
         }
 
@@ -340,14 +335,9 @@ namespace Skp.UI
             if (width <= 0) return;
             if (!force && Mathf.Approximately(width, _laneFor)) return;
             _laneFor = width;
-            if (_compact)
-            {
-                float availableSide = (width - CenterWidth) * 0.5f - LaneGap;
-                var left = (RectTransform)levelName.transform.parent;
-                var right = (RectTransform)levelLabel.transform.parent;
-                left.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, Mathf.Clamp(availableSide - CompactSideMargin, 1, 274));
-                right.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, Mathf.Clamp(availableSide - PauseInset, 1, 216));
-            }
+            float availableSide = (width - CenterWidth) * 0.5f - LaneGap;
+            var right = (RectTransform)score.transform.parent;
+            right.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, Mathf.Clamp(availableSide - PauseInset, 1, ScoreWidth));
             float side = SkillsWidth;
             float gutter = side > 0 ? (_compact ? CompactSideMargin : SideMargin) + side + LaneGap : 0;
             LaneWidth = side > 0 ? width - 2 * gutter : 9999f;

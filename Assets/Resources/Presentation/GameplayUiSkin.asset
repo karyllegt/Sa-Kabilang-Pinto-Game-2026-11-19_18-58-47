@@ -14,14 +14,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Skp.Runtime::Skp.UI.GameplayUiSkin
   minimalPanel: {fileID: 21300000, guid: 860c47435a154b89836faf2eb7ba74c5, type: 3}
   pauseWindow: {fileID: 21300000, guid: c7e245105790448c8ebdb4c420c491a8, type: 3}
+  carvedPauseFrame: {fileID: 21300000, guid: 82430577fc9a4e16bc6777a978394b48, type: 3}
   diamond: {fileID: 21300000, guid: fa972685685a4446a6b7b956130a1e25, type: 3}
   leaf: {fileID: 21300000, guid: 399545e811fc4a80bfeec0b54b620a41, type: 3}
-  starLeft: {fileID: 21300000, guid: 45a8959d3dcf4fa1b41d2a2a61dd77aa, type: 3}
-  starRight: {fileID: 21300000, guid: bc84d18db6e444d686155519f524df84, type: 3}
-  buttonNormal: {fileID: 21300000, guid: 03261389dcb198b4692d0e18b57a399d, type: 3}
-  buttonSelected: {fileID: 21300000, guid: 2679d6d057666ea4182d52e4d11554ec, type: 3}
-  buttonPressed: {fileID: 21300000, guid: 63fdc17d0c664f84a536d70d74f026c9, type: 3}
-  buttonDisabled: {fileID: 21300000, guid: 9c48203160fe41658aedf6b648876eff, type: 3}
+  pauseSelection: {fileID: -388330932352948217, guid: 3e970dace7e1787419714ecfcb34f118, type: 3}
+  pauseSeparator: {fileID: 21300000, guid: cf5e59ff336815e499ef15abba4d79b9, type: 3}
+  pausedText: {fileID: 21300000, guid: 94e2d0095f6d4859a51f7792151ca921, type: 3}
   introButtonNormal: {fileID: 21300000, guid: 07b67bb6221be2d4ab552b1569ca69f5, type: 3}
   introButtonSelected: {fileID: 21300000, guid: 5c396eba4790986498c77483dfb3b850, type: 3}
   introButtonPressed: {fileID: 21300000, guid: 65f37afd092f4f219ea415f83f0af97c, type: 3}
@@ -51,10 +49,4 @@ MonoBehaviour:
   bolt: {fileID: 21300000, guid: a10f1d32afc1445db262b224c4638308, type: 3}
   feathers: {fileID: 21300000, guid: 247ead520cbe47b7b78a05d335dc11b1, type: 3}
   dash: {fileID: 21300000, guid: 7b198e0282b64affbf33fdd2b343abf5, type: 3}
-  pausedText: {fileID: 21300000, guid: 94e2d0095f6d4859a51f7792151ca921, type: 3}
-  resumeText: {fileID: 21300000, guid: 095ab131901a4d2bb778d919c3bcd73b, type: 3}
-  settingsText: {fileID: 21300000, guid: d7c782d45ac447f1a4ea789c9104be2c, type: 3}
-  lanternText: {fileID: 21300000, guid: 6160a74c71bd460fb8e2fef0583a8a61, type: 3}
-  restartText: {fileID: 21300000, guid: 9dd07ed56972489b847abbfa7d097e13, type: 3}
-  quitText: {fileID: 21300000, guid: d212fdb0838f498887824075daec95e3, type: 3}
   font: {fileID: 11400000, guid: 8fb66628d6697fd468b1cdd7fe75aafc, type: 2}

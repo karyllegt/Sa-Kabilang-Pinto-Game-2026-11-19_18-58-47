@@ -2038,7 +2038,7 @@ GameObject:
   - component: {fileID: 4243681636659296341}
   - component: {fileID: 1777781577859115351}
   m_Layer: 5
-  m_Name: LivesScore
+  m_Name: Score
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2091,7 +2091,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Lives 5  Score 0
+  m_text: Score 0
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 7f135bff4d565e8438fd1c6901985ce6, type: 2}
   m_sharedMaterial: {fileID: 0}
@@ -2527,10 +2527,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f9dfdf00ee0c44b4e89c89be7490f52f, type: 3}
   m_Name:
   m_EditorClassIdentifier: Skp.Runtime::Skp.UI.HudView
-  levelName: {fileID: 7605073842420152067}
-  dimension: {fileID: 3521120086689593577}
-  levelLabel: {fileID: 7740899389390939502}
-  livesScore: {fileID: 4243681636659296341}
+  score: {fileID: 4243681636659296341}
   objective: {fileID: 5836435615073180208}
   bossName: {fileID: 1680529785194435478}
   hearts:
@@ -4312,8 +4309,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 1}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -80, y: -12}
-  m_SizeDelta: {x: 204, y: 40}
+  m_AnchoredPosition: {x: -76, y: -14}
+  m_SizeDelta: {x: 162, y: 40}
   m_Pivot: {x: 1, y: 1}
 --- !u!114 &194403151882084890
 MonoBehaviour:
@@ -5802,7 +5799,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &406443755170757269
 RectTransform:
   m_ObjectHideFlags: 0
@@ -6393,7 +6390,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &319734286820155857
 RectTransform:
   m_ObjectHideFlags: 0
@@ -6570,7 +6567,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 14, y: -48}
+  m_AnchoredPosition: {x: 14, y: -10}
   m_SizeDelta: {x: 140, y: 10}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &5679382626797904749

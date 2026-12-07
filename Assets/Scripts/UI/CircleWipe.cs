@@ -3,6 +3,7 @@ using System.Collections;
 using Skp.Core;
 using UnityEngine;
 using UnityEngine.UI;
+using DeviceScreen = UnityEngine.Device.Screen;
 
 namespace Skp.UI
 {
@@ -21,6 +22,7 @@ namespace Skp.UI
         Image _image;
         Material _mat;
         Color _originalColor;
+        Vector2 _focus;
         static readonly int CenterId = Shader.PropertyToID("_Center");
         static readonly int RadiusId = Shader.PropertyToID("_Radius");
         static readonly int PixelId = Shader.PropertyToID("_Pixel");
@@ -62,23 +64,20 @@ namespace Skp.UI
             _image.enabled = visible || Busy;
             _image.raycastTarget = Busy; // swallow taps during the whole wipe
             if (_mat == null) { _image.color = new Color(0, 0, 0, Closed); return; }
-            float r = Mathf.Sqrt(Screen.width * (float)Screen.width + Screen.height * (float)Screen.height);
+            var size = new Vector2(DeviceScreen.width, DeviceScreen.height);
+            var center = Vector2.Scale(_focus, size);
+            _mat.SetVector(CenterId, new Vector4(center.x, center.y, 0, 0));
             // ease in-out so the circle reads as a deliberate close
             float e = Closed * Closed * (3 - 2 * Closed);
-            _mat.SetFloat(RadiusId, r * (1 - e) - 1);
-            _mat.SetFloat(PixelId, SmoothEdge ? 0f : Mathf.Max(1, Mathf.Round(Screen.height / 270f)));
+            _mat.SetFloat(RadiusId, size.magnitude * (1 - e) - 1);
+            _mat.SetFloat(PixelId, SmoothEdge ? 0f : Mathf.Max(1, Mathf.Round(size.y / 270f)));
             _mat.SetColor(ColorId, SmoothEdge ? UiTheme.Load().shadow : _originalColor);
-        }
-
-        void SetFocus(Vector2 focus)
-        {
-            if (_mat != null) _mat.SetVector(CenterId, new Vector4(focus.x * Screen.width, focus.y * Screen.height, 0, 0));
         }
 
         public IEnumerator Close(Vector2 focus)
         {
             Busy = true;
-            SetFocus(focus);
+            _focus = focus;
             for (float t = 0; t < closeSeconds; t += Time.unscaledDeltaTime)
             {
                 SetClosed(t / closeSeconds);
@@ -89,7 +88,7 @@ namespace Skp.UI
 
         public IEnumerator Open(Vector2 focus)
         {
-            SetFocus(focus);
+            _focus = focus;
             for (float t = 0; t < openSeconds; t += Time.unscaledDeltaTime)
             {
                 SetClosed(1 - t / openSeconds);

@@ -26,18 +26,22 @@ namespace Skp.Audio
         public AudioClip act1, act2, act3, boss;
         [Header("Recorded outdoor ambience")]
         public AudioClip nightAmbience;
-        [Range(0, 1)] public float ambienceVolume = 0.13f;
+        [Range(0, 1)] public float ambienceVolume = 0.065f;
 
         [Header("Levels (dB)")]
         [Tooltip("Music group level. Headroom keeps music plus a burst of effects under full scale.")]
-        public float musicDb = -9f;
-        public float sfxDb = -3f;
+        public float musicDb = -14f;
+        public float sfxDb = -5.5f;
         [Tooltip("Muted groups go to this level.")]
         public float muteDb = -80f;
         [Tooltip("Music drop while paused.")]
-        public float pauseMusicDuckDb = -12f;
+        public float pauseMusicDuckDb = -7f;
         [Tooltip("Game sounds (not menu sounds) while paused.")]
         public float pauseGameDuckDb = -80f;
+        [Min(0f), Tooltip("Keep the background silent across gaps this short between effects.")]
+        public float cueMuteHoldSeconds = 0.12f;
+        [Min(0f), Tooltip("Seconds for music and ambience to fade back after effects.")]
+        public float cueMuteReleaseSeconds = 0.3f;
         [Tooltip("Seconds for a level change to settle (unscaled time, so it runs while paused).")]
         public float levelFadeSeconds = 0.25f;
 
@@ -60,9 +64,9 @@ namespace Skp.Audio
         public int gameVoices = 8;
         public int uiVoices = 3;
         [Tooltip("The same cue never restarts faster than this (s): no stacking, no clipping.")]
-        public float sameCueInterval = 0.05f;
+        public float sameCueInterval = 0.12f;
         [Tooltip("Volume when a bank entry gives none.")]
-        public float defaultCueVolume = 0.7f;
+        public float defaultCueVolume = 0.50f;
 
         public AudioClip Track(MusicTrack t) => t switch
         {

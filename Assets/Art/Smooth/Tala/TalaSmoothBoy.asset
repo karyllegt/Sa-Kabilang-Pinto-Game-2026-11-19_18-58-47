@@ -16,18 +16,14 @@ MonoBehaviour:
   - anim: 0
     frames:
     - {fileID: 21300000, guid: a5dfb09d98ec4235975de4478c846a6b, type: 3}
-    - {fileID: 21300000, guid: a5dfb09d98ec4235975de4478c846a6b, type: 3}
     - {fileID: 21300000, guid: b37bcd7989524f7ea3aae97bbf33a34d, type: 3}
-    - {fileID: 21300000, guid: b37bcd7989524f7ea3aae97bbf33a34d, type: 3}
-    ticksPerFrame: 10
+    ticksPerFrame: 20
     loop: 1
   - anim: 1
     frames:
     - {fileID: 21300000, guid: 8eab5e505b4542f3a7e2006f44b1d457, type: 3}
     - {fileID: 21300000, guid: 55258a23e7b24414930f0330bc548cbd, type: 3}
-    - {fileID: 21300000, guid: 55258a23e7b24414930f0330bc548cbd, type: 3}
     - {fileID: 21300000, guid: 215dd35ff9eb418587970c7a642ac1a6, type: 3}
-    - {fileID: 21300000, guid: d869f5d8dbd94264b35d51ef84896e9b, type: 3}
     - {fileID: 21300000, guid: d869f5d8dbd94264b35d51ef84896e9b, type: 3}
     ticksPerFrame: 6
     loop: 1

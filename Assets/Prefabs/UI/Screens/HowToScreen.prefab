@@ -32,6 +32,7 @@ RectTransform:
   - {fileID: 7165492291300799957}
   - {fileID: 9193383256048917454}
   - {fileID: 8000000000000000001}
+  - {fileID: 3073207375182478633}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -585,10 +586,10 @@ RectTransform:
   - {fileID: 6456872837996470380}
   - {fileID: 3110441869117627720}
   - {fileID: 8000000000000000004}
-  m_Father: {fileID: 8000000000000000001}
+  m_Father: {fileID: 3735330750420911408}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.0229166667, y: 0.87037037}
-  m_AnchorMax: {x: 0.141666667, y: 0.98888889}
+  m_AnchorMin: {x: 0.02291667, y: 0.86574074}
+  m_AnchorMax: {x: 0.14166667, y: 0.99351852}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 1}
@@ -1723,8 +1724,8 @@ RectTransform:
   - {fileID: 8000000000000000096}
   m_Father: {fileID: 8000000000000000001}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.554166667, y: 0.03518519}
-  m_AnchorMax: {x: 0.70625, y: 0.15370370}
+  m_AnchorMin: {x: 0.55416667, y: 0.03055556}
+  m_AnchorMax: {x: 0.70625000, y: 0.15833333}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -1894,8 +1895,8 @@ RectTransform:
   - {fileID: 8000000000000000081}
   m_Father: {fileID: 8000000000000000001}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.29375, y: 0.03518519}
-  m_AnchorMax: {x: 0.445833333, y: 0.15370370}
+  m_AnchorMin: {x: 0.29375000, y: 0.03055556}
+  m_AnchorMax: {x: 0.44583333, y: 0.15833333}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -2059,8 +2060,8 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 8000000000000000001}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.19375, y: 0.20851852}
-  m_AnchorMax: {x: 0.803125, y: 0.75462963}
+  m_AnchorMin: {x: 0.17400000, y: 0.19200000}
+  m_AnchorMax: {x: 0.82800000, y: 0.75462963}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -2336,7 +2337,6 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_Children:
-  - {fileID: 3073207375182478633}
   - {fileID: 8000000000000000019}
   - {fileID: 8000000000000000023}
   - {fileID: 8000000000000000027}

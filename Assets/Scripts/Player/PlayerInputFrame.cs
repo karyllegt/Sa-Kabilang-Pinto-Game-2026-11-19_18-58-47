@@ -11,6 +11,8 @@ namespace Skp.Player
         public bool JumpHeld;
         public bool JumpPressed;
         public bool DashPressed;
+        /// <summary>Explicit swipe direction, or zero to dash with the movement input or current facing.</summary>
+        public int DashDirection;
         public bool WardPressed;
         public bool VeilPressed;
         public bool BoltPressed;
@@ -34,6 +36,7 @@ namespace Skp.Player
             _pending.JumpHeld = frame.JumpHeld;
             _pending.JumpPressed |= frame.JumpPressed;
             _pending.DashPressed |= frame.DashPressed;
+            if (frame.DashPressed && frame.DashDirection != 0) _pending.DashDirection = frame.DashDirection;
             _pending.WardPressed |= frame.WardPressed;
             _pending.VeilPressed |= frame.VeilPressed;
             _pending.BoltPressed |= frame.BoltPressed;
@@ -45,6 +48,7 @@ namespace Skp.Player
         {
             var f = _pending;
             _pending.JumpPressed = _pending.DashPressed = _pending.WardPressed = false;
+            _pending.DashDirection = 0;
             _pending.VeilPressed = _pending.BoltPressed = _pending.InteractPressed = false;
             return f;
         }

@@ -150,7 +150,7 @@ namespace Skp.UI
             bool letter = !chapterIntro && who == Speaker.Clue && _letterSkin != null;
             if (chapterIntro && _chapterIntro == null)
             {
-                _chapterIntro = new ChapterIntroOverlay(transform);
+                _chapterIntro = ChapterIntroOverlay.Build(transform);
                 _chapterIntro.Begin.Clicked += Advance;
             }
             if (skillBanner && _skillBanner == null)

@@ -35,10 +35,12 @@ namespace Skp.UI
             title.howToPlay.Clicked += () => Swap(howTo);
             title.credits.Clicked += () => Swap(credits);
 
+            characters.back.cue = difficulty.back.cue = settings.back.cue = howTo.back.cue = credits.back.cue = "back";
             characters.back.Clicked += () => Swap(title);
             characters.boy.Clicked += () => PickCharacter("boy");
             characters.girl.Clicked += () => PickCharacter("girl");
 
+            difficulty.PrepareJournal();
             difficulty.back.Clicked += () => Swap(characters);
             difficulty.story.Clicked += () => PickDifficulty("story");
             difficulty.standard.Clicked += () => PickDifficulty("standard");
@@ -63,7 +65,11 @@ namespace Skp.UI
         public void Swap(UiScreen to)
         {
             var top = UiNavigator.Top;
-            if (top != null && top != to) top.Close();
+            if (top != to)
+            {
+                if (top != null) top.Close();
+                UiAudio.Cue("transition");
+            }
             if (to == title) title.Bind(Save.HasContinue);
             if (to == difficulty) difficulty.Bind(Save.cleared, Save.best);
             Show(to);

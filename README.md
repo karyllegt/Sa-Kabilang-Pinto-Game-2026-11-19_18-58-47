@@ -21,7 +21,7 @@ The current prototype baseline replaces the active character/world art, portrait
 1. **`docs/HANDOFF_MARY_RONN.md`**: setup (Git LFS, Unity version), your task lists in order, how to test without opening Unity, the Git branch and Pull Request workflow.
 2. **`docs/PROGRESS_AUDIT.md`**: what is done, partial and not started, with evidence and the owner of each remaining item.
 3. **`DECISIONS.md`**: every choice made so far and why (newest at the bottom; the art direction is A-1 to A-4).
-4. Press **Play** in Unity to open the main menu. To play a specific scene, open it and choose **Sa Kabilang Pinto → Play Open Scene Once**. Keyboard: arrows or A/D move, Space jump, Shift dash, J ward, K veil, L bolt, E interact, Esc back or pause; a gamepad works too.
+4. Press **Play** in Unity and focus the Game view. Use A/D or Left/Right to move, Space to jump, Shift to dash, F to ward, C for Veil, X for Bolt, E to interact, and Esc to pause or go back. Enter confirms menu selections. Set **Settings → Touch controls → ON** to test the mobile controls in the editor alongside the keyboard.
 
 ### Where is what
 

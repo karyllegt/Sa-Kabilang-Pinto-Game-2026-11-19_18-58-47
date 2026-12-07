@@ -31,6 +31,15 @@ namespace Skp.UI
             return t;
         }
 
+        internal static void SettingsHeading(Transform parent, string key, GameplayUiSkin skin)
+        {
+            var title = UiKit.Label(parent, "Settings heading", Loc.Get(key), 32, UiKit.Theme.goldBright,
+                TextAlignmentOptions.Center, false);
+            var top = new Vector2(0.5f, 1);
+            UiKit.Place(title.rectTransform, top, top, new Vector2(0, -7), new Vector2(240, 44));
+            skin?.StyleSettingsHeading(title);
+        }
+
         /// <summary>A vertical column centered under the heading (from 76 px below the top to the bottom margin).</summary>
         public static VerticalLayoutGroup Column(Transform parent, float spacing = 10, float top = 80, float bottom = 12)
         {

@@ -16,6 +16,7 @@ namespace Skp.Preview
     public sealed class SmoothUiArt : ScriptableObject
     {
         const string HudShadeName = "HUD contrast gradient";
+        static readonly Vector2 BackInset = new Vector2(22, -12);
         [SerializeField] UiTheme theme;
         [SerializeField] Material sceneryGrade;
         [SerializeField] SpriteRenderer talaRim, mapLabelBacking;
@@ -26,7 +27,7 @@ namespace Skp.Preview
         [SerializeField] Sprite mapHeadingMark, mapMenuRule, mapStagePanel;
         [SerializeField] Sprite mapButton, mapEnter;
         [SerializeField] Sprite mapStoryIcon, mapStandardIcon, mapNightmareIcon;
-        [SerializeField] Sprite backFace, backText, backArrow;
+        [SerializeField] Sprite backArrow;
         [SerializeField] Sprite mapWindow, portraitRing, skillLock;
         [SerializeField] Sprite lolaDialoguePortrait;
         [SerializeField] PlayerAnimSet girl, boy;
@@ -43,6 +44,9 @@ namespace Skp.Preview
 
         public Sprite Scenery(Dim dimension) => dimension == Dim.Spirit ? spiritScenery :
             dimension == Dim.Inverted ? invertedScenery : null;
+
+        internal Sprite HudEditorBackdrop => environment != null && environment.backdrops.Length > 0
+            ? environment.backdrops[environment.backdrops.Length - 1] : theme.menuBackdrop;
 
         public void Apply(Scene scene, int levelIndex, float aspect, bool highContrast = false, bool configureLevelArt = true)
         {
@@ -65,7 +69,7 @@ namespace Skp.Preview
                             new Vector2(0.5f, 0.5f), Vector2.zero, 23);
                     }
                     button.UseLanternFace(theme);
-                    if (button.name == "Back" && button.label != null && backFace != null)
+                    if (button.name == "Back" && backArrow != null)
                         StyleBack(button);
                 }
             }
@@ -84,7 +88,6 @@ namespace Skp.Preview
                         ApplyLevelArt(runner, act);
                     }
                     StyleHud(runner.ui.hud);
-                    StyleTouch(runner.ui.touch);
                     StyleModal(runner.ui.pause);
                     StyleModal(runner.ui.clear);
                     StyleModal(runner.ui.gameOver);
@@ -106,6 +109,7 @@ namespace Skp.Preview
 
         public void FitTitle(Scene scene, float aspect)
         {
+            const float WidePhoneAspect = 13f / 6f;
             var camera = Camera.main;
             if (camera == null) return;
             foreach (var root in scene.GetRootGameObjects())
@@ -113,8 +117,10 @@ namespace Skp.Preview
                 var backdrop = root.GetComponent<SpriteRenderer>();
                 if (backdrop == null || backdrop.sprite != theme.menuBackdrop) continue;
                 float artAspect = backdrop.sprite.rect.width / backdrop.sprite.rect.height;
-                float height = camera.orthographicSize * 2f * Mathf.Max(1f, aspect / artAspect);
-                backdrop.size = new Vector2(height * artAspect, height);
+                float viewportHeight = camera.orthographicSize * 2f;
+                // Hold the reference crop on very wide phones so the lantern and doorway base stay in frame.
+                float height = viewportHeight * Mathf.Max(1f, Mathf.Min(aspect, WidePhoneAspect) / artAspect);
+                backdrop.size = new Vector2(Mathf.Max(height * artAspect, viewportHeight * aspect), height);
             }
         }
 
@@ -181,8 +187,8 @@ namespace Skp.Preview
         {
             var top = screen.topBar;
             top.GetComponent<HorizontalLayoutGroup>().enabled = false;
-            top.offsetMin = new Vector2(22, -76);
-            top.offsetMax = new Vector2(-22, -12);
+            top.offsetMin = new Vector2(BackInset.x, -76);
+            top.offsetMax = new Vector2(-BackInset.x, BackInset.y);
             var shade = UiKit.Picture(screen.transform, "Act title shade", hudFade, Vector2.zero);
             shade.preserveAspect = false;
             shade.rectTransform.anchorMin = new Vector2(-1, 1);
@@ -191,8 +197,8 @@ namespace Skp.Preview
             shade.rectTransform.offsetMax = new Vector2(0, 36);
             shade.transform.SetSiblingIndex(top.GetSiblingIndex());
 
-            UiKit.Place((RectTransform)screen.back.transform, Vector2.up, new Vector2(0, 0.5f),
-                new Vector2(0, -26), new Vector2(118, UiKit.MinTarget));
+            // The top bar already has the shared safe-area inset.
+            PlaceBackTarget(screen.back, Vector2.zero);
             MapUtility(screen.talk, 65, 0, theme.portraitLola, 21);
             screen.difficultyIcon = MapUtility(screen.difficulty, 113, 70, mapNightmareIcon, 17);
             MapUtility(screen.skills, 75, 188, theme.Mark(LanternMark.Capiz), 20);
@@ -208,9 +214,6 @@ namespace Skp.Preview
             actPanel.sizeDelta = new Vector2(0, 105);
             PlaceMenuArt(actPanel, "Title star", mapHeadingMark, new Vector2(0.5f, 1),
                 new Vector2(0, -14), new Vector2(28, 26));
-            var actNumberBacking = UiKit.Fill(actPanel, "Act number backing", new Color(0.07f, 0.045f, 0.10f, 0.82f));
-            UiKit.Place(actNumberBacking.rectTransform, new Vector2(0.5f, 1), Vector2.one * 0.5f,
-                new Vector2(0, -35), new Vector2(82, 22));
             screen.actNumber = UiKit.Label(actPanel, "Act number", "", 16, theme.goldBright, wrap: false);
             UiKit.Place(screen.actNumber.rectTransform, new Vector2(0.5f, 1), Vector2.one * 0.5f,
                 new Vector2(0, -35), new Vector2(140, 20));
@@ -251,29 +254,32 @@ namespace Skp.Preview
             return image;
         }
 
-        void StyleBack(PixelButton button)
+        internal void StyleBack(PixelButton button)
         {
-            // The root keeps its top-left layout and raycast area. The aspect-fitted art
-            // uses a centered pivot so it aligns with the arrow and lettering in every screen.
+            if (backArrow == null) return;
+            if (button.TryGetComponent<AspectRatioFitter>(out var fitter)) fitter.enabled = false;
+            PlaceBackTarget(button, BackInset);
+
             button.frame.color = Color.clear;
             button.frame.transform.Find("BrassInlay")?.gameObject.SetActive(false);
-            var face = UiKit.Picture(button.transform, "Back face", backFace, Vector2.zero);
-            UiKit.Stretch(face.rectTransform);
-            face.transform.SetAsFirstSibling();
-            button.frame = face;
-            button.UseSpriteStates(backFace, backFace, backFace, backFace, new ColorBlock
+            button.transform.Find("Supplied Artwork")?.gameObject.SetActive(false);
+            if (button.label != null) button.label.enabled = false;
+
+            // Compensate for the original PNG's extra transparent padding above the arrow.
+            button.frame = PlaceMenuArt(button.transform, "Back arrow", backArrow, Vector2.one * 0.5f,
+                new Vector2(0, 0.6f), Vector2.one * 62);
+            button.UseSpriteStates(backArrow, backArrow, backArrow, backArrow, new ColorBlock
             {
                 normalColor = Color.white,
                 selectedColor = new Color32(255, 231, 180, 255),
                 pressedColor = new Color32(205, 164, 147, 255),
                 disabledColor = new Color32(170, 149, 176, 255)
             });
-            button.label.enabled = false;
-            PlaceMenuArt(button.transform, "Back arrow", backArrow, Vector2.one * 0.5f,
-                new Vector2(-24, 0), new Vector2(24, 24));
-            PlaceMenuArt(button.transform, "Back text artwork", backText, Vector2.one * 0.5f,
-                new Vector2(10, 0), new Vector2(49, 16));
         }
+
+        static void PlaceBackTarget(PixelButton button, Vector2 inset)
+            => UiKit.Place((RectTransform)button.transform, Vector2.up, Vector2.up,
+                inset, new Vector2(104, UiKit.MinTarget));
 
         Image MapUtility(PixelButton button, float width, float right, Sprite icon, float iconSize)
         {
@@ -310,7 +316,7 @@ namespace Skp.Preview
             StyleAmberAction(button);
         }
 
-        void StyleAmberAction(PixelButton button)
+        internal void StyleAmberAction(PixelButton button, bool showArrow = true)
         {
             var colors = new ColorBlock
             {
@@ -321,11 +327,14 @@ namespace Skp.Preview
             };
             button.UseSpriteStates(mapEnter, mapEnter, mapEnter, mapButton, colors);
             button.frame.preserveAspect = false;
-            UiKit.Stretch(button.label.rectTransform, 16, 5, 28, 5);
-            MapLabel(button.label, 20, 15, theme.text, 5);
-            PlaceMenuArt(button.transform, "Action arrow", theme.Mark(LanternMark.Right), new Vector2(1, 0.5f),
-                new Vector2(-30, 0), new Vector2(18, 18));
+            UiKit.Stretch(button.label.rectTransform, 16, 5, showArrow ? 28 : 16, 5);
+            StyleMapActionLabel(button.label);
+            if (showArrow)
+                PlaceMenuArt(button.transform, "Action arrow", theme.Mark(LanternMark.Right), new Vector2(1, 0.5f),
+                    new Vector2(-30, 0), new Vector2(18, 18));
         }
+
+        internal void StyleMapActionLabel(TextMeshProUGUI label) => MapLabel(label, 20, 15, theme.text, 5);
 
         void StyleMapTalk(DialogBox dialog)
         {
@@ -434,7 +443,7 @@ namespace Skp.Preview
                 new Vector2(0, -83), new Vector2(242, 19));
 
             var content = UiKit.Rect(root, "Skill selection");
-            UiKit.Stretch(content, 48, 88, 48, 112);
+            UiKit.Stretch(content, 48, 76, 48, 106);
             var grid = UiKit.Rect(content, "Skill grid");
             grid.anchorMin = Vector2.zero;
             grid.anchorMax = new Vector2(0.46f, 1);
@@ -492,7 +501,7 @@ namespace Skp.Preview
                 Vector2.zero, new Vector2(123, 82));
             PlaceMenuArt(detailRect, "Skill detail divider", mapDivider, new Vector2(0.5f, 0.53f),
                 Vector2.zero, new Vector2(228, 19));
-            var name = SkillDetailLabel(detailRect, "Selected skill name", 30, 22, theme.text, 0.42f, 39);
+            var name = SkillDetailLabel(detailRect, "Selected skill name", 29, 22, theme.text, 0.435f, 39);
             name.fontStyle = FontStyles.Bold;
             var alias = SkillDetailLabel(detailRect, "Selected skill alias", 19, 16, theme.goldBright, 0.285f, 26);
             var description = SkillDetailLabel(detailRect, "Selected skill description", 21, 16, theme.text, 0.14f, 68);
@@ -547,6 +556,7 @@ namespace Skp.Preview
             runner.view.art = environment;
             runner.view.catalog = levels[Mathf.Clamp(act - 1, 0, levels.Length - 1)];
             var player = runner.player.view;
+            player.SmoothMotion = true;
             player.girlAnims = girl;
             player.boyAnims = boy;
             player.UseLanternRim(talaRim);
@@ -580,15 +590,7 @@ namespace Skp.Preview
 
         void StyleHud(HudView hud)
         {
-            TextBacking(hud.levelName.transform.parent, "Level label ink");
-            TextBacking(hud.levelLabel.transform.parent, "Score label ink");
-            var skillsPosition = hud.skillsColumn.anchoredPosition;
-            hud.skillsColumn.anchoredPosition = new Vector2(skillsPosition.x, -67);
-            UiKit.Size(hud.levelName, 268);
-            hud.levelName.fontSize = 22;
-            hud.levelName.color = theme.goldBright;
-            hud.levelName.fontStyle |= FontStyles.Bold;
-            hud.dimension.fontSize = 16;
+            TextBacking(hud.score.transform.parent, "Score label ink");
             hud.objective.fontSize = 16;
             hud.flameFill.sprite = theme.white;
             UiKit.Size(hud.flameBar, 224, 23);
@@ -627,35 +629,6 @@ namespace Skp.Preview
             UiKit.Stretch(chip.key.rectTransform, 32, 4, 4, 5);
             chip.key.fontSize = 16;
             chip.label.fontSize = 15;
-        }
-
-        void StyleTouch(TouchControls touch)
-        {
-            if (touch == null) return;
-            foreach (var slot in touch.slots)
-            {
-                if (slot.rect == null || !System.Enum.TryParse(slot.rect.name, out LanternMark mark) ||
-                    (int)mark > (int)LanternMark.Door) continue;
-                var face = slot.rect.GetComponent<Image>();
-                face.color = Color.white;
-                face.pixelsPerUnitMultiplier = 1.5f;
-                var label = slot.rect.GetComponentInChildren<TextMeshProUGUI>(true);
-                bool movement = mark == LanternMark.Left || mark == LanternMark.Right;
-                if (label != null)
-                {
-                    label.enabled = !movement;
-                    label.fontSize = 16;
-                    label.fontStyle |= FontStyles.Bold;
-                    UiKit.Stretch(label.rectTransform, 0, 4, 0, 0);
-                    label.alignment = TextAlignmentOptions.Bottom;
-                }
-                var icon = Mark(slot.rect, mark, "Touch symbol", new Vector2(0.5f, 0.5f),
-                    new Vector2(0, movement ? 0 : 9), movement ? 54 : 43);
-                var accent = mark == LanternMark.Ward ? theme.teal : mark == LanternMark.Veil ? theme.violet : theme.goldBright;
-                var style = slot.rect.gameObject.AddComponent<LanternTouchFace>();
-                style.Initialize(face, icon, label, theme, accent);
-            }
-            touch.CacheLanternFaces();
         }
 
         void StyleDialog(DialogBox dialog)

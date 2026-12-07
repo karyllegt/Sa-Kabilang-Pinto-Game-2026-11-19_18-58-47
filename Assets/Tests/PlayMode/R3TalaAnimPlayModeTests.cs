@@ -76,6 +76,54 @@ namespace Skp.Tests
         }
 
         [UnityTest]
+        public IEnumerator SmoothTalaAndFlameMoveBetweenTicksAndHoldWhenFrozen()
+        {
+            yield return StartLevel("girl");
+            var runner = Object.FindAnyObjectByType<LevelRunner>();
+            var player = runner.player;
+            Assert.IsTrue(player.view.SmoothMotion);
+            var flame = runner.view.Root.Find("Item_Flame(Clone)");
+            Assert.IsNotNull(flame, "the first level has a flame pickup");
+
+            int previousRate = Time.captureFramerate;
+            try
+            {
+                Time.captureFramerate = 120;
+                player.InputOverride = () => new PlayerInputFrame { MoveX = 1 };
+                yield return WaitFor(() => player.view.Animator.State == TalaAnim.Run, 1f, "run");
+
+                bool movedBetweenTicks = false;
+                bool flickeredBetweenTicks = false;
+                for (int i = 0; i < 12; i++)
+                {
+                    long tick = player.Sim.Tick;
+                    var before = player.view.transform.position;
+                    var scale = flame.localScale;
+                    yield return null;
+                    if (player.Sim.Tick != tick) continue;
+                    movedBetweenTicks |= player.view.transform.position.x > before.x;
+                    flickeredBetweenTicks |= (flame.localScale - scale).sqrMagnitude > 0.000001f;
+                }
+                Assert.IsTrue(movedBetweenTicks, "Tala advances on a frame without a simulation tick");
+                Assert.IsTrue(flickeredBetweenTicks, "the flame flicker is drawn on intervening display frames");
+
+                player.Frozen = true;
+                yield return null;
+                var heldPlayer = player.view.transform.position;
+                var heldFlame = flame.localScale;
+                for (int i = 0; i < 4; i++) yield return null;
+                Assert.AreEqual(heldPlayer, player.view.transform.position);
+                Assert.AreEqual(heldFlame, flame.localScale);
+            }
+            finally
+            {
+                player.Frozen = false;
+                player.InputOverride = null;
+                Time.captureFramerate = previousRate;
+            }
+        }
+
+        [UnityTest]
         [Timeout(300000)]
         public IEnumerator EveryAction_DrivesItsAnimation_BothCharacters()
         {

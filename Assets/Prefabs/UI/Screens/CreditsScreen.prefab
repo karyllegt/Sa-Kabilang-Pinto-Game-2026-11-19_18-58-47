@@ -32,6 +32,7 @@ RectTransform:
   - {fileID: 950858424411788605}
   - {fileID: 1723543061936488854}
   - {fileID: 8000000000000000001}
+  - {fileID: 1011286108811256489}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -616,10 +617,10 @@ RectTransform:
   - {fileID: 1487028713498339166}
   - {fileID: 6531913606348889570}
   - {fileID: 8000000000000000004}
-  m_Father: {fileID: 8000000000000000001}
+  m_Father: {fileID: 2667574306022335690}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.0229166667, y: 0.87037037}
-  m_AnchorMax: {x: 0.141666667, y: 0.98888889}
+  m_AnchorMin: {x: 0.02291667, y: 0.86574074}
+  m_AnchorMax: {x: 0.14166667, y: 0.99351852}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 1}
@@ -1170,7 +1171,6 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_Children:
-  - {fileID: 1011286108811256489}
   - {fileID: 8000000000000000019}
   - {fileID: 8000000000000000023}
   - {fileID: 8000000000000000027}
@@ -1211,7 +1211,7 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.AspectRatioFitter
   m_AspectMode: 3
-  m_AspectRatio: 1.7777778
+  m_AspectRatio: 2.05
 --- !u!1 &8000000000000000003
 GameObject:
   m_ObjectHideFlags: 0
@@ -1577,7 +1577,7 @@ MonoBehaviour:
   m_Maskable: 1
   m_Sprite: {fileID: 21300000, guid: 82239f02dba35fa4f98507452a5226c2, type: 3}
   m_Type: 0
-  m_PreserveAspect: 1
+  m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
   m_FillAmount: 1
@@ -2187,8 +2187,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 16
-  m_fontSizeBase: 16
+  m_fontSize: 15
+  m_fontSizeBase: 15
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -2308,8 +2308,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 16
-  m_fontSizeBase: 16
+  m_fontSize: 15
+  m_fontSizeBase: 15
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -2429,8 +2429,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 16
-  m_fontSizeBase: 16
+  m_fontSize: 15
+  m_fontSizeBase: 15
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -2550,8 +2550,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 16
-  m_fontSizeBase: 16
+  m_fontSize: 15
+  m_fontSizeBase: 15
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -2671,8 +2671,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 16
-  m_fontSizeBase: 16
+  m_fontSize: 15
+  m_fontSizeBase: 15
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -2792,8 +2792,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 16
-  m_fontSizeBase: 16
+  m_fontSize: 15
+  m_fontSizeBase: 15
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -2858,8 +2858,8 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 8000000000000000001}
   m_Pivot: {x: 0.5, y: 0.5}
-  m_AnchorMin: {x: 0.20520834, y: 0.22055556}
-  m_AnchorMax: {x: 0.4984375, y: 0.48148148}
+  m_AnchorMin: {x: 0.20520834, y: 0.21700000}
+  m_AnchorMax: {x: 0.49843750, y: 0.48148148}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
 --- !u!222 &8000000000000000104
@@ -2886,7 +2886,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Art: original, recovered, AI-assisted.\nPress Start 2P: CodeMan38\nSIL OFL 1.1\nFoley: Kenney (kenney.nl), CC0.\nFire: AntumDeluge; water: Peludo.\nOpenGameArt (CC0).\nBell: Ulrich Metzner. Edit: qubodup."
+  m_text: "Art: original, recovered, AI-assisted.\nPress Start 2P: CodeMan38 (OFL 1.1).\nFoley: Kenney (kenney.nl), CC0.\nFire: AntumDeluge. Water: Peludo.\nOpenGameArt (CC0).\nBell: Ulrich Metzner. Edit: qubodup."
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -2979,7 +2979,7 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 8000000000000000001}
   m_Pivot: {x: 0.5, y: 0.5}
-  m_AnchorMin: {x: 0.5390625, y: 0.22055556}
+  m_AnchorMin: {x: 0.53906250, y: 0.20400000}
   m_AnchorMax: {x: 0.81770834, y: 0.48148148}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
@@ -3100,8 +3100,8 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 8000000000000000001}
   m_Pivot: {x: 0.5, y: 0.5}
-  m_AnchorMin: {x: 0.32552084, y: 0.15200000}
-  m_AnchorMax: {x: 0.80989584, y: 0.19600000}
+  m_AnchorMin: {x: 0.32552084, y: 0.14900000}
+  m_AnchorMax: {x: 0.80989584, y: 0.19900000}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
 --- !u!222 &8000000000000000136
@@ -3221,8 +3221,8 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 8000000000000000001}
   m_Pivot: {x: 0.5, y: 0.5}
-  m_AnchorMin: {x: 0.32552084, y: 0.10600000}
-  m_AnchorMax: {x: 0.82789584, y: 0.15000000}
+  m_AnchorMin: {x: 0.32552084, y: 0.10300000}
+  m_AnchorMax: {x: 0.82789584, y: 0.15300000}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
 --- !u!222 &8000000000000000140
@@ -3342,8 +3342,8 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 8000000000000000001}
   m_Pivot: {x: 0.5, y: 0.5}
-  m_AnchorMin: {x: 0.32552084, y: 0.06000000}
-  m_AnchorMax: {x: 0.80989584, y: 0.10400000}
+  m_AnchorMin: {x: 0.32552084, y: 0.05700000}
+  m_AnchorMax: {x: 0.80989584, y: 0.10700000}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
 --- !u!222 &8000000000000000144

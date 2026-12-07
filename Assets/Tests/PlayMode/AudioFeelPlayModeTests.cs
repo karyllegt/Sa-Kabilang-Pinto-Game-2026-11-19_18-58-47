@@ -118,6 +118,7 @@ namespace Skp.Tests
 
             SetSettings(d => { d.music = true; d.sfx = true; });
             Service.Settle();
+            yield return WaitFor(() => Mathf.Abs(Service.MusicDb - T.musicDb) < 0.01f, 3f, "idle music before changing settings");
             Assert.AreEqual(T.musicDb, Mixer(AudioTuning.MusicVolume), 0.01f);
             Assert.AreEqual(T.sfxDb, Mixer(AudioTuning.SfxVolume), 0.01f);
 
@@ -144,6 +145,37 @@ namespace Skp.Tests
         }
 
         [UnityTest]
+        public IEnumerator AudibleEffects_MuteMusicAndAmbienceUntilTheLastCueEnds()
+        {
+            yield return StartLevel(0);
+            Assert.AreEqual(1, Object.FindObjectsByType<AudioListener>(FindObjectsSortMode.None).Length);
+            SetSettings(d => { d.music = true; d.sfx = true; });
+            Service.Settle();
+            var musicSources = Root.GetComponents<AudioSource>().Where(s => s.outputAudioMixerGroup == T.musicGroup).ToArray();
+            var ambience = Root.GetComponentsInChildren<AudioSource>().Single(s => s.clip == T.nightAmbience);
+            bool BackgroundSilent() => musicSources.All(s => s.volume == 0f) && ambience.volume == 0f;
+            float MusicGain() => musicSources.Max(s => s.volume);
+
+            yield return WaitFor(() => MusicGain() > 0.999f && ambience.volume > 0f, 4f, "background playing");
+            UiAudio.Cue("select");
+            Assert.IsTrue(BackgroundSilent(), "a tap immediately mutes both background sources");
+            UiAudio.Cue("chapter");
+            Sfx.Cue("win");
+            yield return Seconds(1.05f);
+            Assert.IsTrue(BackgroundSilent(), "the fanfare keeps the background silent after shorter cues end");
+            yield return WaitFor(() => MusicGain() > 0f, 3f, "background begins to fade back in");
+            Assert.Less(MusicGain(), 0.95f, "the background eases back in");
+            yield return WaitFor(() => MusicGain() > 0.999f && ambience.volume > 0f, 2f, "background restored");
+            Assert.AreEqual(T.sfxDb, Mixer(AudioTuning.SfxVolume), 0.01f);
+
+            SetSettings(d => d.sfx = false);
+            Service.Settle();
+            Sfx.Cue("win");
+            yield return Seconds(0.25f);
+            Assert.Greater(MusicGain(), 0.999f, "muted effects leave the music audible");
+        }
+
+        [UnityTest]
         public IEnumerator Menus_PlayTheMenuTheme_Levels_PlayTheirAct()
         {
             yield return Boot();
@@ -164,6 +196,7 @@ namespace Skp.Tests
             yield return StartLevel(0);
             var ui = Runner.ui;
             Service.Settle();
+            yield return WaitFor(() => Mathf.Abs(Service.MusicDb - T.musicDb) < 0.01f, 3f, "chapter cue has faded");
             float m0 = Mixer(AudioTuning.MusicVolume);
             Assert.AreEqual(T.musicDb, m0, 0.01f);
             Assert.AreEqual(0f, Mixer(AudioTuning.GameVolume), 0.01f);

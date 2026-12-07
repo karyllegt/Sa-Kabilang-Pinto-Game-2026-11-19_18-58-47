@@ -66,28 +66,34 @@ namespace Skp.Tests
         }
 
         [Test]
-        public void Music_OneLoopPerActPlusMenuAndBoss_AllStreamedVorbis_AndTheProvidedOggsUntouched()
+        public void Music_UsesUpbeatMenuCampaignAndBossLoops_StreamedAsStereoVorbis()
         {
             var t = Tuning;
+            Assert.AreEqual("bell-hop", t.menu.name);
+            Assert.AreEqual("lantern-run", t.act1.name);
+            Assert.AreSame(t.act1, t.act2);
+            Assert.AreSame(t.act1, t.act3);
+            Assert.AreEqual("shadow-chase", t.boss.name);
             foreach (MusicTrack tr in new[] { MusicTrack.Menu, MusicTrack.Act1, MusicTrack.Act2, MusicTrack.Act3, MusicTrack.Boss })
             {
                 var c = t.Track(tr);
                 Assert.IsNotNull(c, tr + " clip");
                 string path = AssetDatabase.GetAssetPath(c);
-                StringAssert.StartsWith(SkpPresentationUpgrade.MusicDir + "Loops/", path, tr + " uses a crossfaded licensed recording");
+                StringAssert.StartsWith(SkpPresentationUpgrade.UpbeatMusic, path);
                 var ai = (AudioImporter)AssetImporter.GetAtPath(path);
                 Assert.AreEqual(AudioClipLoadType.Streaming, ai.defaultSampleSettings.loadType, tr + " streamed");
                 Assert.AreEqual(AudioCompressionFormat.Vorbis, ai.defaultSampleSettings.compressionFormat, tr + " ships as Vorbis (OGG)");
+                Assert.IsFalse(ai.forceToMono, tr + " stays stereo");
                 Assert.Greater(c.length, 10f, tr + " is a real track");
             }
-            foreach (var tr in SkpAudioSetup.Tracks) Assert.IsTrue(File.Exists($"Assets/Audio/Music/mus_{tr}.ogg"), "provided ogg kept: " + tr);
         }
 
         static readonly string[] Required =
         {
             "jump", "skill_dj", "land", "dash", "ward", "skill_veil", "skill_veil_end", "skill_bolt", "skill_bolt3", "bolt_hit",
             "burn", "hurt", "die", "lantern", "flame", "shard", "letter", "skill_learned", "skill_known", "door", "locked",
-            "select", "bell", "toll", "parry", "kill", "stun", "crumble", "splash", "win",
+            "select", "bell", "toll", "parry", "kill", "stun", "crumble", "splash", "win", "back", "retry",
+            "transition", "chapter", "level_clear", "heart_charm", "dimension_spirit", "dimension_inverted", "dimension_ordinary",
         };
 
         [Test]
@@ -366,7 +372,8 @@ namespace Skp.Tests
             StringAssert.Contains("SIL OFL", all);
             StringAssert.Contains("Music", all);
             StringAssert.Contains("Kenney", all);
-            StringAssert.Contains("Creative Commons Attribution 4.0", all);
+            StringAssert.Contains("Lantern Run", all);
+            StringAssert.Contains("CC BY-SA 3.0", all);
         }
     }
 }

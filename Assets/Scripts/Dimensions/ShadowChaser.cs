@@ -51,9 +51,12 @@ namespace Skp.Dimensions
 
         public void Record(Vector2 position, int facing, float anim)
         {
+            bool hadSample = Active;
+            if (hadSample) Previous = Current;
             _ring[_head] = new Sample { Position = position, Facing = facing, Anim = anim };
             _head = (_head + 1) % _ring.Length;
             if (_count < _ring.Length) _count++;
+            if (!hadSample && Active) Previous = Current;
         }
 
         /// <summary>True once the shadow has a sample from <see cref="Delay"/> ticks ago.</summary>
@@ -61,6 +64,7 @@ namespace Skp.Dimensions
 
         /// <summary>The oldest sample, i.e. where the player was <see cref="Delay"/> ticks ago.</summary>
         public Sample Current => _ring[_head % _ring.Length];
+        internal Sample Previous { get; private set; }
 
         public bool CanHurt => Active && StunTicks == 0;
     }

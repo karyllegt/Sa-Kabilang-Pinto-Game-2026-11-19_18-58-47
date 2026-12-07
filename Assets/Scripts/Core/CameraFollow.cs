@@ -44,6 +44,7 @@ namespace Skp.Core
         {
             var t = Target(playerCenter, gravitySign);
             var p = Base;
+            _previousBase = p;
             Base = new Vector3(Mathf.Lerp(p.x, t.x, easeX), Mathf.Lerp(p.y, t.y, easeY), p.z);
             ApplyPosition();
         }
@@ -51,7 +52,13 @@ namespace Skp.Core
         public void SnapTo(Vector2 playerCenter, int gravitySign)
         {
             var t = Target(playerCenter, gravitySign);
-            Base = new Vector3(t.x, t.y, transform.position.z);
+            _previousBase = Base = new Vector3(t.x, t.y, transform.position.z);
+            ApplyPosition();
+        }
+
+        public void Render(float alpha)
+        {
+            _renderAlpha = alpha;
             ApplyPosition();
         }
 
@@ -64,6 +71,8 @@ namespace Skp.Core
             private set { _base = value; _hasBase = true; }
         }
         Vector3 _base;
+        Vector3 _previousBase;
+        float _renderAlpha = 1f;
         bool _hasBase;
 
         /// <summary>0 to 1; the offset grows with its square and decays over time.</summary>
@@ -123,7 +132,7 @@ namespace Skp.Core
 
         void ApplyPosition()
         {
-            var b = Base;
+            var b = _hasBase ? Vector3.Lerp(_previousBase, Base, _renderAlpha) : Base;
             transform.position = new Vector3(b.x + ShakeOffset.x, b.y + ShakeOffset.y, b.z);
         }
 

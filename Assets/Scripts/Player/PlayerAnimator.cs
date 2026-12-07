@@ -73,7 +73,6 @@ namespace Skp.Player
 
         void Set(TalaAnim a)
         {
-            if (a == State) return;
             State = a;
             StateTicks = 0;
         }

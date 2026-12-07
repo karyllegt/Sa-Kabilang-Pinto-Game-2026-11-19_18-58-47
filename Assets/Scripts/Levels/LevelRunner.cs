@@ -70,7 +70,7 @@ namespace Skp.Levels
             Session.Sim.DimensionChanged += d => Skp.Audio.Music.SetDimension(d);
             Skp.Audio.Music.Play(Skp.Audio.Music.ForAct(spec.act));
             view.act = Mathf.Clamp(spec.act, 1, 3);
-            view.Build(Session.World, Session.Sim);
+            view.Build(Session.World, Session.Sim, player);
             if (_bossView != null) { if (Application.isPlaying) Destroy(_bossView.gameObject); else DestroyImmediate(_bossView.gameObject); }
             if (Session.Boss != null)
             {

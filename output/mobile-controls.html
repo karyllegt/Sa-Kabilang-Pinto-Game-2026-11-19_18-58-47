@@ -1,0 +1,193 @@
+<div id="bell-controls" class="viz-carousel viz-dotted-background" aria-label="Landscape controller layouts">
+  <section data-variant="Platforming arc" aria-label="Platforming arc">
+    <div class="bell-screen arc" aria-label="Platforming arc control preview">
+      <div class="bell-stage" aria-hidden="true">
+        <div class="bell-arch"></div><div class="bell-columns"></div>
+        <div class="bell-step step-one"></div><div class="bell-step step-two"></div><div class="bell-step step-three"></div>
+        <div class="bell-lantern">✦</div><div class="bell-floor"></div>
+      </div>
+      <div class="bell-hud"><span>The Last Bell</span><span class="bell-health" aria-label="Four hearts">♥ ♥ ♥ ♥</span></div>
+      <div class="bell-move" role="group" aria-label="Movement controls">
+        <button type="button" aria-label="Move left" class="cursor-interaction"><i data-lucide="chevron-left" aria-hidden="true"></i></button>
+        <button type="button" aria-label="Move right" class="cursor-interaction"><i data-lucide="chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <div class="bell-actions" role="group" aria-label="Action controls">
+        <button type="button" class="jump cursor-interaction"><i data-lucide="arrow-up" aria-hidden="true"></i>Jump</button>
+        <button type="button" class="dash cursor-interaction"><i data-lucide="footprints" aria-hidden="true"></i>Dash</button>
+        <button type="button" class="ward cursor-interaction"><i data-lucide="shield-check" aria-hidden="true"></i>Ward</button>
+        <button type="button" class="bolt cursor-interaction"><i data-lucide="zap" aria-hidden="true"></i>Bolt</button>
+        <button type="button" class="veil cursor-interaction"><i data-lucide="orbit" aria-hidden="true"></i>Veil</button>
+      </div>
+    </div>
+  </section>
+  <section data-variant="Combat rows" aria-label="Combat rows" hidden>
+    <div class="bell-screen rows" aria-label="Combat rows control preview">
+      <div class="bell-stage" aria-hidden="true">
+        <div class="bell-arch"></div><div class="bell-columns"></div>
+        <div class="bell-step step-one"></div><div class="bell-step step-two"></div><div class="bell-step step-three"></div>
+        <div class="bell-lantern">✦</div><div class="bell-floor"></div>
+      </div>
+      <div class="bell-hud"><span>The Last Bell</span><span class="bell-health" aria-label="Four hearts">♥ ♥ ♥ ♥</span></div>
+      <div class="bell-move" role="group" aria-label="Movement controls">
+        <button type="button" aria-label="Move left" class="cursor-interaction"><i data-lucide="chevron-left" aria-hidden="true"></i></button>
+        <button type="button" aria-label="Move right" class="cursor-interaction"><i data-lucide="chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <div class="bell-actions" role="group" aria-label="Action controls">
+        <button type="button" class="jump cursor-interaction"><i data-lucide="arrow-up" aria-hidden="true"></i>Jump</button>
+        <button type="button" class="dash cursor-interaction"><i data-lucide="footprints" aria-hidden="true"></i>Dash</button>
+        <button type="button" class="ward cursor-interaction"><i data-lucide="shield-check" aria-hidden="true"></i>Ward</button>
+        <button type="button" class="bolt cursor-interaction"><i data-lucide="zap" aria-hidden="true"></i>Bolt</button>
+        <button type="button" class="veil cursor-interaction"><i data-lucide="orbit" aria-hidden="true"></i>Veil</button>
+      </div>
+    </div>
+  </section>
+</div>
+<style>
+  #bell-controls .bell-screen {
+    --gold: #f5c473;
+    --button-opacity: 77%;
+    position: relative;
+    isolation: isolate;
+    container-type: inline-size;
+    aspect-ratio: 16 / 9;
+    min-height: 180px;
+    overflow: hidden;
+    border: 1px solid #76515f;
+    border-radius: 12px;
+    background: radial-gradient(ellipse at 53% 48%, #4d2c57, #201328 70%);
+    color: #fff0d0;
+    font-family: Georgia, serif;
+  }
+  #bell-controls .bell-stage { position: absolute; inset: 0; z-index: -1; }
+  #bell-controls .bell-arch {
+    position: absolute;
+    inset: 13% 33% 10%;
+    border: clamp(8px, 3cqw, 24px) solid #76506a44;
+    border-radius: 58% 58% 0 0 / 50% 50% 0 0;
+    background: linear-gradient(#26182d, #50295c80);
+    box-shadow: 0 0 0 2px #98708733;
+  }
+  #bell-controls .bell-columns {
+    position: absolute;
+    inset: 0 12% 7%;
+    border-inline: clamp(12px, 5cqw, 36px) solid #9d68724d;
+    box-shadow: inset 3px 0 #160d1c55, inset -3px 0 #160d1c55;
+  }
+  #bell-controls .bell-step {
+    position: absolute;
+    width: 16%;
+    height: 3%;
+    border-top: 2px solid #63b7a694;
+    background: linear-gradient(#452b4c, #25182c00);
+  }
+  #bell-controls .step-one { left: 33%; bottom: 30%; }
+  #bell-controls .step-two { left: 48%; bottom: 43%; }
+  #bell-controls .step-three { left: 39%; bottom: 57%; }
+  #bell-controls .bell-lantern {
+    position: absolute;
+    left: 46%;
+    bottom: 59%;
+    color: var(--gold);
+    font-size: clamp(16px, 4cqw, 30px);
+    line-height: 1;
+    text-shadow: 0 0 16px #ffbe5d;
+  }
+  #bell-controls .bell-floor {
+    position: absolute;
+    inset: 85% 0 0;
+    border-top: 2px solid #cc9259;
+    background: repeating-linear-gradient(#553647 0 8px, #765163 9px 10px);
+  }
+  #bell-controls .bell-hud {
+    position: absolute;
+    inset: 6% 5% auto;
+    display: flex;
+    align-items: center;
+    gap: 10%;
+    font-size: clamp(12px, 2.5cqw, 19px);
+  }
+  #bell-controls .bell-health { color: #f27a70; }
+  #bell-controls .bell-move, #bell-controls .bell-actions {
+    --size: clamp(40px, 9cqw, 65px);
+    --jump-size: clamp(46px, 11cqw, 80px);
+    --gap: clamp(4px, 1cqw, 8px);
+    position: absolute;
+    bottom: 6%;
+  }
+  #bell-controls .bell-move {
+    left: 4%;
+    display: flex;
+    gap: 3px;
+  }
+  #bell-controls .bell-screen button {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 2px;
+    box-sizing: border-box;
+    width: var(--size);
+    height: var(--size);
+    padding: 0;
+    border: 1px solid #c99b666e;
+    border-radius: 50%;
+    background: color-mix(in srgb, #241329 var(--button-opacity), transparent);
+    color: #fff0d0;
+    font: 500 clamp(11px, 1.85cqw, 14px)/1 Georgia, serif;
+    touch-action: none;
+    user-select: none;
+  }
+  #bell-controls .bell-screen button:is(:active, .held) {
+    background: #583d41;
+    border-color: var(--gold);
+    box-shadow: inset 0 0 0 2px #f5c47360;
+  }
+  #bell-controls .bell-screen button svg { width: clamp(13px, 3cqw, 24px); height: auto; color: var(--gold); }
+  #bell-controls .bell-move button { border-radius: 8px; }
+  #bell-controls .bell-move button:first-child { border-radius: 20px 8px 8px 20px; }
+  #bell-controls .bell-move button:last-child { border-radius: 8px 20px 20px 8px; }
+  #bell-controls .bell-actions { right: 4%; }
+  #bell-controls .bell-actions button { position: absolute; }
+  #bell-controls .bell-actions .jump {
+    right: 0;
+    bottom: 0;
+    width: var(--jump-size);
+    height: var(--jump-size);
+    border-color: var(--gold);
+  }
+  #bell-controls .bell-actions .ward svg { color: #7fe2c5; }
+  #bell-controls .bell-actions .veil svg { color: #e0a6ff; }
+  #bell-controls .arc .dash { right: calc(var(--jump-size) + var(--gap)); bottom: 0; }
+  #bell-controls .arc .ward { right: calc(var(--jump-size) + var(--size) + 2 * var(--gap)); bottom: calc(var(--size) * .44); }
+  #bell-controls .arc .bolt { right: calc(var(--jump-size) + var(--gap)); bottom: calc(var(--size) + var(--gap)); }
+  #bell-controls .arc .veil { right: 0; bottom: calc(var(--jump-size) + var(--gap)); }
+  #bell-controls .rows .ward { right: calc(var(--jump-size) + var(--gap)); bottom: 0; }
+  #bell-controls .rows .dash { right: 0; bottom: calc(var(--jump-size) + var(--gap)); }
+  #bell-controls .rows .bolt { right: calc(var(--size) + var(--gap)); bottom: calc(var(--jump-size) + var(--gap)); }
+  #bell-controls .rows .veil { right: calc(2 * (var(--size) + var(--gap))); bottom: calc(var(--jump-size) + var(--gap)); }
+  @media (pointer: coarse) {
+    #bell-controls .bell-move, #bell-controls .bell-actions { --size: clamp(44px, 9cqw, 65px); }
+  }
+</style>
+<script>
+  (() => {
+    const preview = document.getElementById('bell-controls');
+    for (const screen of preview.querySelectorAll('.bell-screen')) {
+      const settings = { opacity: 77 };
+      if (globalThis.Tweak) {
+        const tweak = new Tweak({
+          container: screen,
+          onChange: () => screen.style.setProperty('--button-opacity', `${settings.opacity}%`)
+        });
+        tweak.addSlider(settings, 'opacity', { label: 'Control opacity', min: 45, max: 100, unit: '%' });
+      }
+
+      for (const button of screen.querySelectorAll('button')) {
+        button.addEventListener('pointerdown', (event) => {
+          button.setPointerCapture(event.pointerId);
+          button.classList.add('held');
+        });
+        button.addEventListener('lostpointercapture', () => button.classList.remove('held'));
+      }
+    }
+  })();
+</script>

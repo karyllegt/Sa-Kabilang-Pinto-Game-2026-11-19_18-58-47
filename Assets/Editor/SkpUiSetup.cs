@@ -287,7 +287,17 @@ public static class SkpUiSetup
         var (canvas, safe) = UiCanvas("MenuCanvas", 0);
         var flow = canvas.AddComponent<TitleFlow>();
         flow.title = Prefab(SkpTitleArtwork.Build(safe));
-        flow.characters = Prefab(CharacterScreen.Build(safe));
+        var characterPrefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{ScreensDir}/CharacterScreen.prefab");
+        if (characterPrefab != null)
+        {
+            var characterScreen = (GameObject)PrefabUtility.InstantiatePrefab(characterPrefab, safe);
+            flow.characters = characterScreen.GetComponent<CharacterScreen>();
+            characterScreen.SetActive(false);
+        }
+        else
+        {
+            flow.characters = Prefab(CharacterScreen.Build(safe));
+        }
         flow.difficulty = Prefab(DifficultyScreen.Build(safe));
         flow.settings = Prefab(SettingsScreen.Build(safe));
         flow.howTo = Prefab(HowToScreen.Build(safe));

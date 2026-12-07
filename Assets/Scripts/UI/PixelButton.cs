@@ -39,13 +39,15 @@ namespace Skp.UI
         internal Image selectionMark;
         ColorBlock? _spriteColors;
 
-        public void UseSpriteStates(Sprite normal, Sprite selected, Sprite pressed, Sprite disabled, ColorBlock? colors = null)
+        public void UseSpriteStates(Sprite normal, Sprite selected, Sprite pressed, Sprite disabled,
+            ColorBlock? colors = null, CanvasGroup contents = null)
         {
             refreshNormal = normal;
             refreshSelected = selected;
             refreshPressed = pressed;
             refreshDisabled = disabled;
             _spriteColors = colors;
+            if (contents != null) refreshContents = contents;
             frame.type = Image.Type.Simple;
             frame.preserveAspect = true;
             frame.color = Color.white;

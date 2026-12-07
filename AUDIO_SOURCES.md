@@ -1,14 +1,18 @@
 # Audio provenance and integration
 
+## Active soundtrack and feedback
+
+The music and feedback cues are original synthesized audio. The title, map and ending use **Bell Hop**. The campaign and Endless stages use **Lantern Run**. The Bellkeeper encounter uses **Shadow Chase**. The current arrangements use softer mallets, fewer drum hits and more rests in the melody. Music streams as stereo Vorbis. Menu, transition, pickup, discovery and outcome cues use the mono clips in `Assets/Audio/Upbeat/Sfx`. `SkpPresentationUpgrade.ApplyRecordedAudio` assigns the current clips and cue levels. Music and outdoor ambience mute during an audible effect. The background stays silent through overlapping effects and short gaps, then fades back in over 0.3 seconds. The Music and Sound Effects settings remain independent.
+
 ## Recorded foley
 
 Kenney Vleugels, **RPG Audio**, published 2014. Publisher: https://kenney.nl/assets/rpg-audio . Download mirror: https://opengameart.org/sites/default/files/RPGsounds_Kenney.zip . Licence: CC0 1.0, included verbatim at `Assets/Audio/Licensed/Foley/LICENSE.txt`.
 
 The delivered OGGs are copied without resynthesis. They are recordings of cloth, footsteps, paper/book handling, creaking wood, doors, leather and metal objects. Skill sounds are designed with these physical recordings; for example cloth movement accompanies dash/glide and a metal impact accompanies ward/parry. A metal pot impact is not represented as a recording of a church bell.
 
-The authoritative cue-to-source mapping is the `replacements` dictionary in `Assets/Editor/SkpPresentationUpgrade.cs`. The completed mapping covers the existing cue bank plus dimension changes and alternating footsteps. Footsteps advance with grounded distance and stop during air movement, dashing, water and stopped simulation. Splash fires on entering water rather than repeating on every damage tick. Falling bells now trigger the bell recording rather than the crumble cue. Cue volumes retain headroom through the existing mixer.
+The recorded cue assignments live in `Assets/Editor/SkpPresentationUpgrade.cs`. Footsteps follow grounded distance. Splash fires on entering water. Falling bells use the church bell recording.
 
-## Human-authored music
+## Previous soundtrack credits
 
 Kevin MacLeod (incompetech.com):
 

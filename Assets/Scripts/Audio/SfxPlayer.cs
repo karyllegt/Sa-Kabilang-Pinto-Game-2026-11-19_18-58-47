@@ -53,10 +53,10 @@ namespace Skp.Audio
             Skp.UI.UiAudio.Play -= PlayUi;
         }
 
-        void PlayGame(string cue) => Play(cue, _game, ref _nextGame);
-        void PlayUi(string cue) => Play(cue, _ui, ref _nextUi);
+        void PlayGame(string cue) => Play(cue, _game, ref _nextGame, false);
+        void PlayUi(string cue) => Play(cue, _ui, ref _nextUi, true);
 
-        void Play(string cue, AudioSource[] pool, ref int next)
+        void Play(string cue, AudioSource[] pool, ref int next, bool ui)
         {
             if (_bank == null || !_bank.TryGet(cue, out var e)) return;
             // the mixer's SFX group carries the mute; no early-out here so the rate limit stays honest
@@ -72,8 +72,18 @@ namespace Skp.Audio
             src.Stop();
             src.clip = e.clip;
             src.volume = e.volume > 0 ? e.volume : _t.defaultCueVolume;
+            AudioService.Instance?.MuteBackgroundForCue(ui);
             src.Play();
             Started++;
+        }
+
+        internal bool IsPlayingEffect(bool gameAudible) => AnyPlaying(_ui) || (gameAudible && AnyPlaying(_game));
+
+        static bool AnyPlaying(AudioSource[] voices)
+        {
+            foreach (var voice in voices)
+                if (voice.isPlaying) return true;
+            return false;
         }
     }
 }

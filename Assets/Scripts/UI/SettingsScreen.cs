@@ -1,23 +1,34 @@
 using System;
+using Skp.Core;
 using Skp.Save;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 namespace Skp.UI
 {
     /// <summary>
-    /// Settings: music, sound effects, vibration, screen shake, reduced flash, high contrast, left-handed
-    /// touch layout and touch controls (auto/on/off), in two columns so every row stays a full 48 dp
-    /// target even on the shortest screens. Changes save immediately.
+    /// Settings shared by the title and pause menus, with a separate editor for touch button placements.
     /// </summary>
+    [ExecuteAlways]
     public class SettingsScreen : UiScreen
     {
+        const float HudEditorButtonWidth = 164;
         public PixelButton back;
-        public PixelButton music, sfx, vibration, shake, flash, contrast, lefty, touch;
+        public PixelButton music, sfx, vibration, shake, flash, contrast, dashButton, touch;
+        [SerializeField] PixelButton editHud;
+        RectTransform _artPanel, _footer, _footerCaption, _bottomDivider;
+        AspectRatioFitter _artFit;
+        bool _portrait;
+        float _footerExtension;
+        public PixelButton EditHud => editHud;
+        internal Sprite HudPreviewBackdrop { get; set; }
 
         SettingsStore _store;
         Action _onBack;
         bool _wired;
+        TouchHudEditor _editor;
 
         public static SettingsScreen Build(Transform parent)
         {
@@ -44,10 +55,11 @@ namespace Skp.UI
             s.shake = Row(a.transform, "settings.shake");
             s.flash = Row(b.transform, "settings.flash");
             s.contrast = Row(b.transform, "settings.contrast");
-            s.lefty = Row(b.transform, "settings.lefty");
+            s.dashButton = Row(b.transform, "settings.dashButton");
             s.touch = Row(b.transform, "settings.touch");
             UiKit.Text(col.transform, "Note", Loc.Get("settings.note"), th.tinySize, th.textDim, TextAlignmentOptions.Center, 720);
             s.firstSelected = s.music;
+            s.AddHudEditorButton();
             root.gameObject.SetActive(false);
             return s;
         }
@@ -56,6 +68,7 @@ namespace Skp.UI
         {
             _store = store;
             _onBack = onBack;
+            if (editHud == null) AddHudEditorButton();
             if (!_wired)
             {
                 _wired = true;
@@ -66,10 +79,123 @@ namespace Skp.UI
                 shake.Clicked += () => Flip(d => d.shake = !d.shake);
                 flash.Clicked += () => Flip(d => d.reducedFlash = !d.reducedFlash);
                 contrast.Clicked += () => Flip(d => d.highContrast = !d.highContrast);
-                lefty.Clicked += () => Flip(d => d.leftHanded = !d.leftHanded);
+                dashButton.Clicked += () => Flip(d => d.dashButton = !d.dashButton);
                 touch.Clicked += () => Flip(d => d.touch = (TouchMode)(((int)d.touch + 1) % 3));
+                editHud.Clicked += OpenHudEditor;
             }
             Refresh();
+        }
+
+        public override void Open()
+        {
+            if (editHud == null)
+            {
+                AddHudEditorButton();
+                Refresh();
+            }
+            base.Open();
+            FitHudEditorRow();
+        }
+
+        void AddHudEditorButton()
+        {
+            var panel = transform.Find("Refresh Layout/Panel_9Slice") as RectTransform;
+            var skin = GameplayUiSkin.Load();
+            RectTransform row;
+            if (panel != null)
+            {
+                _artPanel = panel;
+                _artFit = panel.parent.GetComponent<AspectRatioFitter>();
+                _bottomDivider = panel.parent.Find("Divider_Bottom") as RectTransform;
+                row = UiKit.Rect(panel, "Touch layout");
+                row.anchorMin = Vector2.zero;
+                row.anchorMax = Vector2.right;
+                row.pivot = new Vector2(0.5f, 0);
+                row.offsetMin = new Vector2(18, 4);
+                row.offsetMax = new Vector2(-18, 60);
+            }
+            else
+            {
+                var insetPanel = UiKit.Box(transform.Find("Column"), "Touch layout panel");
+                skin?.StyleSettingsPanel(insetPanel);
+                UiKit.Size(insetPanel, w: 720, h: 64);
+                row = UiKit.Rect(insetPanel.transform, "Touch layout");
+                UiKit.Stretch(row, 18, 0, 18, 0);
+            }
+
+            var caption = UiKit.Label(row, "Touch layout description", Loc.Get("settings.hudHint"), 19,
+                UiKit.Theme.text, TextAlignmentOptions.MidlineLeft);
+            skin?.StyleSettingsCopy(caption);
+            caption.enableAutoSizing = true;
+            caption.fontSizeMin = 15;
+            caption.fontSizeMax = 19;
+            UiKit.Stretch(caption.rectTransform, 0, 0, HudEditorButtonWidth + 12, 0);
+
+            editHud = UiKit.Button(row, "Edit HUD", Loc.Get("hud.edit.title"),
+                new Vector2(HudEditorButtonWidth, UiKit.MinTarget), 20);
+            var right = new Vector2(1, 0.5f);
+            UiKit.Place((RectTransform)editHud.transform, right, right, Vector2.zero,
+                new Vector2(HudEditorButtonWidth, UiKit.MinTarget));
+            var art = Resources.Load<CampaignArt>(CampaignArt.ResourcePath)?.ui;
+            if (art != null) art.StyleAmberAction(editHud);
+            else skin?.StyleSettingsButton(editHud, primary: true);
+            _footer = row;
+            _footerCaption = caption.rectTransform;
+            FitHudEditorRow();
+        }
+
+        void OnRectTransformDimensionsChange() => FitHudEditorRow();
+
+        void FitHudEditorRow()
+        {
+            if (_artPanel == null || _footer == null || editHud == null) return;
+            var viewport = ((RectTransform)transform).rect;
+            if (viewport.width <= 0 || viewport.height <= 0) return;
+            bool portrait = viewport.width < viewport.height;
+            if (_portrait != portrait)
+            {
+                _portrait = portrait;
+                if (_artFit != null)
+                    _artFit.aspectRatio = portrait ? viewport.width / viewport.height * 1.22f : 16f / 9f;
+                foreach (var toggle in new[] { music, sfx, vibration, shake, flash, contrast, dashButton, touch })
+                {
+                    var rect = (RectTransform)toggle.transform;
+                    rect.sizeDelta += new Vector2(portrait ? 6 : -6, 0);
+                }
+            }
+            else if (portrait && _artFit != null)
+            {
+                _artFit.aspectRatio = viewport.width / viewport.height * 1.22f;
+            }
+
+            float panelWidth = _artPanel.rect.width;
+            bool stack = portrait || panelWidth < 480;
+            float height = stack ? 98 : 56;
+            float extension = stack ? 108 : 56;
+            var delta = Vector2.down * (extension - _footerExtension);
+            _footerExtension = extension;
+            _artPanel.offsetMin += delta;
+            if (_bottomDivider != null) _bottomDivider.anchoredPosition += delta;
+            _footer.offsetMax = new Vector2(-18, height + 4);
+
+            UiKit.Stretch(_footerCaption, 0, stack ? UiKit.MinTarget : 0, stack ? 0 : HudEditorButtonWidth + 12, 0);
+            _footerCaption.GetComponent<TextMeshProUGUI>().alignment = stack
+                ? TextAlignmentOptions.Midline : TextAlignmentOptions.MidlineLeft;
+            var anchor = stack ? new Vector2(0.5f, 0) : new Vector2(1, 0.5f);
+            UiKit.Place((RectTransform)editHud.transform, anchor, anchor, Vector2.zero,
+                new Vector2(HudEditorButtonWidth, UiKit.MinTarget));
+        }
+
+        void OpenHudEditor()
+        {
+            if (_store == null) return;
+            if (_editor == null) _editor = TouchHudEditor.Build(transform.parent);
+            Close();
+            _editor.Edit(_store, HudPreviewBackdrop, () =>
+            {
+                Open();
+                if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(EditHud.gameObject);
+            });
         }
 
         void Flip(Action<GameSettings> change)
@@ -90,7 +216,7 @@ namespace Skp.UI
             shake.Text = On(d.shake);
             flash.Text = On(d.reducedFlash);
             contrast.Text = On(d.highContrast);
-            lefty.Text = On(d.leftHanded);
+            dashButton.Text = On(d.dashButton);
             touch.Text = Loc.Get("settings.touch." + d.touch.ToString().ToLowerInvariant());
         }
 

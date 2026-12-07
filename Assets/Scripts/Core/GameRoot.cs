@@ -19,6 +19,7 @@ namespace Skp.Core
         public SceneLoader Loader { get; private set; }
         public SettingsStore Settings { get; private set; }
         public CampaignPresentation Presentation { get; private set; }
+        internal bool TouchGuideShown { get; set; }
         /// <summary>The circle wipe used by the loader and by in-scene transitions.</summary>
         public Skp.UI.CircleWipe Wipe { get; private set; }
 
@@ -73,6 +74,7 @@ namespace Skp.Core
         public void UseSave(SaveService save)
         {
             Save = save;
+            TouchGuideShown = false;
             Settings = new SettingsStore(save.Directory);
             Settings.Load();
         }

@@ -15,6 +15,8 @@ public static class SkpPresentationUpgrade
     const string Recovered = "Assets/Art/Recovered";
     public const string Foley = "Assets/Audio/Licensed/Foley/";
     public const string MusicDir = "Assets/Audio/Licensed/Music/";
+    public const string UpbeatMusic = "Assets/Audio/Upbeat/Music/";
+    public const string UpbeatSfx = "Assets/Audio/Upbeat/Sfx/";
 
     [MenuItem("Sa Kabilang Pinto/Art/Apply Presentation Upgrade")]
     public static void Run()
@@ -317,34 +319,57 @@ public static class SkpPresentationUpgrade
         var bank = AssetDatabase.LoadAssetAtPath<SfxBank>(SkpSkillSetup.BankPath);
         var replacements = new Dictionary<string, string> {
             ["jump"]="cloth1", ["land"]="footstep04", ["dash"]="cloth4", ["ward"]="metalPot1",
-            ["hurt"]="dropLeather", ["die"]="dropLeather", ["door"]="doorOpen_1", ["locked"]="metalLatch",
-            ["letter"]="bookFlip2", ["clue"]="bookOpen", ["flame"]="handleCoins", ["shard"]="handleCoins2",
-            ["lantern"]="metalClick", ["select"]="metalClick", ["crumble"]="creak3",
+            ["hurt"]="dropLeather", ["clue"]="bookOpen", ["crumble"]="creak3",
             ["skill_dj"]="cloth2", ["skill_glide"]="cloth3", ["skill_bolt"]="knifeSlice",
             ["skill_bolt3"]="knifeSlice2", ["skill_veil"]="clothBelt", ["skill_veil_end"]="clothBelt2",
             ["bolt_hit"]="metalClick", ["parry"]="metalPot3", ["kill"]="chop", ["stun"]="metalPot2",
             ["dimension"]="creak1", ["step_left"]="footstep00", ["step_right"]="footstep01",
-            ["skill_learned"]="handleCoins2", ["skill_known"]="bookPlace1",
-            ["bell"]="church_bell", ["toll"]="church_bell", ["burn"]="fire_crackle", ["splash"]="water_splash", ["win"]="handleCoins2"
+            ["skill_known"]="bookPlace1", ["bell"]="church_bell", ["toll"]="church_bell",
+            ["burn"]="fire_crackle", ["splash"]="water_splash"
         };
         var entries = new List<SfxBank.Entry>(bank.entries);
+        void SetCue(string cue, AudioClip clip, float volume)
+        {
+            if (clip == null) throw new FileNotFoundException("Audio clip missing for cue: " + cue);
+            var entry = new SfxBank.Entry { cue = cue, clip = clip, volume = volume };
+            int index = entries.FindIndex(x => x.cue == cue);
+            if (index >= 0) entries[index] = entry; else entries.Add(entry);
+        }
         foreach (var pair in replacements)
         {
             var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(Foley + pair.Value + ".ogg") ?? AssetDatabase.LoadAssetAtPath<AudioClip>(Foley + pair.Value + ".wav");
-            if (clip == null) throw new FileNotFoundException("Recorded cue missing: " + pair.Value);
-            float volume = pair.Key.StartsWith("step_") ? 0.26f : pair.Key == "select" ? 0.35f : 0.65f;
-            var entry = new SfxBank.Entry { cue = pair.Key, clip = clip, volume = volume };
-            int index = entries.FindIndex(x => x.cue == pair.Key);
-            if (index >= 0) entries[index] = entry; else entries.Add(entry);
+            float volume = pair.Key switch
+            {
+                "step_left" or "step_right" => 0.14f,
+                "bell" or "toll" => 0.32f,
+                _ => 0.43f,
+            };
+            SetCue(pair.Key, clip, volume);
         }
+
+        var upbeat = new (string cue, string file, float volume)[]
+        {
+            ("select", "click-pop", 0.34f), ("back", "back", 0.32f),
+            ("locked", "locked", 0.35f), ("retry", "retry", 0.42f),
+            ("transition", "transition", 0.28f), ("chapter", "chapter", 0.44f),
+            ("door", "door", 0.38f), ("dimension_spirit", "spirit", 0.35f),
+            ("dimension_inverted", "inverted", 0.35f), ("dimension_ordinary", "ordinary", 0.34f),
+            ("letter", "letter", 0.48f), ("skill_learned", "skill", 0.50f),
+            ("heart_charm", "heart", 0.50f), ("shard", "fragment", 0.37f),
+            ("flame", "flame", 0.35f), ("lantern", "lantern", 0.48f),
+            ("level_clear", "level-clear", 0.53f), ("win", "boss-win", 0.55f),
+            ("die", "defeat", 0.48f),
+        };
+        foreach (var entry in upbeat)
+            SetCue(entry.cue, AssetDatabase.LoadAssetAtPath<AudioClip>(UpbeatSfx + entry.file + ".wav"),
+                   entry.volume);
         bank.entries = entries.ToArray(); EditorUtility.SetDirty(bank);
         var tuning = AssetDatabase.LoadAssetAtPath<AudioTuning>(SkpAudioSetup.TuningPath);
-        AudioClip Track(string name) => AssetDatabase.LoadAssetAtPath<AudioClip>(MusicDir + "Loops/" + name + "_loop.wav");
-        if (Track("Evening Fall - Harp") != null) tuning.menu = Track("Evening Fall - Harp");
-        if (Track("Ghost Story") != null) tuning.act1 = Track("Ghost Story");
-        if (Track("Darkest Child") != null) tuning.act2 = Track("Darkest Child");
-        if (Track("Ossuary 6 - Air") != null) tuning.act3 = Track("Ossuary 6 - Air");
-        if (Track("The House of Leaves") != null) tuning.boss = Track("The House of Leaves");
+        AudioClip Track(string name) => AssetDatabase.LoadAssetAtPath<AudioClip>(UpbeatMusic + name + ".wav")
+            ?? throw new FileNotFoundException("Music loop missing: " + name);
+        tuning.menu = Track("bell-hop");
+        tuning.act1 = tuning.act2 = tuning.act3 = Track("lantern-run");
+        tuning.boss = Track("shadow-chase");
         tuning.nightAmbience = AssetDatabase.LoadAssetAtPath<AudioClip>(Foley + "night_crickets.mp3");
         EditorUtility.SetDirty(tuning);
     }

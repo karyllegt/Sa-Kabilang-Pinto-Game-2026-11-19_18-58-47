@@ -418,6 +418,7 @@ namespace Skp.Player
             for (int i = Bolts.Count - 1; i >= 0; i--)
             {
                 var b = Bolts[i];
+                b.PreviousPosition = b.Position;
                 b.Position += b.Velocity * Dt;
                 var p = b.Position;
                 BoltTarget? hit = null;
@@ -552,7 +553,8 @@ namespace Skp.Player
                 DashTicks = PlayerTuning.Ticks(t.dashDuration);
                 DashCooldown = PlayerTuning.Ticks(swift ? st.swiftDashCooldown : t.dashCooldown);
                 Flame -= dashCost;
-                if (ax != 0) Facing = ax;
+                if (input.DashDirection != 0) Facing = input.DashDirection < 0 ? -1 : 1;
+                else if (ax != 0) Facing = ax;
                 Velocity.y = 0;
                 Dashed?.Invoke();
             }

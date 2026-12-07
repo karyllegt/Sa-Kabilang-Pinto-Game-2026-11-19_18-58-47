@@ -12,6 +12,7 @@ namespace Skp.Player
     public class Bolt
     {
         public Vector2 Position;
+        internal Vector2 PreviousPosition;
         public Vector2 Velocity;
         /// <summary>Ticks left.</summary>
         public int Life;

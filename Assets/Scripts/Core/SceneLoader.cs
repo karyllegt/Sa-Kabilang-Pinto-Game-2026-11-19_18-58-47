@@ -36,6 +36,7 @@ namespace Skp.Core
             IsBusy = true;
             try
             {
+                if (SceneManager.GetActiveScene().name != SceneNames.Boot) Skp.UI.UiAudio.Cue("transition");
                 yield return Wipe.Close(focus);
                 var op = SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Single);
                 while (op != null && !op.isDone) yield return null;

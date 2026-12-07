@@ -54,6 +54,7 @@ namespace Skp.Preview
 
         void Start()
         {
+            level.player.view.SmoothMotion = true;
             var root = UsePreviewSave();
             root.Save.Data.@char = useBoy ? "boy" : "girl";
             GameSession.Pending = FirstCheckpoint();

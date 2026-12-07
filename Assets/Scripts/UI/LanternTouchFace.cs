@@ -9,34 +9,38 @@ namespace Skp.UI
     // directly to OnScreenButton, including taps while a cooldown is running.
     public sealed class LanternTouchFace : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
     {
-        Image _face, _icon;
+        TouchControlShape _shape;
+        Image _icon;
         TMP_Text _label;
         UiTheme _theme;
         Color _accent;
-        Sprite _normal, _pressedSprite, _disabled;
+        Vector2 _iconSize;
         bool _available = true, _pressed;
 
-        public void UseSprites(Sprite normal, Sprite pressed, Sprite disabled, Sprite icon)
+        internal void UseIcon(Sprite icon)
         {
-            _normal = normal;
-            _pressedSprite = pressed;
-            _disabled = disabled;
-            if (icon != null)
-            {
-                _icon.sprite = icon;
-                _accent = Color.white;
-            }
+            if (icon == null) return;
+            _icon.sprite = icon;
+            _icon.enabled = true;
+            if (_label != null) _label.enabled = false;
             Paint();
         }
 
-        public void Initialize(Image face, Image icon, TMP_Text label, UiTheme theme, Color accent)
+        internal void Initialize(TouchControlShape shape, Image icon, TMP_Text label, UiTheme theme, Color accent)
         {
-            _face = face;
+            _shape = shape;
             _icon = icon;
+            _iconSize = icon.rectTransform.sizeDelta;
             _label = label;
             _theme = theme;
             _accent = accent;
             Paint();
+        }
+
+        internal void ScaleDetails(float scale)
+        {
+            _icon.rectTransform.sizeDelta = _iconSize * scale;
+            if (_label != null) _label.fontSize = 16f * scale;
         }
 
         public void SetAvailable(bool available)
@@ -68,14 +72,13 @@ namespace Skp.UI
 
         void Paint()
         {
-            if (_face == null) return;
-            if (_normal != null)
-            {
-                _face.sprite = !_available ? _disabled : _pressed ? _pressedSprite : _normal;
-                _face.color = Color.white;
-            }
-            else _face.color = !_available ? _theme.disabledFace : _pressed ? _theme.pressedFace : Color.white;
-            _icon.color = _available ? _accent : _theme.textDisabled;
+            if (_shape == null) return;
+            var ink = _available ? _accent : _theme.textDisabled;
+            var fill = _pressed && _available ? _theme.highlight : _theme.panel;
+            bool showLabel = _label != null && _label.enabled;
+            fill.a = _pressed && _available ? 0.95f : showLabel ? 1f : 0.88f;
+            _shape.Paint(ink, fill);
+            _icon.color = ink;
             if (_label != null) _label.color = _available ? _theme.text : _theme.textDisabled;
         }
     }

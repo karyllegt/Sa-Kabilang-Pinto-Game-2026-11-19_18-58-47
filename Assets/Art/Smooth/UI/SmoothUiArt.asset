@@ -30,9 +30,7 @@ MonoBehaviour:
   mapStoryIcon: {fileID: 21300000, guid: 7b7d6c3d222e8d04d90d6324dfcc7fe7, type: 3}
   mapStandardIcon: {fileID: 21300000, guid: fbcc850f8745df748adb3a48a7a6c8a8, type: 3}
   mapNightmareIcon: {fileID: 21300000, guid: 2e7906c6be09a6246b2f6c734d9b312b, type: 3}
-  backFace: {fileID: 21300000, guid: 03261389dcb198b4692d0e18b57a399d, type: 3}
-  backText: {fileID: 21300000, guid: 16e436eeffa1ce64caadfaf7309191b9, type: 3}
-  backArrow: {fileID: 21300000, guid: a074c857260695841b9d14590e9bcb8b, type: 3}
+  backArrow: {fileID: 21300000, guid: bfa527dd9141451993731e2589b85e44, type: 3}
   mapWindow: {fileID: 21300000, guid: c7e245105790448c8ebdb4c420c491a8, type: 3}
   portraitRing: {fileID: 21300000, guid: d05ed1c71b12b98b5fd3ef8a0f4fe5ed, type: 3}
   lolaDialoguePortrait: {fileID: 21300000, guid: 6f881998ea144b2ab704aaff0309872e, type: 3}

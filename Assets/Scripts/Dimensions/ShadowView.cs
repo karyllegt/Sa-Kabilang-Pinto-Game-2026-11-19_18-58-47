@@ -44,10 +44,12 @@ namespace Skp.Dimensions
             if (!show) return;
 
             var s = sim.Shadow.Current;
+            bool smooth = player.view != null && player.view.SmoothMotion;
+            Vector2 previous = smooth ? sim.Shadow.Previous.Position : _previous;
             bool stunned = sim.Shadow.StunTicks > 0;
             if (silhouetteMaterial != null && player.view != null && player.view.ActiveAnims != null)
             {
-                bool moving = (s.Position - _previous).sqrMagnitude > 0.0001f;
+                bool moving = (s.Position - previous).sqrMagnitude > 0.0001f;
                 body.sprite = player.view.ActiveAnims.Frame(moving ? TalaAnim.Run : TalaAnim.Idle, (int)(sim.Tick % int.MaxValue));
                 _previous = s.Position;
             }
@@ -60,8 +62,10 @@ namespace Skp.Dimensions
                 _leftEye.transform.localPosition = new Vector3(0, 0.7f, 0);
                 _rightEye.transform.localPosition = new Vector3(s.Facing * 0.06f, 0.7f, 0);
             }
-            float x = s.Position.x + sim.Size.x * 0.5f;
-            transform.position = new Vector3(Mathf.Round(x * 16f) / 16f, Mathf.Round(s.Position.y * 16f) / 16f, transform.position.z);
+            Vector2 pos = smooth ? Vector2.Lerp(previous, s.Position, player.RenderAlpha) : s.Position;
+            float x = pos.x + sim.Size.x * 0.5f;
+            transform.position = new Vector3(smooth ? x : Mathf.Round(x * 16f) / 16f,
+                smooth ? pos.y : Mathf.Round(pos.y * 16f) / 16f, transform.position.z);
         }
     }
 }

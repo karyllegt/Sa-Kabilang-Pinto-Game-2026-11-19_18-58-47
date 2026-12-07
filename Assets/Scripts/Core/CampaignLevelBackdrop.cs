@@ -46,7 +46,9 @@ namespace Skp.Core
             var backdrop = _runner.backdrop;
             var camera = _runner.player.cameraFollow.cam;
             DrawScenery(_art, _sim.Dimension, backdrop, camera, ref _scenery);
-            _effects.Draw(_sim);
+            Vector2 feet = _runner.player.view.body.transform.position;
+            var center = feet + Vector2.up * (_sim.Size.y * 0.5f * _sim.GravitySign);
+            _effects.Draw(_sim, _runner.player.TicksBehind, center);
         }
 
         public static void DrawScenery(SmoothUiArt art, Dim dimension, SpriteRenderer backdrop, Camera camera,

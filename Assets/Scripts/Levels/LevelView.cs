@@ -27,9 +27,12 @@ namespace Skp.Levels
 
         PlayerWorld _world;
         PlayerSim _sim;
+        PlayerController _player;
+        Vector2[] _previousEnemyPositions;
+        float _previousFloodY;
         readonly List<(Ledge ledge, Transform t, SpriteRenderer sr, float baseX)> _ledges = new List<(Ledge, Transform, SpriteRenderer, float)>();
         readonly List<(Hazard h, LevelPiece p)> _hazards = new List<(Hazard, LevelPiece)>();
-        readonly List<(Item it, Transform t, Vector2 basePos, float seed)> _items = new List<(Item, Transform, Vector2, float)>();
+        readonly List<(Item it, Transform t, Vector2 basePos, Vector3 scale, float seed)> _items = new List<(Item, Transform, Vector2, Vector3, float)>();
         readonly List<(Enemy e, Transform t, LevelPiece p)> _enemies = new List<(Enemy, Transform, LevelPiece)>();
         readonly List<SpriteRenderer> _lanterns = new List<SpriteRenderer>();
         LevelPiece _exit;
@@ -43,8 +46,10 @@ namespace Skp.Levels
 
         public LevelPrefabCatalog Catalog => catalog != null ? catalog : (catalog = LevelPrefabCatalog.Load());
 
-        public void Build(PlayerWorld world, PlayerSim sim)
+        public void Build(PlayerWorld world, PlayerSim sim, PlayerController player = null)
         {
+            if (_player != null) _player.BeforeTick -= CaptureMotion;
+            _player = player != null && player.view != null && player.view.SmoothMotion ? player : null;
             _world = world;
             _sim = sim;
             if (_root != null) { if (Application.isPlaying) Destroy(_root.gameObject); else DestroyImmediate(_root.gameObject); }
@@ -63,6 +68,23 @@ namespace Skp.Levels
             foreach (var b in world.Bells) AddBell(b);
             if (world.Flood != null) AddWater();
             AddDecor();
+            if (_player != null)
+            {
+                _previousEnemyPositions = new Vector2[_enemies.Count];
+                CaptureMotion();
+                _player.BeforeTick += CaptureMotion;
+            }
+        }
+
+        void OnDestroy()
+        {
+            if (_player != null) _player.BeforeTick -= CaptureMotion;
+        }
+
+        void CaptureMotion()
+        {
+            for (int i = 0; i < _enemies.Count; i++) _previousEnemyPositions[i] = _enemies[i].e.Position;
+            if (_world.Flood != null) _previousFloodY = _world.Flood.Y;
         }
 
         // ------------------------------------------------------------ builders
@@ -167,7 +189,7 @@ namespace Skp.Levels
             var c = Catalog;
             var prefab = it.Kind == ItemKind.Shard ? c.fragment : it.Kind == ItemKind.Clue ? c.letter : c.flame;
             var p = Spawn(prefab, it.Rect.center, it.Mask);
-            _items.Add((it, p.transform, it.Rect.center, it.Rect.x * 7f));
+            _items.Add((it, p.transform, it.Rect.center, p.transform.localScale, it.Rect.x * 7f));
         }
 
         void AddEnemy(Enemy e)
@@ -181,17 +203,22 @@ namespace Skp.Levels
 
         // ------------------------------------------------------------ per frame
 
-        void LateUpdate() => DrawCurrentState();
+        void LateUpdate() => Draw(_player != null ? _player.RenderAlpha : 1f);
 
         /// <summary>Draws the current view state, including when the editor captures a still frame.</summary>
-        public void DrawCurrentState()
+        public void DrawCurrentState() => Draw(1f);
+
+        void Draw(float alpha)
         {
             if (_sim == null) return;
+            bool smooth = _player != null;
             long t = _sim.Tick;
+            float ticksBehind = smooth && alpha < 1f ? _player.TicksBehind : 0f;
+            float motionTick = t - ticksBehind;
 
             foreach (var (l, tr, sr, offset) in _ledges)
             {
-                if (l.Kind == LedgeKind.Moving) tr.position = new Vector3(l.Rect.x + offset, tr.position.y, tr.position.z);
+                if (l.Kind == LedgeKind.Moving) tr.position = new Vector3(l.Rect.x + offset - l.DeltaX * ticksBehind, tr.position.y, tr.position.z);
                 else if (l.Kind == LedgeKind.Crumble)
                 {
                     sr.enabled = !l.IsGone;
@@ -210,18 +237,31 @@ namespace Skp.Levels
                 else if (h.Kind == HazardKind.Thorns) p.SetState(h.BurnTicks > 0 ? 1 : 0);
             }
 
-            foreach (var (it, tr, basePos, seed) in _items)
+            foreach (var (it, tr, basePos, scale, seed) in _items)
             {
                 if (it.Got) { if (tr.gameObject.activeSelf) tr.gameObject.SetActive(false); continue; }
-                float bob = Mathf.Round(Mathf.Sin(t * 0.07f + seed) * 2f) / 16f;
+                float wave = Mathf.Sin(motionTick * 0.07f + seed);
+                float bob = (smooth ? wave * 2f : Mathf.Round(wave * 2f)) / 16f;
                 tr.position = new Vector3(basePos.x, basePos.y + bob, tr.position.z);
+                if (smooth && it.Kind == ItemKind.Flame)
+                {
+                    float flicker = Mathf.Sin(motionTick * 0.21f + seed) * 0.65f
+                        + Mathf.Sin(motionTick * 0.43f + seed) * 0.35f;
+                    tr.localScale = Vector3.Scale(scale, new Vector3(1f - flicker * 0.05f, 1f + flicker * 0.1f, 1f));
+                    tr.localRotation = Quaternion.Euler(0f, 0f, 4f * Mathf.Sin(motionTick * 0.12f + seed));
+                }
             }
 
-            foreach (var (e, tr, p) in _enemies)
+            for (int i = 0; i < _enemies.Count; i++)
             {
+                var (e, tr, p) = _enemies[i];
                 if (e.Dead) { if (tr.gameObject.activeSelf) tr.gameObject.SetActive(false); continue; }
                 var sr = p.main;
-                if (p.StateCount > 1) p.SetState((int)((t / 15) % p.StateCount)); // 4 fps on the 60 Hz simulation clock
+                if (p.StateCount > 1)
+                {
+                    int frame = smooth ? (int)(motionTick / 7.5f) : (int)(t / 15);
+                    p.SetState(frame % p.StateCount);
+                }
                 bool facesLeft = e.Kind == EnemyKind.Manananggal ? _sim.Center.x < e.Center.x : e.Dir < 0;
                 sr.flipX = facesLeft ^ p.artFacesLeft;
                 if (e.Kind == EnemyKind.Anino && p.extra != null && p.extra.Length == 2)
@@ -229,9 +269,11 @@ namespace Skp.Levels
                     p.extra[0].transform.localPosition = new Vector3(0, 0.7f, 0);
                     p.extra[1].transform.localPosition = new Vector3(facesLeft ? -0.06f : 0.06f, 0.7f, 0);
                 }
-                tr.position = new Vector3(Mathf.Round(e.Center.x * 16f) / 16f, Mathf.Round(e.Position.y * 16f) / 16f, tr.position.z);
+                var pos = smooth ? Vector2.Lerp(_previousEnemyPositions[i], e.Position, alpha) : e.Position;
+                float x = pos.x + e.Size.x * 0.5f;
+                tr.position = new Vector3(DrawCoordinate(x), DrawCoordinate(pos.y), tr.position.z);
                 var c = sr.color;
-                c.a = e.Stun > 0 ? 0.6f + Mathf.Sin(t * 0.5f) * 0.2f : (DimensionRules.Active(e.Mask, _sim.Dimension) ? 1f : c.a);
+                c.a = e.Stun > 0 ? 0.6f + Mathf.Sin(motionTick * 0.5f) * 0.2f : (DimensionRules.Active(e.Mask, _sim.Dimension) ? 1f : c.a);
                 sr.color = c;
             }
 
@@ -249,28 +291,38 @@ namespace Skp.Levels
             {
                 bool here = DimensionRules.Active(b.Mask, _sim.Dimension);
                 bell.enabled = b.Falling && here;
-                if (b.Falling) bell.transform.position = new Vector3(b.X, Mathf.Round((b.Y + BellDrop.Size.y * 0.5f) * 16f) / 16f, bell.transform.position.z);
+                if (b.Falling)
+                {
+                    float y = b.Y + b.Vy * ticksBehind + BellDrop.Size.y * 0.5f;
+                    bell.transform.position = new Vector3(b.X, DrawCoordinate(y), bell.transform.position.z);
+                }
                 mark.enabled = here && b.Warning && ((t >> 3) & 1) == 0;
             }
             var fl = _world.Flood;
             if (fl != null && _water != null)
             {
                 float bottom = _world.Bounds.yMin - 3f;
-                float h = Mathf.Max(0.01f, fl.Y - bottom);
+                float y = smooth && fl.Y >= _previousFloodY && fl.Y - _previousFloodY <= fl.Speed + 0.001f
+                    ? Mathf.Lerp(_previousFloodY, fl.Y, alpha) : fl.Y;
+                float h = Mathf.Max(0.01f, y - bottom);
                 _water.transform.position = new Vector3(_world.Bounds.center.x, bottom + h * 0.5f, 0);
                 _water.transform.localScale = new Vector3(_world.Bounds.width * PxPerUnit, h * PxPerUnit, 1);
                 if (_waterTop != null)
                 {
-                    float ripple = Mathf.Round(Mathf.Sin(t * 0.08f) * 1.5f) / 16f;
-                    _waterTop.transform.position = new Vector3(_world.Bounds.center.x, fl.Y + ripple, 0);
+                    float ripple = Mathf.Sin(motionTick * 0.08f) * 1.5f;
+                    _waterTop.transform.position = new Vector3(_world.Bounds.center.x, y + (smooth ? ripple : Mathf.Round(ripple)) / 16f, 0);
                 }
             }
             for (int i = 0; i < _lanterns.Count; i++)
             {
                 var c = _lanterns[i].color;
-                c.a = i <= _sim.Checkpoint ? 1f : 0.45f;
+                c.a = i <= _sim.Checkpoint
+                    ? smooth ? 0.97f + 0.03f * Mathf.Sin(motionTick * 0.23f + i * 1.7f) : 1f
+                    : 0.45f;
                 _lanterns[i].color = c;
             }
         }
+
+        float DrawCoordinate(float v) => _player != null ? v : Mathf.Round(v * PxPerUnit) / PxPerUnit;
     }
 }

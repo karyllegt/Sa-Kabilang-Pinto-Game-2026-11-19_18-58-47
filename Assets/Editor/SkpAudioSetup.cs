@@ -1,8 +1,7 @@
 // M8: audio and game feel assets.
 // - Missing sounds, synthesized here (original): land, letter pickup, the Bellkeeper's toll hit and the parry.
-// - Seamless music loops: each provided mus_*.ogg is decoded, its tail crossfaded into its head (equal power),
-//   and written as Assets/Audio/Music/Loops/mus_*_loop.wav (imported as streamed Vorbis, so the shipped music
-//   is still OGG Vorbis). The provided OGGs are left untouched.
+// - The active soundtrack and cue assignments come from SkpPresentationUpgrade.
+// - Prototype music loops can still be regenerated when all of the original OGGs are present.
 // - The Audio Mixer (Assets/Audio/SkpMixer.mixer): Master > Music, SFX > (Game, UI), with exposed MusicVolume,
 //   SfxVolume, GameVolume, MusicPitch, MusicCutoff (a Lowpass Simple on Music) and a compressor on Master.
 //   Unity has no public API to build mixers, so this uses the Editor's own AudioMixerController by reflection.
@@ -50,11 +49,12 @@ public static class SkpAudioSetup
         SkpProjectSetup.EnsureFolder(FxDir);
 
         WriteSounds();
-        MakeLoops();
+        if (Tracks.All(track => File.Exists($"Assets/Audio/Music/mus_{track}.ogg"))) MakeLoops();
         AssetDatabase.Refresh();
         var groups = BuildMixer();
         BuildBank();
         BuildTuning(groups);
+        SkpPresentationUpgrade.ApplyRecordedAudio();
         BuildFeel();
         AssetDatabase.SaveAssets();
         Debug.Log("[SkpAudioSetup] M8 audio and feel assets ready.");
@@ -393,8 +393,6 @@ public static class SkpAudioSetup
         {
             t.mixer = g.mixer; t.musicGroup = g.music; t.sfxGroup = g.sfx; t.gameGroup = g.game; t.uiGroup = g.ui;
         }
-        AudioClip L(string tr) => AssetDatabase.LoadAssetAtPath<AudioClip>(LoopPath(tr));
-        t.menu = L("menu"); t.act1 = L("a1"); t.act2 = L("a2"); t.act3 = L("a3"); t.boss = L("boss");
         EditorUtility.SetDirty(t);
     }
 

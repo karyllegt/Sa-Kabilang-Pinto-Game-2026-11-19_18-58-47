@@ -109,10 +109,15 @@ public static class SkpUiAudit
         {
             targetStates["02_character"] = 0;
             targetStates["03_difficulty"] = 0;
+            targetStates["04b_how_to_skills"] = 0;
             targetStates["05_settings"] = 0;
             targetStates["06_credits"] = 0;
+            targetStates["08c_map_skill_list_all"] = 0;
             targetStates["10f_hud_8_skills_lefthanded"] = 7;
+            targetStates["10i_boss_hud"] = 8;
             targetStates["12_letter"] = 3;
+            targetStates["12t_8_glide_new_skill"] = 7;
+            targetStates["14b_settings_from_pause"] = 3;
             targetStates["15_game_over"] = 3;
             targetStates["16_ending"] = 8;
         }
@@ -150,7 +155,9 @@ public static class SkpUiAudit
         {
             foreach (bool smooth in comparison ? new[] { false, true } : new[] { true })
             {
-                foreach (var res in Resolutions.Where(r => r.Name == ComparisonResolution || r.Name == "800x480"))
+                foreach (var res in comparison
+                    ? Resolutions.Where(r => r.Name == ComparisonResolution || r.Name == "800x480")
+                    : Resolutions.Where(r => r.Name == ComparisonResolution || r.Name == "800x480").Concat(MobileResolutions))
                 foreach (var state in samples)
                 {
                     EditorSceneManager.OpenScene($"Assets/Scenes/{state.Scene}.unity", OpenSceneMode.Single);
@@ -193,6 +200,8 @@ public static class SkpUiAudit
         finally
         {
             SafeAreaFitter.Simulated = null;
+            SafeAreaFitter.SimulatedDpi = null;
+            SafeAreaFitter.SimulatedScreenHeight = null;
         }
     }
 
@@ -265,6 +274,13 @@ public static class SkpUiAudit
         new Res("2340x1080_notch", 2340, 1080, 400, new Rect(100f / 2340, 40f / 1080, 1 - 200f / 2340, 1 - 40f / 1080)),
         new Res("1024x768", 1024, 768, 160, new Rect(0, 0, 1, 1)),
         new Res("800x480", 800, 480, 160, new Rect(0, 0, 1, 1)),
+    };
+
+    static readonly Res[] MobileResolutions =
+    {
+        new Res("1920x1080_right_notch", 1920, 1080, 350, new Rect(0, 24f / 1080, 1 - 120f / 1920, 1 - 24f / 1080)),
+        new Res("2658x960_folded", 2658, 960, 400, new Rect(108f / 2658, 0, 1 - 216f / 2658, 1)),
+        new Res("1280x800_tablet", 1280, 800, 160, new Rect(0, 0, 1, 1)),
     };
 
     public class Report
@@ -440,7 +456,7 @@ public static class SkpUiAudit
         if (!playing) { }
         c.Ui.touch.forceShow = touch;
         c.Ui.ApplySettings(new GameSettings { leftHanded = leftHanded, touch = touch ? TouchMode.On : TouchMode.Off });
-        c.Ui.touch.SetSkills(c.Session.Sim.Has(SkillIds.Veil), c.Session.Sim.Has(SkillIds.Bolt));
+        c.Ui.touch.SetSkills(c.Session.Sim.Has(SkillIds.Veil), c.Session.Sim.Has(SkillIds.Bolt), c.Session.Sim.Has(SkillIds.Swift));
         c.Ui.touch.SetPlaying(true, true); // worst case: the contextual door button is showing
         c.Ui.hud.Show(c.Session);
         c.Ui.SyncLanes();
@@ -489,6 +505,8 @@ public static class SkpUiAudit
         finally
         {
             SafeAreaFitter.Simulated = null;
+            SafeAreaFitter.SimulatedDpi = null;
+            SafeAreaFitter.SimulatedScreenHeight = null;
             foreach (var l in shotsByRes.Values) foreach (var (_, t) in l) UnityEngine.Object.DestroyImmediate(t);
             if (Directory.Exists(tmp)) Directory.Delete(tmp, true);
         }
@@ -500,6 +518,8 @@ public static class SkpUiAudit
     {
         var res = c.Res;
         SafeAreaFitter.Simulated = res.Safe;
+        SafeAreaFitter.SimulatedDpi = res.Dpi;
+        SafeAreaFitter.SimulatedScreenHeight = res.H;
         foreach (var s in UnityEngine.Object.FindObjectsByType<UiScreen>(FindObjectsInactive.Include)) s.gameObject.SetActive(false);
         foreach (var f in UnityEngine.Object.FindObjectsByType<SafeAreaFitter>(FindObjectsInactive.Include)) f.Apply();
 
@@ -656,7 +676,7 @@ public static class SkpUiAudit
         float minPx = 48f * res.Dpi / 160f;
         string rn = res.Name;
 
-        // interactive targets: visible buttons and on-screen touch buttons, grouped by the layer that receives taps
+        // Interactive controls, grouped by the layer that receives pointer input.
         var targets = new List<(RectTransform rt, string layer)>();
         foreach (var b in UnityEngine.Object.FindObjectsByType<PixelButton>(FindObjectsInactive.Exclude))
         {
@@ -665,6 +685,9 @@ public static class SkpUiAudit
         }
         foreach (var b in UnityEngine.Object.FindObjectsByType<OnScreenButton>(FindObjectsInactive.Exclude))
             targets.Add(((RectTransform)b.transform, "hud"));
+        var gesturePads = UnityEngine.Object.FindObjectsByType<TouchGesturePad>(FindObjectsInactive.Exclude);
+        foreach (var pad in gesturePads)
+            targets.Add(((RectTransform)pad.transform, "hud"));
 
         // the top modal (one with a scrim) hides everything below it
         UiScreen top = null;
@@ -706,6 +729,7 @@ public static class SkpUiAudit
             blocks.Add((RectTransform)hud.pause.transform);
             if (hud.bossBar != null && hud.bossBar.gameObject.activeInHierarchy) blocks.Add(hud.bossBar);
             foreach (var b in UnityEngine.Object.FindObjectsByType<OnScreenButton>(FindObjectsInactive.Exclude)) blocks.Add((RectTransform)b.transform);
+            foreach (var pad in gesturePads) blocks.Add((RectTransform)pad.transform);
             var toast = UnityEngine.Object.FindAnyObjectByType<Toast>();
             if (toast != null && toast.Visible) blocks.Add(toast.box.rectTransform);
             for (int i = 0; i < blocks.Count; i++)

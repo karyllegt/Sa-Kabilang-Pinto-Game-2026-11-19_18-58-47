@@ -1,4 +1,5 @@
 using UnityEngine;
+using DeviceScreen = UnityEngine.Device.Screen;
 
 namespace Skp.UI
 {
@@ -13,15 +14,18 @@ namespace Skp.UI
     {
         /// <summary>When set, used instead of Screen.safeArea: the safe rect as fractions of the screen.</summary>
         public static Rect? Simulated;
+        public static float? SimulatedDpi;
+        public static int? SimulatedScreenHeight;
 
         Rect _applied = new Rect(-1, -1, -1, -1);
 
         public static Rect NormalizedSafeArea()
         {
             if (Simulated.HasValue) return Simulated.Value;
-            if (Screen.width <= 0 || Screen.height <= 0) return new Rect(0, 0, 1, 1);
-            var sa = Screen.safeArea;
-            return new Rect(sa.x / Screen.width, sa.y / Screen.height, sa.width / Screen.width, sa.height / Screen.height);
+            if (DeviceScreen.width <= 0 || DeviceScreen.height <= 0) return new Rect(0, 0, 1, 1);
+            var sa = DeviceScreen.safeArea;
+            return new Rect(sa.x / DeviceScreen.width, sa.y / DeviceScreen.height,
+                sa.width / DeviceScreen.width, sa.height / DeviceScreen.height);
         }
 
         void OnEnable() => Apply();
