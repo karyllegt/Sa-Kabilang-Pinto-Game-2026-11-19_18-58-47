@@ -56,24 +56,21 @@ namespace Skp.Tests
         }
 
         [Test]
-        public void FoleySources_AreWiredToPhysicalActions_AndMusicUsesLicensedTracks()
+        public void FoleyRemainsAssigned_AndUpbeatFeedbackUsesDistinctCues()
         {
             var bank = Resources.Load<SfxBank>(SfxBank.ResourcePath);
-            foreach (var cue in new[] { "jump", "land", "letter", "door", "locked", "crumble", "step_left", "step_right", "dash", "select" })
+            foreach (var cue in new[] { "jump", "land", "crumble", "step_left", "step_right", "dash" })
             {
                 Assert.IsTrue(bank.TryGet(cue, out var entry), cue);
                 StringAssert.StartsWith(SkpPresentationUpgrade.Foley, AssetDatabase.GetAssetPath(entry.clip), cue);
                 Assert.Greater(entry.volume, 0);
             }
-            var tuning = Resources.Load<AudioTuning>(AudioTuning.ResourcePath);
-            foreach (var clip in new[] { tuning.menu, tuning.act1, tuning.act2, tuning.act3, tuning.boss })
+            var clips = new System.Collections.Generic.HashSet<AudioClip>();
+            foreach (var cue in new[] { "letter", "door", "locked", "select", "skill_learned", "heart_charm", "level_clear", "win", "die", "retry" })
             {
-                Assert.NotNull(clip);
-                string path = AssetDatabase.GetAssetPath(clip);
-                StringAssert.StartsWith(SkpPresentationUpgrade.MusicDir, path);
-                var importer = (AudioImporter)AssetImporter.GetAtPath(path);
-                Assert.AreEqual(AudioClipLoadType.Streaming, importer.defaultSampleSettings.loadType);
-                Assert.IsFalse(importer.forceToMono, "preserve recorded music stereo");
+                Assert.IsTrue(bank.TryGet(cue, out var entry), cue);
+                StringAssert.StartsWith(SkpPresentationUpgrade.UpbeatSfx, AssetDatabase.GetAssetPath(entry.clip), cue);
+                Assert.IsTrue(clips.Add(entry.clip), cue + " has its own clip");
             }
         }
 

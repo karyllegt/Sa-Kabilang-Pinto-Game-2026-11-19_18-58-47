@@ -1,8 +1,15 @@
 using TMPro;
 using UnityEngine;
+using Skp.Skills;
 
 namespace Skp.UI
 {
+    public enum LanternMark
+    {
+        Left, Right, Jump, Dash, Ward, Bolt, Veil, Door,
+        Parol, Capiz, Weave, Locked, Cleared, Flame, Trim, HalfHeart
+    }
+
     /// <summary>
     /// The one visual language of every screen: the pixel font, the shared PixelBox 9-slice, hearts,
     /// portraits and the palette (docs/04_ASSET_GUIDE.md). Created by the setup at
@@ -19,9 +26,38 @@ namespace Skp.UI
         [Tooltip("ui_pixelbox_9slice_border6: the only panel and button frame.")]
         public Sprite pixelBox;
         public Sprite heartFull, heartEmpty;
+        public Texture2D lanternMarks;
+        public TMP_FontAsset displayFont;
+        public Sprite ornamentalDivider;
+        public Color pressedFace = new Color32(0xff, 0xd7, 0xa5, 0xff);
+        public Color disabledFace = new Color32(0xbe, 0xb0, 0xc9, 0xff);
+
+        Sprite[] _marks;
+
+        public Sprite Mark(LanternMark mark)
+        {
+            if (lanternMarks == null) return null;
+            _marks ??= new Sprite[16];
+            int index = (int)mark;
+            if (_marks[index] == null)
+            {
+                const int cell = 64;
+                const int padding = 2;
+                int x = index % 4 * cell + padding;
+                int y = (3 - index / 4) * cell + padding;
+                _marks[index] = Sprite.Create(lanternMarks,
+                    new Rect(x, y, cell - 2 * padding, cell - 2 * padding),
+                    new Vector2(0.5f, 0.5f), cell, 0, SpriteMeshType.FullRect);
+                _marks[index].name = mark.ToString();
+                _marks[index].hideFlags = HideFlags.HideAndDontSave;
+            }
+            return _marks[index];
+        }
         public Sprite white;
         public Sprite portraitLola, portraitBoy, portraitGirl, portraitClue, portraitAnino, portraitBoss;
         public Sprite titleArt, cardBoy, cardGirl, menuBackdrop;
+        [Tooltip("Optional display definitions for this theme. Gameplay tuning is still read from the gameplay library.")]
+        public SkillLibrary skillArt;
 
         [Header("Palette")]
         public Color panel = new Color32(0x14, 0x10, 0x1c, 0xff);
@@ -50,12 +86,15 @@ namespace Skp.UI
         public float minTouchDp = 48;
 
         static UiTheme _cached;
+        internal static UiTheme Override { get; set; }
 
         /// <summary>Forget the cached theme (the setup calls this after creating or editing the asset).</summary>
         public static void ClearCache() => _cached = null;
 
         /// <summary>The theme asset (Resources), or built-in defaults when it is missing (tests).</summary>
-        public static UiTheme Load()
+        public static UiTheme Load() => Override != null ? Override : LoadDefault();
+
+        internal static UiTheme LoadDefault()
         {
             if (_cached != null) return _cached;
             _cached = Resources.Load<UiTheme>(ResourcePath);

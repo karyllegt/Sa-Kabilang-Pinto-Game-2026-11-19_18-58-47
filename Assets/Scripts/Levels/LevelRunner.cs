@@ -46,7 +46,9 @@ namespace Skp.Levels
             var root = GameRoot.Instance;
             Request = req;
             var spec = req.Level >= 0 ? levels[Mathf.Clamp(req.Level, 0, levels.Length - 1)].spec : LevelCatalog.Endless(req.Loop);
+            root.Presentation?.ConfigureLevel(this, spec.act);
             Session = new LevelSession(spec, req, tuning, difficulties, curve, root.Save);
+            if (TryGetComponent(out CampaignLevelBackdrop artBackdrop)) artBackdrop.Bind(Session.Sim);
 
             player.Attach(Session.Sim);
             if (_cues != null) player.Ticked -= _cues.Tick;
@@ -68,7 +70,7 @@ namespace Skp.Levels
             Session.Sim.DimensionChanged += d => Skp.Audio.Music.SetDimension(d);
             Skp.Audio.Music.Play(Skp.Audio.Music.ForAct(spec.act));
             view.act = Mathf.Clamp(spec.act, 1, 3);
-            view.Build(Session.World, Session.Sim);
+            view.Build(Session.World, Session.Sim, player);
             if (_bossView != null) { if (Application.isPlaying) Destroy(_bossView.gameObject); else DestroyImmediate(_bossView.gameObject); }
             if (Session.Boss != null)
             {

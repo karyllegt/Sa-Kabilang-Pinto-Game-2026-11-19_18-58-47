@@ -4,10 +4,14 @@ using UnityEngine;
 namespace Skp.UI
 {
     /// <summary>Difficulty select: Story, Standard, Nightmare, and Endless Nightmare (locked until the story is cleared).</summary>
+    [ExecuteAlways]
     public class DifficultyScreen : UiScreen
     {
         public PixelButton back, story, standard, nightmare, endless;
         public TextMeshProUGUI endlessDesc;
+        DifficultyJournal _journal;
+        bool _storyCleared;
+        int _best;
 
         public static DifficultyScreen Build(Transform parent)
         {
@@ -37,9 +41,42 @@ namespace Skp.UI
 
         public void Bind(bool storyCleared, int best)
         {
+            _storyCleared = storyCleared;
+            _best = best;
             endless.Interactable = storyCleared;
-            endlessDesc.text = storyCleared ? Loc.Format("diff.endless.desc", best) : Loc.Get("diff.endless.locked");
+            if (_journal != null) _journal.SetProgress(storyCleared, best);
+            else endlessDesc.text = storyCleared ? Loc.Format("diff.endless.desc", best) : Loc.Get("diff.endless.locked");
         }
+
+        internal void PrepareJournal()
+        {
+            if (_journal == null)
+            {
+                var art = Resources.Load<DifficultyJournalArt>(DifficultyJournalArt.ResourcePath);
+                if (art != null)
+                {
+                    _journal = new DifficultyJournal(this, art);
+                    endlessDesc = _journal.EndlessDescription;
+                    Bind(_storyCleared, _best);
+                }
+            }
+        }
+
+        public override void Open()
+        {
+            PrepareJournal();
+            base.Open();
+            _journal?.Fit();
+        }
+
+        public override void Close()
+        {
+            _journal?.ClearFocus();
+            back.SetHighlighted(false);
+            base.Close();
+        }
+
+        void OnRectTransformDimensionsChange() => _journal?.Fit();
 
         public override bool OnBack() { back.Press(); return true; }
     }

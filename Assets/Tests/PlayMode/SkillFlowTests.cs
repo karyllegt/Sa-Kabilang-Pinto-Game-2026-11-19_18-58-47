@@ -111,30 +111,46 @@ namespace Skp.Tests
             var d = ui.dialog;
             Assert.AreEqual(2, d.LineCount, "letter, then the skill");
             Assert.AreEqual(Speaker.Clue, d.CurrentLine.Who);
-            StringAssert.Contains("A LETTER, FOLDED SMALL", d.speaker.text);
+            StringAssert.Contains("A LETTER, FOLDED SMALL", d.speaker.text.ToUpperInvariant());
+            var letterBox = d.box;
+            var letterButton = d.next;
             // learned and saved before the boxes are even read
             var disk = new SaveService(_dir);
             disk.Load();
             CollectionAssert.Contains(disk.Data.skills, SkillIds.DoubleJump, "saved immediately");
+            // The first press skips the envelope opening and leaves the readable letter on screen.
+            Assert.IsTrue(d.IsTyping, "the envelope is still opening");
+            d.next.Press();
+            Assert.IsFalse(d.IsTyping);
+            Assert.AreEqual(0, d.LineIndex);
+            Assert.AreSame(letterBox, d.box);
+            Assert.IsTrue(d.IsOpen);
             long frozenAt = sim.Tick;
             yield return Seconds(0.3f);
             Assert.AreEqual(frozenAt, sim.Tick, "gameplay paused during the letter");
 
-            // rapid taps: the typewriter completes, the skill box appears, and then holds
+            // The skill page appears and holds through rapid taps.
             for (int i = 0; i < 30; i++) d.Advance();
             Assert.IsTrue(d.IsOpen, "rapid taps did not skip the skill box");
             Assert.AreEqual(1, d.LineIndex);
             Assert.AreEqual(Speaker.Skill, d.CurrentLine.Who);
             StringAssert.StartsWith("NEW SKILL", d.sub.text);
-            StringAssert.Contains("DOUBLE JUMP (Hakbang ng Hangin)", d.speaker.text);
+            d.speaker.ForceMeshUpdate();
+            Assert.AreEqual("Double Jump  Hakbang ng Hangin", d.speaker.GetParsedText());
+            Assert.AreNotSame(letterBox, d.box);
+            Assert.IsFalse(letterBox.gameObject.activeSelf);
+            Assert.AreNotSame(letterButton, d.next);
+            Assert.AreSame(d.next, d.firstSelected);
+            Assert.AreEqual("Continue", d.next.Text);
             StringAssert.Contains("mid-air", d.body.text);
-            Assert.AreSame(SkillLibrary.Find(SkillIds.DoubleJump).icon, d.portrait.sprite, "the skill's icon in the portrait frame");
+            Assert.AreSame(UiKit.SkillArt.Get(SkillIds.DoubleJump).icon, d.portrait.sprite, "the active theme's skill icon in the banner");
             Assert.AreEqual(1, Sfx.Count("skill_learned"), "the fanfare");
             yield return Seconds(0.3f);
             Assert.AreEqual(frozenAt, sim.Tick, "still paused on the skill box");
             for (int i = 0; i < 10; i++) { d.Advance(); yield return null; }
             yield return Seconds(LevelUi.SkillHoldSeconds);
-            yield return Dismiss(d);
+            d.next.Press();
+            Assert.IsFalse(d.IsOpen, "Continue dismisses the banner after its hold");
             yield return Seconds(0.2f);
             Assert.Greater(sim.Tick, frozenAt, "play resumes");
             Assert.IsTrue(sim.Has(SkillIds.DoubleJump));
@@ -161,7 +177,8 @@ namespace Skp.Tests
             yield return WaitFor(() => runner.ui.Playing && !UiGate.Blocked, 5, "play");
             Sfx.ResetCounts();
             yield return TakeLetter(runner);
-            runner.ui.dialog.CompleteLine();
+            yield return WaitFor(() => !runner.ui.dialog.IsTyping, 2.5f, "automatic envelope opening");
+            Assert.AreEqual(Speaker.Clue, runner.ui.dialog.CurrentLine.Who);
             runner.ui.dialog.Advance();
             Assert.AreEqual(1, runner.ui.dialog.LineIndex);
             StringAssert.StartsWith("SKILL KNOWN", runner.ui.dialog.sub.text);
@@ -183,7 +200,7 @@ namespace Skp.Tests
             touch.forceShow = true;
             ui.ApplySettings(new GameSettings { touch = TouchMode.On });
             yield return null;
-            Assert.IsTrue(ui.hud.TallChips, "touch layout: tall chips");
+            Assert.IsFalse(ui.hud.TallChips, "the HUD uses compact icons in touch mode");
             Assert.IsFalse(touch.veil.activeSelf, "no VEIL before it is learned");
             Assert.IsFalse(touch.bolt.activeSelf, "no BOLT before it is learned");
 
@@ -195,7 +212,7 @@ namespace Skp.Tests
             var veilChip = ui.hud.chips[System.Array.IndexOf(SkillIds.All, SkillIds.Veil)];
             Assert.IsTrue(veilChip.gameObject.activeInHierarchy, "the veil chip");
             Assert.IsTrue(veilChip.IsReady, "gold outline when ready");
-            Assert.GreaterOrEqual(((RectTransform)veilChip.transform).rect.height, UiKit.MinTarget - 0.5f, "48 dp tall in the touch layout");
+            Assert.GreaterOrEqual(((RectTransform)touch.veil.transform).rect.height, UiKit.MinTarget - 0.5f, "48 dp tall touch target");
 
             runner.Session.Skills.Learn(SkillIds.Bolt);
             yield return null;

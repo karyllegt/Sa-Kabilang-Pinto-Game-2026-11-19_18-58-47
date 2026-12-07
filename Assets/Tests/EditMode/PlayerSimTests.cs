@@ -50,6 +50,23 @@ namespace Skp.Tests
         // ------------------------------------------------------------ jump
 
         [Test]
+        public void DashSwipeDirectionSurvivesTheInputLatchAndOverridesMovement()
+        {
+            var latch = new PlayerInputLatch();
+            latch.Collect(new PlayerInputFrame { MoveX = 1, DashPressed = true, DashDirection = -1 });
+            latch.Collect(new PlayerInputFrame { MoveX = 1 });
+
+            var sim = NewSim(FlatWorld());
+            sim.Step(latch.Consume());
+
+            Assert.Less(sim.Velocity.x, 0f);
+            var next = latch.Consume();
+            Assert.AreEqual(1, next.MoveX);
+            Assert.IsFalse(next.DashPressed);
+            Assert.AreEqual(0, next.DashDirection);
+        }
+
+        [Test]
         public void FullHoldJump_Apex3p9Tiles_AtTick16_LandsAtTick34()
         {
             var s = NewSim(FlatWorld());

@@ -1,3 +1,4 @@
+using System.Collections;
 using Skp.Core;
 using Skp.Save;
 using UnityEngine;
@@ -20,6 +21,7 @@ namespace Skp.UI
 
         GameRoot Root => GameRoot.Instance;
         SaveData Save => Root.Save.Data;
+        Coroutine _fade;
 
         void Start()
         {
@@ -33,10 +35,12 @@ namespace Skp.UI
             title.howToPlay.Clicked += () => Swap(howTo);
             title.credits.Clicked += () => Swap(credits);
 
+            characters.back.cue = difficulty.back.cue = settings.back.cue = howTo.back.cue = credits.back.cue = "back";
             characters.back.Clicked += () => Swap(title);
             characters.boy.Clicked += () => PickCharacter("boy");
             characters.girl.Clicked += () => PickCharacter("girl");
 
+            difficulty.PrepareJournal();
             difficulty.back.Clicked += () => Swap(characters);
             difficulty.story.Clicked += () => PickDifficulty("story");
             difficulty.standard.Clicked += () => PickDifficulty("standard");
@@ -48,7 +52,7 @@ namespace Skp.UI
 
             foreach (var s in new UiScreen[] { characters, difficulty, settings, howTo, credits }) s.gameObject.SetActive(false);
             title.Bind(Save.HasContinue);
-            title.Open();
+            Show(title);
         }
 
         void OnDestroy()
@@ -61,10 +65,34 @@ namespace Skp.UI
         public void Swap(UiScreen to)
         {
             var top = UiNavigator.Top;
-            if (top != null && top != to) top.Close();
+            if (top != to)
+            {
+                if (top != null) top.Close();
+                UiAudio.Cue("transition");
+            }
             if (to == title) title.Bind(Save.HasContinue);
             if (to == difficulty) difficulty.Bind(Save.cleared, Save.best);
-            to.Open();
+            Show(to);
+        }
+
+        void Show(UiScreen screen)
+        {
+            if (_fade != null) StopCoroutine(_fade);
+            screen.Open();
+            if (!screen.TryGetComponent<CanvasGroup>(out var group))
+                group = screen.gameObject.AddComponent<CanvasGroup>();
+            _fade = StartCoroutine(FadeIn(group));
+        }
+
+        static IEnumerator FadeIn(CanvasGroup group)
+        {
+            const float seconds = 0.18f;
+            for (float elapsed = 0; elapsed < seconds; elapsed += Time.unscaledDeltaTime)
+            {
+                group.alpha = Mathf.SmoothStep(0f, 1f, elapsed / seconds);
+                yield return null;
+            }
+            group.alpha = 1f;
         }
 
         void PickCharacter(string c)

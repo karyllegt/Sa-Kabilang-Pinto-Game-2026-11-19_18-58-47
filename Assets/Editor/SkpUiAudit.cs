@@ -23,6 +23,228 @@ using UnityEngine.UI;
 public static class SkpUiAudit
 {
     public const string OutDir = "tests/Screenshots/presentation/ui"; // Earlier M5/M6 evidence stays intact.
+    const string SmoothOutDir = "tests/Screenshots/smooth/ui";
+    const string CampaignOutDir = "tests/Screenshots/smooth/campaign";
+    const string CampaignReviewDir = "tests/Screenshots/smooth/campaign-review";
+    const string ComparisonResolution = "2340x1080_notch";
+
+    static readonly (string Key, string Label)[] CampaignScreens =
+    {
+        ("01_title", "TITLE"),
+        ("07_level_map", "LEVEL MAP"),
+        ("10e_hud_8_skills", "GAMEPLAY HUD"),
+        ("14_pause", "PAUSE"),
+        ("08_lola_dialog", "LOLA DIALOGUE"),
+        ("09_before_stage", "BEFORE STAGE"),
+        ("13b_level_clear_new_skill", "LEVEL CLEAR"),
+    };
+
+    [MenuItem("Sa Kabilang Pinto/Smooth Art/Campaign/Capture Phone Screens")]
+    static void CaptureSmoothUi()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode || !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+        var previous = EditorSceneManager.GetSceneManagerSetup();
+        try { RunSmoothBatch(); }
+        finally { EditorSceneManager.RestoreSceneManagerSetup(previous); }
+    }
+
+    public static void RunSmoothBatch()
+        => RunSmoothBatch(false);
+
+    [MenuItem("Sa Kabilang Pinto/Smooth Art/Campaign/Capture Before and After")]
+    static void CaptureCampaignMenu()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode || !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+        var previous = EditorSceneManager.GetSceneManagerSetup();
+        try { RunCampaignComparison(); }
+        finally { EditorSceneManager.RestoreSceneManagerSetup(previous); }
+    }
+
+    public static void RunCampaignComparison() => RunSmoothBatch(true);
+
+    [MenuItem("Sa Kabilang Pinto/Smooth Art/Campaign/Use Smooth Art")]
+    static void UseSmoothArt() => SetCampaignArt(true);
+
+    [MenuItem("Sa Kabilang Pinto/Smooth Art/Campaign/Restore Previous Art")]
+    static void RestorePreviousArt() => SetCampaignArt(false);
+
+    static void SetCampaignArt(bool smooth)
+    {
+        var profile = AssetDatabase.LoadAssetAtPath<CampaignArtSelection>(CampaignArtSelection.AssetPath);
+        if (profile == null) throw new InvalidOperationException("Campaign art profile is missing.");
+        Undo.RecordObject(profile, "Switch campaign art");
+        profile.useSmoothArt = smooth;
+        EditorUtility.SetDirty(profile);
+        AssetDatabase.SaveAssetIfDirty(profile);
+        Debug.Log(smooth ? "Smooth art is selected for the next game session." : "Previous art is selected for the next game session.");
+    }
+
+    static void RunSmoothBatch(bool comparison)
+    {
+        Skp.Preview.SmoothUiArt LoadArt()
+        {
+            var art = AssetDatabase.LoadAssetAtPath<CampaignArt>(CampaignArt.AssetPath)?.ui;
+            if (art == null) throw new InvalidOperationException("Smooth UI art asset is missing.");
+            return art;
+        }
+        var targetStates = new Dictionary<string, int>
+        {
+            ["01_title"] = 0,
+            ["07_level_map"] = 0,
+            ["10e_hud_8_skills"] = 7,
+            ["14_pause"] = 3,
+            ["08_lola_dialog"] = 0,
+            ["09_before_stage"] = 3,
+            ["13b_level_clear_new_skill"] = 2,
+        };
+        if (!comparison)
+        {
+            targetStates["02_character"] = 0;
+            targetStates["03_difficulty"] = 0;
+            targetStates["04b_how_to_skills"] = 0;
+            targetStates["05_settings"] = 0;
+            targetStates["06_credits"] = 0;
+            targetStates["08c_map_skill_list_all"] = 0;
+            targetStates["10f_hud_8_skills_lefthanded"] = 7;
+            targetStates["10i_boss_hud"] = 8;
+            targetStates["12_letter"] = 3;
+            targetStates["12t_8_glide_new_skill"] = 7;
+            targetStates["14b_settings_from_pause"] = 3;
+            targetStates["15_game_over"] = 3;
+            targetStates["16_ending"] = 8;
+        }
+        var report = new Report();
+        var previousReport = new Report();
+        var save = new SaveService(ActIReview.NewSaveDirectory());
+        var output = comparison ? CampaignOutDir : SmoothOutDir;
+        var samples = States().Where(s => targetStates.ContainsKey(s.Name)).ToList();
+        if (!comparison)
+        {
+            const string controls = "04c_how_to_controls";
+            targetStates[controls] = 0;
+            samples.Add(new State
+            {
+                Scene = SceneNames.Title, Name = controls,
+                Setup = c => { c.Title.howTo.Open(); c.Title.howTo.ShowPage(2); },
+            });
+        }
+        if (comparison)
+        {
+            AddCheckpoint("gameplay_act_i", 2);
+            AddCheckpoint("gameplay_act_ii", 4);
+            AddCheckpoint("gameplay_act_iii", 6);
+        }
+        void AddCheckpoint(string name, int index)
+        {
+            targetStates[name] = index;
+            samples.Add(new State
+            {
+                Scene = SceneNames.Level, Name = name,
+                Setup = c => LevelState(c, index, true, skills: SkillIds.All.Take(index).ToArray(), checkpoint: 1),
+            });
+        }
+        try
+        {
+            foreach (bool smooth in comparison ? new[] { false, true } : new[] { true })
+            {
+                foreach (var res in comparison
+                    ? Resolutions.Where(r => r.Name == ComparisonResolution || r.Name == "800x480")
+                    : Resolutions.Where(r => r.Name == ComparisonResolution || r.Name == "800x480").Concat(MobileResolutions))
+                foreach (var state in samples)
+                {
+                    EditorSceneManager.OpenScene($"Assets/Scenes/{state.Scene}.unity", OpenSceneMode.Single);
+                    var ctx = new Ctx
+                    {
+                        Res = res, Save = save, Cam = Camera.main,
+                        Map = UnityEngine.Object.FindAnyObjectByType<MapController>(),
+                        Title = UnityEngine.Object.FindAnyObjectByType<TitleFlow>(),
+                    };
+                    var sample = state;
+                    if (sample.Name == "14_pause")
+                        sample.Setup = c => { LevelState(c, 3, true); c.Ui.pause.Open(); };
+                    var stateOutput = comparison ? Path.Combine(output, smooth ? "after" : "before") : output;
+                    // Opening a scene in the editor can unload art held only by a local reference.
+                    var art = smooth ? LoadArt() : null;
+                    art?.Activate();
+                    try
+                    {
+                        var shot = Capture(ctx, sample, smooth ? report : previousReport,
+                            true, stateOutput, art, targetStates[state.Name]);
+                        UnityEngine.Object.DestroyImmediate(shot);
+                    }
+                    finally
+                    {
+                        art?.Deactivate();
+                    }
+                }
+            }
+            Directory.CreateDirectory(output);
+            ReportCapture(Path.Combine(output, "audit.txt"), report);
+            if (comparison)
+            {
+                ReportCapture(Path.Combine(output, "audit-previous.txt"), previousReport);
+                Directory.CreateDirectory(CampaignReviewDir);
+                ReportCapture(Path.Combine(CampaignReviewDir, "ui-polish-audit.txt"), report);
+                WriteCampaignSheet(output);
+            }
+            Debug.Log($"[Smooth UI] {report.Checks} layout checks, {report.Problems.Count} findings, {report.Shots.Count} screenshots under {output}");
+        }
+        finally
+        {
+            SafeAreaFitter.Simulated = null;
+            SafeAreaFitter.SimulatedDpi = null;
+            SafeAreaFitter.SimulatedScreenHeight = null;
+        }
+    }
+
+    static void ReportCapture(string file, Report report)
+    {
+        File.WriteAllLines(file, new[] {
+            $"{report.Checks} checks, {report.Shots.Count} screens, {report.Problems.Count} findings",
+            $"Minimum measured contrast {report.MinContrast:0.00}:1",
+            $"Smallest visible button side {report.MinTargetPixels:0.0} px",
+            $"Smallest visible font {report.MinFontPixels:0.0} px"
+        }.Concat(report.Problems));
+    }
+
+    static void WriteCampaignSheet(string captureDir)
+    {
+        const int width = 1440, tileWidth = 684, pad = 24, heading = 106, rowLabel = 30;
+        int tileHeight = Mathf.RoundToInt(tileWidth * 1080f / 2340f);
+        int height = heading + (tileHeight + rowLabel + pad) * CampaignScreens.Length;
+        var sheet = new Texture2D(width, height, TextureFormat.RGB24, false);
+        sheet.SetPixels32(Enumerable.Repeat(new Color32(20, 16, 28, 255), width * height).ToArray());
+        var gold = new Color32(241, 199, 119, 255);
+        var cream = new Color32(255, 241, 218, 255);
+        MiniFont.Draw(sheet, pad, height - 19, "CAMPAIGN SCREEN COMPARISON", gold, 4);
+        MiniFont.Draw(sheet, pad, height - 47, "UNITY CAPTURES AT 2340 X 1080 WITH SIMULATED NOTCH", cream, 2);
+        MiniFont.Draw(sheet, pad, height - 79, "PREVIOUS ART", cream, 3);
+        MiniFont.Draw(sheet, 2 * pad + tileWidth, height - 79, "SMOOTH ART POLISH", cream, 3);
+
+        var source = new Texture2D(2, 2, TextureFormat.RGB24, false);
+        for (int row = 0; row < CampaignScreens.Length; row++)
+        {
+            var screen = CampaignScreens[row];
+            int top = height - heading - row * (tileHeight + rowLabel + pad);
+            MiniFont.Draw(sheet, pad, top, screen.Label, gold, 3);
+            for (int column = 0; column < 2; column++)
+            {
+                string file = Path.Combine(captureDir, column == 0 ? "before" : "after", ComparisonResolution, screen.Key + ".png");
+                if (!source.LoadImage(File.ReadAllBytes(file)))
+                    throw new IOException($"Could not load comparison capture {file}.");
+                int left = pad + column * (tileWidth + pad);
+                int bottom = top - rowLabel - tileHeight;
+                for (int y = 0; y < tileHeight; y++)
+                    for (int x = 0; x < tileWidth; x++)
+                        sheet.SetPixel(left + x, bottom + y, source.GetPixelBilinear(
+                            (x + 0.5f) / tileWidth, (y + 0.5f) / tileHeight));
+            }
+        }
+        sheet.Apply();
+        File.WriteAllBytes(Path.Combine(CampaignReviewDir, "screens-before-after.png"), sheet.EncodeToPNG());
+        UnityEngine.Object.DestroyImmediate(source);
+        UnityEngine.Object.DestroyImmediate(sheet);
+    }
 
     public struct Res
     {
@@ -46,11 +268,21 @@ public static class SkpUiAudit
         new Res("800x480", 800, 480, 160, new Rect(0, 0, 1, 1)),
     };
 
+    static readonly Res[] MobileResolutions =
+    {
+        new Res("1920x1080_right_notch", 1920, 1080, 350, new Rect(0, 24f / 1080, 1 - 120f / 1920, 1 - 24f / 1080)),
+        new Res("2658x960_folded", 2658, 960, 400, new Rect(108f / 2658, 0, 1 - 216f / 2658, 1)),
+        new Res("1280x800_tablet", 1280, 800, 160, new Rect(0, 0, 1, 1)),
+    };
+
     public class Report
     {
         public readonly List<string> Problems = new List<string>();
         public readonly List<string> Shots = new List<string>();
         public int Checks;
+        public float MinContrast = float.PositiveInfinity;
+        public float MinTargetPixels = float.PositiveInfinity;
+        public float MinFontPixels = float.PositiveInfinity;
         public void Fail(string res, string state, string msg) => Problems.Add($"[{res}] {state}: {msg}");
     }
 
@@ -182,15 +414,21 @@ public static class SkpUiAudit
         c.Map.screen.Open();
     }
 
-    static void LevelState(Ctx c, int level, bool playing, bool leftHanded = false, string[] skills = null, bool touch = true)
+    static void LevelState(Ctx c, int level, bool playing, bool leftHanded = false, string[] skills = null, bool touch = true,
+        int checkpoint = 0)
     {
         var runner = UnityEngine.Object.FindAnyObjectByType<LevelRunner>();
         c.Save.Data.unlocked = 9;
         c.Save.Data.skills = skills ?? new string[0];
-        c.Session = new LevelSession(runner.levels[level].spec, new LevelRequest { Level = level, Difficulty = "standard" },
+        var spec = runner.levels[level].spec;
+        var request = new LevelRequest { Level = level, Difficulty = "standard" };
+        if (checkpoint > 0)
+            request.Resume = new ResumeState { active = true, lv = level, cp = checkpoint, vit = 99, flame = 100, lives = 3 };
+        c.Session = new LevelSession(spec, request,
                                      runner.tuning, runner.difficulties, runner.curve, c.Save);
+        runner.view.act = spec.act;
         runner.view.Build(c.Session.World, c.Session.Sim);
-        runner.backdrop.sprite = runner.view.art.backdrops[runner.levels[level].spec.act - 1];
+        runner.backdrop.sprite = runner.view.art.backdrops[spec.act - 1];
         runner.director.Refresh();
         if (runner.director.screenTint != null && runner.director.screenTint.sprite == null)
             runner.director.screenTint.sprite = Skp.Dimensions.DimensionDirector.WhiteSprite();
@@ -199,12 +437,18 @@ public static class SkpUiAudit
         follow.bounds = c.Session.World.Bounds;
         var t = follow.Target(c.Session.Sim.Center, 1);
         c.Cam.transform.position = new Vector3(t.x, t.y, -10);
+        if (checkpoint > 0)
+        {
+            runner.view.DrawCurrentState();
+            if (c.Session.World.Flood != null)
+                c.Cam.transform.position = new Vector3(t.x, c.Session.Sim.Center.y - 3.15f, -10f);
+        }
         c.Ui = runner.ui;
         c.Ui.Bind(runner, c.Session, false);
         if (!playing) { }
         c.Ui.touch.forceShow = touch;
         c.Ui.ApplySettings(new GameSettings { leftHanded = leftHanded, touch = touch ? TouchMode.On : TouchMode.Off });
-        c.Ui.touch.SetSkills(c.Session.Sim.Has(SkillIds.Veil), c.Session.Sim.Has(SkillIds.Bolt));
+        c.Ui.touch.SetSkills(c.Session.Sim.Has(SkillIds.Veil), c.Session.Sim.Has(SkillIds.Bolt), c.Session.Sim.Has(SkillIds.Swift));
         c.Ui.touch.SetPlaying(true, true); // worst case: the contextual door button is showing
         c.Ui.hud.Show(c.Session);
         c.Ui.SyncLanes();
@@ -253,16 +497,21 @@ public static class SkpUiAudit
         finally
         {
             SafeAreaFitter.Simulated = null;
+            SafeAreaFitter.SimulatedDpi = null;
+            SafeAreaFitter.SimulatedScreenHeight = null;
             foreach (var l in shotsByRes.Values) foreach (var (_, t) in l) UnityEngine.Object.DestroyImmediate(t);
             if (Directory.Exists(tmp)) Directory.Delete(tmp, true);
         }
         return report;
     }
 
-    static Texture2D Capture(Ctx c, State st, Report report, bool save)
+    static Texture2D Capture(Ctx c, State st, Report report, bool save, string output = OutDir,
+        Skp.Preview.SmoothUiArt art = null, int levelIndex = 0)
     {
         var res = c.Res;
         SafeAreaFitter.Simulated = res.Safe;
+        SafeAreaFitter.SimulatedDpi = res.Dpi;
+        SafeAreaFitter.SimulatedScreenHeight = res.H;
         foreach (var s in UnityEngine.Object.FindObjectsByType<UiScreen>(FindObjectsInactive.Include)) s.gameObject.SetActive(false);
         foreach (var f in UnityEngine.Object.FindObjectsByType<SafeAreaFitter>(FindObjectsInactive.Include)) f.Apply();
 
@@ -279,13 +528,25 @@ public static class SkpUiAudit
             k.planeDistance = 1 + (100 - k.sortingOrder) * 0.01f;
         }
 
+        cam.aspect = res.W / (float)res.H;
+        if (art != null)
+        {
+            art.Apply(cam.gameObject.scene, levelIndex, cam.aspect);
+        }
         st.Setup(c);
+        if (art != null && c.Session != null)
+        {
+            var runner = UnityEngine.Object.FindAnyObjectByType<LevelRunner>();
+            SpriteRenderer scenery = null;
+            CampaignLevelBackdrop.DrawScenery(art, c.Session.Sim.Dimension, runner.backdrop, cam, ref scenery);
+        }
         // as with an overlay canvas in play, the world draws under the UI: move every world renderer below the canvases
         // Use an idempotent threshold: subtracting repeatedly can wrap a signed 16-bit sorting order.
         foreach (var wr in UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsInactive.Include))
             if (wr.GetComponentInParent<Canvas>() == null && wr.sortingOrder > -10000) wr.sortingOrder -= 20000;
         // as in play: the touch buttons hide while any box or dialog is open
         var lu = UnityEngine.Object.FindAnyObjectByType<LevelUi>();
+        if (lu != null) lu.PaintLanternHud();
         if (lu != null && lu.touch != null && UnityEngine.Object.FindObjectsByType<UiScreen>(FindObjectsInactive.Exclude).Length > 0) lu.touch.SetPlaying(false, false);
         foreach (var f in UnityEngine.Object.FindObjectsByType<SafeAreaFitter>(FindObjectsInactive.Include)) f.Apply();
         Relayout(canvases);
@@ -306,6 +567,7 @@ public static class SkpUiAudit
         Relayout(canvases);
 
         Check(c, st.Name, canvases, report);
+        if (art != null && c.Map != null) CheckMapLabels(c, st.Name, report);
         CheckOpaquePanels(c, st.Name, canvases, report);
         UnityEngine.Object.DestroyImmediate(_behind);
 
@@ -320,7 +582,7 @@ public static class SkpUiAudit
         rt.Release();
         if (save)
         {
-            var dir = Path.Combine(OutDir, res.Name);
+            var dir = Path.Combine(output, res.Name);
             Directory.CreateDirectory(dir);
             var file = Path.Combine(dir, st.Name + ".png");
             File.WriteAllBytes(file, tex.EncodeToPNG());
@@ -406,7 +668,7 @@ public static class SkpUiAudit
         float minPx = 48f * res.Dpi / 160f;
         string rn = res.Name;
 
-        // interactive targets: visible buttons and on-screen touch buttons, grouped by the layer that receives taps
+        // Interactive controls, grouped by the layer that receives pointer input.
         var targets = new List<(RectTransform rt, string layer)>();
         foreach (var b in UnityEngine.Object.FindObjectsByType<PixelButton>(FindObjectsInactive.Exclude))
         {
@@ -415,6 +677,9 @@ public static class SkpUiAudit
         }
         foreach (var b in UnityEngine.Object.FindObjectsByType<OnScreenButton>(FindObjectsInactive.Exclude))
             targets.Add(((RectTransform)b.transform, "hud"));
+        var gesturePads = UnityEngine.Object.FindObjectsByType<TouchGesturePad>(FindObjectsInactive.Exclude);
+        foreach (var pad in gesturePads)
+            targets.Add(((RectTransform)pad.transform, "hud"));
 
         // the top modal (one with a scrim) hides everything below it
         UiScreen top = null;
@@ -426,6 +691,7 @@ public static class SkpUiAudit
         foreach (var (rt, layer) in live)
         {
             var sr = ScreenRect(rt, cam);
+            r.MinTargetPixels = Mathf.Min(r.MinTargetPixels, sr.width, sr.height);
             r.Checks++;
             if (sr.width < minPx - 0.5f || sr.height < minPx - 0.5f)
                 r.Fail(rn, state, $"target {PathOf(rt)} is {sr.width:0}x{sr.height:0} px, below 48 dp ({minPx:0} px)");
@@ -455,6 +721,7 @@ public static class SkpUiAudit
             blocks.Add((RectTransform)hud.pause.transform);
             if (hud.bossBar != null && hud.bossBar.gameObject.activeInHierarchy) blocks.Add(hud.bossBar);
             foreach (var b in UnityEngine.Object.FindObjectsByType<OnScreenButton>(FindObjectsInactive.Exclude)) blocks.Add((RectTransform)b.transform);
+            foreach (var pad in gesturePads) blocks.Add((RectTransform)pad.transform);
             var toast = UnityEngine.Object.FindAnyObjectByType<Toast>();
             if (toast != null && toast.Visible) blocks.Add(toast.box.rectTransform);
             for (int i = 0; i < blocks.Count; i++)
@@ -523,8 +790,12 @@ public static class SkpUiAudit
             if (t.GetComponentInParent<CircleWipe>() != null) continue;
             string p = PathOf(t.transform);
             var tr = ScreenRect(t.rectTransform, cam);
+            bool visible = !modal || t.transform.IsChildOf(top.transform);
+            if (visible && t.rectTransform.rect.height > 0)
+                r.MinFontPixels = Mathf.Min(r.MinFontPixels, t.fontSize * tr.height / t.rectTransform.rect.height);
             r.Checks++;
-            if (t.fontSize < th.tinySize - 0.01f) r.Fail(rn, state, $"text {p} is {t.fontSize}px, below 10 px");
+            if (t.fontSize < th.tinySize - 0.01f)
+                r.Fail(rn, state, $"text {p} is {t.fontSize:0.0} at reference size, below {th.tinySize:0.0}");
             var b = t.textBounds;
             if (b.size.x > 0)
             {
@@ -544,8 +815,38 @@ public static class SkpUiAudit
                     if (!Inside(ink, ScreenRect(panel.rectTransform, cam), 2f)) r.Fail(rn, state, $"text clipped by its panel: {p} \"{Short(t.text)}\"");
                 }
                 // text under a modal scrim is not meant to be read; touch labels sit on their own buttons
-                if (!inTouch && (!modal || t.transform.IsChildOf(top.transform))) ContrastCheck(t, ink, th, r, rn, state, p);
+                if (visible && (!inTouch || th.lanternMarks != null)) ContrastCheck(t, ink, th, r, rn, state, p);
             }
+        }
+    }
+
+    static void CheckMapLabels(Ctx c, string state, Report report)
+    {
+        var cam = c.Cam;
+        var viewport = new Rect(0, 0, c.Res.W, c.Res.H);
+        var occluders = new List<Rect> { ScreenRect(c.Map.screen.topBar, cam) };
+        if (c.Map.screen.infoPanel.gameObject.activeInHierarchy)
+            occluders.Add(ScreenRect(c.Map.screen.infoPanel, cam));
+        if (c.Map.dialog.IsOpen) occluders.Add(ScreenRect(c.Map.dialog.box, cam));
+        foreach (var label in c.Map.GetComponentsInChildren<TextMeshPro>())
+        {
+            if (!label.isActiveAndEnabled || string.IsNullOrWhiteSpace(label.text)) continue;
+            label.ForceMeshUpdate();
+            var bounds = label.textBounds;
+            var lo = cam.WorldToScreenPoint(label.transform.TransformPoint(bounds.min));
+            var hi = cam.WorldToScreenPoint(label.transform.TransformPoint(bounds.max));
+            var ink = Rect.MinMaxRect(lo.x, lo.y, hi.x, hi.y);
+            if (!Inside(ink, viewport, 0) || occluders.Any(rect => Overlaps(rect, ink))) continue;
+
+            // World space TMP uses one tenth of a world unit per point.
+            var em = cam.WorldToScreenPoint(label.transform.TransformPoint(Vector3.up * label.fontSize / 10f));
+            var origin = cam.WorldToScreenPoint(label.transform.position);
+            float fontPixels = Mathf.Abs(em.y - origin.y);
+            report.MinFontPixels = Mathf.Min(report.MinFontPixels, fontPixels);
+            report.Checks++;
+            if (fontPixels < 12.8f)
+                report.Fail(c.Res.Name, state, $"map label {label.text} is {fontPixels:0.0} px, below 12.8 px");
+            ContrastCheck(label, ink, UiKit.Theme, report, c.Res.Name, state, PathOf(label.transform));
         }
     }
 
@@ -583,13 +884,15 @@ public static class SkpUiAudit
     static void ContrastCheck(TMP_Text t, Rect ink, UiTheme th, Report r, string rn, string state, string p)
     {
         // disabled labels are exempt (WCAG 1.4.3), outlined text sits on its own black outline
-        if (ApproximatelyEqual(t.color, th.textDisabled)) return;
+        bool disabled = ApproximatelyEqual(t.color, th.textDisabled);
+        if (disabled && th.lanternMarks == null) return;
         // outlined text carries its own black edge; everything else is measured against what is really behind it
         Color bg = t.outlineWidth >= 0.2f ? Color.black : Behind(ink);
         bool gold = ApproximatelyEqual(t.color, th.gold) || ApproximatelyEqual(t.color, th.goldBright);
         bool heading = t.fontSize >= th.headingSize - 4.01f;
-        float need = gold || heading ? 4.5f : 7f;
+        float need = gold || heading || disabled ? 4.5f : 7f;
         float got = UiTheme.Contrast(Blend(t.color, bg), bg);
+        r.MinContrast = Mathf.Min(r.MinContrast, got);
         r.Checks++;
         if (got < need) r.Fail(rn, state, $"contrast {got:0.0}:1 below {need}:1 for {p} \"{Short(t.text)}\"");
     }

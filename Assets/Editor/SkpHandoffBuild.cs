@@ -75,7 +75,9 @@ public static class SkpHandoffBuild
         var originalPaths = new object[properties.Length];
         var target = UnityEditor.Build.NamedBuildTarget.Android;
         string originalId = PlayerSettings.GetApplicationIdentifier(target);
+        var originalCodeGeneration = PlayerSettings.GetIl2CppCodeGeneration(target);
         bool originalBundle = EditorUserBuildSettings.buildAppBundle;
+        var originalSymbols = EditorUserBuildSettings.androidCreateSymbols;
         try
         {
             for (int i = 0; i < properties.Length; i++)
@@ -87,11 +89,13 @@ public static class SkpHandoffBuild
             }
             Directory.CreateDirectory("Builds/Presentation/Android");
             PlayerSettings.SetApplicationIdentifier(target, "com.pangkatparol.sakabilangpinto.playtest");
+            PlayerSettings.SetIl2CppCodeGeneration(target, UnityEditor.Build.Il2CppCodeGeneration.OptimizeSize);
             EditorUserBuildSettings.buildAppBundle = false;
+            EditorUserBuildSettings.androidCreateSymbols = AndroidCreateSymbols.Disabled;
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions {
                 scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray(),
                 target = BuildTarget.Android, locationPathName = "Builds/Presentation/Android/SaKabilangPinto-playtest.apk",
-                options = BuildOptions.None
+                options = BuildOptions.CompressWithLz4HC
             });
             string result = $"Android build: {report.summary.result}; errors {report.summary.totalErrors}; warnings {report.summary.totalWarnings}; bytes {report.summary.totalSize}.";
             Directory.CreateDirectory("tests/Results");
@@ -102,7 +106,9 @@ public static class SkpHandoffBuild
         finally
         {
             PlayerSettings.SetApplicationIdentifier(target, originalId);
+            PlayerSettings.SetIl2CppCodeGeneration(target, originalCodeGeneration);
             EditorUserBuildSettings.buildAppBundle = originalBundle;
+            EditorUserBuildSettings.androidCreateSymbols = originalSymbols;
             for (int i = 0; i < properties.Length; i++)
                 if (originalPaths[i] != null) external.GetProperty(properties[i]).SetValue(null, originalPaths[i]);
         }
@@ -117,7 +123,7 @@ public static class SkpHandoffBuild
             scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray(),
             target = BuildTarget.StandaloneWindows64,
             locationPathName = "Builds/Presentation/Windows/SaKabilangPinto.exe",
-            options = BuildOptions.None
+            options = BuildOptions.CompressWithLz4HC
         };
         var report = BuildPipeline.BuildPlayer(options);
         string result = $"Windows build: {report.summary.result}; errors {report.summary.totalErrors}; warnings {report.summary.totalWarnings}; bytes {report.summary.totalSize}.";

@@ -1,0 +1,53 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4a2c25609f2e487aa1bb09d1ccf462d2, type: 3}
+  m_Name: SmoothUiArt
+  m_EditorClassIdentifier: Skp.Runtime::Skp.Preview.SmoothUiArt
+  theme: {fileID: 11400000, guid: 288d4ec40cee015bca67cdc7146d6e03, type: 2}
+  sceneryGrade: {fileID: 2100000, guid: c703deef5182424cb1da7445a606da0f, type: 2}
+  talaRim: {fileID: 3758835819668146078, guid: 2d824252ca0849d9873917a49ea3b5ac, type: 3}
+  mapLabelBacking: {fileID: 3758835819668146078, guid: fadb23388c3e4a339989405bc7e22052, type: 3}
+  mapBackdrop: {fileID: 21300000, guid: 20601a8338ca0c84b9fbd80bf20bfaab, type: 3}
+  hudFade: {fileID: 21300000, guid: 33b23f6cf40884ea984dc0db1804d146, type: 3}
+  mapCatalog: {fileID: 11400000, guid: 019ec3e1cc478158738b724033c6341b, type: 2}
+  mapPanel: {fileID: 21300000, guid: 9f23a8c42c9f1684c93345af56ce9f09, type: 3}
+  mapDivider: {fileID: 21300000, guid: 77aa1f8ca052a4147bb8d17b8dc7b0a6, type: 3}
+  mapMedallion: {fileID: 21300000, guid: d87f1eeb7e3a6c954e704e4a1642fbf2, type: 3}
+  mapHeadingMark: {fileID: -6023856872222276620, guid: cdba48049521c144489dbad8b4da4f5f, type: 3}
+  mapMenuRule: {fileID: 21300000, guid: cf5e59ff336815e499ef15abba4d79b9, type: 3}
+  mapStagePanel: {fileID: 21300000, guid: 68f5d30f03db41878665d207334a1be8, type: 3}
+  mapButton: {fileID: 21300000, guid: 07b67bb6221be2d4ab552b1569ca69f5, type: 3}
+  mapEnter: {fileID: 21300000, guid: 4fbbd278d8b1cba49b6cbd5e4b9d767d, type: 3}
+  mapStoryIcon: {fileID: 21300000, guid: 7b7d6c3d222e8d04d90d6324dfcc7fe7, type: 3}
+  mapStandardIcon: {fileID: 21300000, guid: fbcc850f8745df748adb3a48a7a6c8a8, type: 3}
+  mapNightmareIcon: {fileID: 21300000, guid: 2e7906c6be09a6246b2f6c734d9b312b, type: 3}
+  backArrow: {fileID: 21300000, guid: bfa527dd9141451993731e2589b85e44, type: 3}
+  mapWindow: {fileID: 21300000, guid: c7e245105790448c8ebdb4c420c491a8, type: 3}
+  portraitRing: {fileID: 21300000, guid: d05ed1c71b12b98b5fd3ef8a0f4fe5ed, type: 3}
+  lolaDialoguePortrait: {fileID: 21300000, guid: 6f881998ea144b2ab704aaff0309872e, type: 3}
+  skillLock: {fileID: 21300000, guid: be802824312daf446a8e8fac2becd577, type: 3}
+  girl: {fileID: 11400000, guid: ef874a3d1e164b758bd9688a0ebe9221, type: 2}
+  boy: {fileID: 11400000, guid: d7945335b7b84b26bd90ba6a3861571f, type: 2}
+  lolaFrames:
+  - {fileID: 21300000, guid: 83b670ae415046e6ae7589f9414e6655, type: 3}
+  - {fileID: 21300000, guid: 73ae0a9a435346b59cf34bc0bb035f41, type: 3}
+  - {fileID: 21300000, guid: 834288efd9f448a9a28443bff092dcb4, type: 3}
+  - {fileID: 21300000, guid: c155791b5dc146ed883f1ab2d2711dc0, type: 3}
+  environment: {fileID: 11400000, guid: a8e216531f464f90bbb62aafe0429022, type: 2}
+  levels:
+  - {fileID: 11400000, guid: 1df80d3d162044c816e9e9e52dc6dcef, type: 2}
+  - {fileID: 11400000, guid: e14245bc2514348ef575670cafb6322b, type: 2}
+  - {fileID: 11400000, guid: 0e303c51e098f50b337049dbfae0e9aa, type: 2}
+  ward: {fileID: 21300000, guid: cf470ae81c96cf0ae3f6d8226bffaa30, type: 3}
+  veil: {fileID: 21300000, guid: 60df90ef40bbc40abef06ac9e6e15cfa, type: 3}
+  spiritScenery: {fileID: 21300000, guid: cd3b69b9f9e149df98a425ed92d9369b, type: 3}
+  invertedScenery: {fileID: 21300000, guid: 03d547238b784965909a54c359655185, type: 3}

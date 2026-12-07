@@ -1,13 +1,11 @@
-using TMPro;
 using UnityEngine;
 
 namespace Skp.UI
 {
-    /// <summary>Pause box: Resume, Settings, To Lantern, Restart Level, Save and Quit. Back resumes.</summary>
+    /// <summary>Pause menu. Back resumes.</summary>
     public class PauseScreen : UiScreen
     {
         public PixelButton resume, settings, toLantern, restart, quit;
-
         public static PauseScreen Build(Transform parent)
         {
             var th = UiKit.Theme;

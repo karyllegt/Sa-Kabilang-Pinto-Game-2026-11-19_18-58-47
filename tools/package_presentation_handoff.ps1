@@ -37,9 +37,13 @@ foreach ($platform in @('Windows','Android')) {
     }
 }
 $documents = @(Get-ChildItem -LiteralPath $projectRoot -Filter '*.md' -File) + @(Get-ChildItem (Join-Path $projectRoot 'docs') -Filter '*.md' -File -Recurse) + @(Get-ChildItem (Join-Path $projectRoot 'tests') -Filter '*.md' -File -Recurse)
-$evidence = @(Get-ChildItem (Join-Path $projectRoot 'tests/Screenshots/presentation') -File) +
-    @(Get-ChildItem (Join-Path $projectRoot 'tests/Screenshots/presentation/ui') -Filter 'contact_sheet*.png' -File -Recurse) +
-    @(Get-ChildItem (Join-Path $projectRoot 'tests/Results') -Filter 'presentation*' -File | Where-Object { $_.Name -ne 'presentation_package_verification.json' })
+$captureRoot = Join-Path $projectRoot 'tests/Screenshots/presentation'
+$evidence = @(Get-ChildItem -LiteralPath $captureRoot -File) +
+    @(Get-ChildItem -LiteralPath (Join-Path $projectRoot 'tests/Results') -Filter 'presentation*' -File | Where-Object { $_.Name -ne 'presentation_package_verification.json' })
+$uiCaptures = Join-Path $captureRoot 'ui'
+if (Test-Path -LiteralPath $uiCaptures -PathType Container) {
+    $evidence += @(Get-ChildItem -LiteralPath $uiCaptures -Filter 'contact_sheet*.png' -File -Recurse)
+}
 $playable = @(Get-ChildItem (Join-Path $deliveryRoot 'Windows') -File -Recurse)
 if (Test-Path (Join-Path $deliveryRoot 'Android/SaKabilangPinto-playtest.apk')) {
     $playable += @(Get-ChildItem (Join-Path $deliveryRoot 'Android') -File -Recurse)
@@ -52,6 +56,8 @@ foreach ($directory in @('Assets','Packages','ProjectSettings','reference/audio-
 $sources += @(Get-ChildItem (Join-Path $projectRoot 'tools') -File -Recurse | Where-Object {
     $_.FullName -notlike '*\media-codec\package\*' -and $_.Extension -in @('.ps1','.cs','.py','.md','.json')
 })
+$sources += @(Get-ChildItem -LiteralPath (Join-Path $captureRoot 'baseline') -Filter '*.txt' -File)
+$sources += @(Get-ChildItem -LiteralPath (Join-Path $projectRoot 'tests/prototype/fixtures') -File)
 $sources += @(Get-Item (Join-Path $projectRoot '.gitignore'),(Join-Path $projectRoot '.gitattributes'))
 Write-Package (Join-Path $deliveryRoot ("SaKabilangPinto-UnitySource-$stamp.zip")) (($sources + $documents + $evidence).FullName)
 $hashes = Get-ChildItem $deliveryRoot -Filter "*-$stamp.zip" | ForEach-Object {

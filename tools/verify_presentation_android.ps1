@@ -1,9 +1,16 @@
-param([string]$EditorRoot = 'C:/Program Files/Unity/Hub/Editor/6000.6.2f1')
+param([string]$EditorRoot)
 $ErrorActionPreference = 'Stop'
 $projectRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
+. "$PSScriptRoot/resolve_unity_editor.ps1"
+$EditorRoot = Resolve-SkpUnityEditorRoot -ProjectRoot $projectRoot -EditorRoot $EditorRoot -Android
 $apk = Join-Path $projectRoot 'Builds/Presentation/Android/SaKabilangPinto-playtest.apk'
+$settings = Get-Content -LiteralPath (Join-Path $projectRoot 'ProjectSettings/ProjectSettings.asset') -Raw
+if ($settings -notmatch '(?m)^\s*AndroidBundleVersionCode:\s*(\d+)\s*$') { throw 'Unable to read the project Android version code.' }
+$versionCode = $Matches[1]
 $androidTools = Join-Path $EditorRoot 'Editor/Data/PlaybackEngines/AndroidPlayer'
 $buildTools = Join-Path $androidTools 'SDK/build-tools/36.0.0'
+$resultsRoot = Join-Path $projectRoot 'tests/Results'
+New-Item -ItemType Directory -Force $resultsRoot | Out-Null
 $priorJava = $env:JAVA_HOME
 try {
     $env:JAVA_HOME = Join-Path $androidTools 'OpenJDK'
@@ -12,7 +19,7 @@ try {
     $signature = @(& (Join-Path $buildTools 'apksigner.bat') verify --verbose $apk 2>&1)
     if ($LASTEXITCODE -ne 0) { throw 'APK signature verification failed.' }
     $manifestText = $badging -join "`n"
-    foreach ($expected in @("name='com.pangkatparol.sakabilangpinto.playtest'", "sdkVersion:'26'", "targetSdkVersion:'36'", "native-code: 'arm64-v8a'")) {
+    foreach ($expected in @("name='com.pangkatparol.sakabilangpinto.playtest'", "versionCode='$versionCode'", "sdkVersion:'26'", "targetSdkVersion:'36'", "native-code: 'arm64-v8a'")) {
         if (-not $manifestText.Contains($expected)) { throw "Unexpected APK configuration: missing $expected" }
     }
     Add-Type -AssemblyName System.IO.Compression.FileSystem
@@ -30,6 +37,7 @@ try {
     }
     $result = [ordered]@{
         apk='Builds/Presentation/Android/SaKabilangPinto-playtest.apk'
+        versionCode=[int]$versionCode
         bytes=(Get-Item $apk).Length
         sha256=(Get-FileHash $apk -Algorithm SHA256).Hash
         manifestVerified=$true

@@ -27,6 +27,36 @@ namespace Skp.UI
         public bool IsOn { get; private set; }
 
         Color _color;
+        Sprite _capizFrame;
+
+        public void UseFrame(Sprite frame, Sprite glyph, Sprite cooldownSprite)
+        {
+            _capizFrame = frame;
+            border.preserveAspect = true;
+            UiKit.Stretch(border.rectTransform);
+            inner.enabled = ready.enabled = false;
+            var oldIcon = transform.Find("Active skill icon");
+            if (oldIcon != null) oldIcon.gameObject.SetActive(false);
+            if (icon == null) icon = UiKit.Fill(transform, "Skill icon", Color.white);
+            icon.sprite = glyph;
+            icon.preserveAspect = true;
+            UiKit.Place(icon.rectTransform, Vector2.one * 0.5f, Vector2.one * 0.5f, Vector2.zero, new Vector2(25, 25));
+            if (active)
+            {
+                UiKit.Stretch(inner.rectTransform, 9, 7, 9, 7);
+                cooldown.sprite = cooldownSprite;
+                cooldown.color = new Color(1, 1, 1, 0.75f);
+                label.enabled = key.enabled = false;
+            }
+            PaintFrame();
+        }
+
+        void PaintFrame()
+        {
+            border.sprite = _capizFrame;
+            border.color = IsOn ? new Color(1.22f, 1.12f, 0.95f) : active && !IsReady ? new Color(0.63f, 0.6f, 0.66f) : Color.white;
+            icon.color = active && !IsReady && !IsOn ? new Color(0.75f, 0.75f, 0.75f) : Color.white;
+        }
 
         public static SkillChip Build(Transform parent, SkillDefinition def, string id, bool isActive)
         {
@@ -91,6 +121,7 @@ namespace Skp.UI
             var cr = cooldown.rectTransform;
             cr.anchorMin = new Vector2(0, 1f - cooldownFraction);
             cooldown.enabled = cooldownFraction > 0.001f;
+            if (_capizFrame != null) { PaintFrame(); return; }
             var th = UiKit.Theme;
             ready.enabled = isReady || on;
             ready.color = on ? th.text : th.goldBright;

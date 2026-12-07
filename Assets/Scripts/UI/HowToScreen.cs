@@ -9,6 +9,8 @@ namespace Skp.UI
         public const int Pages = 4;
         public PixelButton back, prev, next;
         public TextMeshProUGUI body, counter;
+        [SerializeField] RectTransform illustratedPage;
+        [SerializeField] TextMeshProUGUI[] illustratedParagraphs;
 
         public int Page { get; private set; }
         bool _wired;
@@ -50,6 +52,15 @@ namespace Skp.UI
             }
             Page = Mathf.Clamp(page, 0, Pages - 1);
             body.text = Loc.Get("how." + (Page + 1));
+            if (illustratedPage != null)
+            {
+                var paragraphs = Page == 0 ? body.text.Split(new[] { "\n\n" }, System.StringSplitOptions.None) : null;
+                bool showIllustrations = paragraphs != null && paragraphs.Length == illustratedParagraphs.Length;
+                illustratedPage.gameObject.SetActive(showIllustrations);
+                body.gameObject.SetActive(!showIllustrations);
+                if (showIllustrations)
+                    for (int i = 0; i < paragraphs.Length; i++) illustratedParagraphs[i].text = paragraphs[i];
+            }
             counter.text = Loc.Format("how.page", Page + 1, Pages);
             prev.Interactable = Page > 0;
             next.Interactable = Page < Pages - 1;

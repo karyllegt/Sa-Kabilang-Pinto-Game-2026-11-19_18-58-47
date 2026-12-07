@@ -1,9 +1,11 @@
-param([int]$AfterProcessId = 0)
+param([int]$AfterProcessId = 0, [string]$EditorRoot)
 $ErrorActionPreference = 'Stop'
 $projectRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
-$editorPath = 'C:/Program Files/Unity/Hub/Editor/6000.6.6f1/Editor/Unity.exe'
+. "$PSScriptRoot/resolve_unity_editor.ps1"
+$editorPath = Join-Path (Resolve-SkpUnityEditorRoot -ProjectRoot $projectRoot -EditorRoot $EditorRoot) 'Editor/Unity.exe'
 $resultsRoot = Join-Path $projectRoot 'tests/Results'
 New-Item -ItemType Directory -Force $resultsRoot | Out-Null
+New-Item -ItemType Directory -Force (Join-Path $projectRoot 'Logs') | Out-Null
 if ($AfterProcessId -gt 0) {
     $prior = Get-Process -Id $AfterProcessId -ErrorAction SilentlyContinue
     if ($prior) { $prior.WaitForExit() }

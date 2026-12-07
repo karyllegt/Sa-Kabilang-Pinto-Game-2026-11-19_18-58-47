@@ -51,13 +51,13 @@ MonoBehaviour:
   - key: title.credits
     text: CREDITS
   - key: chars.title
-    text: WHO CARRIES THE PAROL?
+    text: Who carries the parol?
   - key: chars.sub
     text: Choose your character. Both share the same skills.
   - key: chars.boy
-    text: BOY
+    text: Boy
   - key: chars.girl
-    text: GIRL
+    text: Girl
   - key: diff.title
     text: CHOOSE YOUR NIGHT
   - key: diff.story
@@ -78,6 +78,38 @@ MonoBehaviour:
     text: Clear the story to unlock an endless climb for score.
   - key: diff.endless.desc
     text: Rising water, every dimension, no end. Best score {0}.
+  - key: diff.journal.title
+    text: "Choose\nYour\nNight"
+  - key: diff.journal.titleCompact
+    text: "Choose\nYour Night"
+  - key: diff.journal.story
+    text: Story
+  - key: diff.journal.story.desc
+    text: Slower foes. Experience the whole tale.
+  - key: diff.journal.standard
+    text: Standard
+  - key: diff.journal.standard.desc
+    text: The intended experience.
+  - key: diff.journal.nightmare
+    text: Nightmare
+  - key: diff.journal.nightmare.desc
+    text: Faster foes, harsher dimensions.
+  - key: diff.journal.endless
+    text: Endless Nightmare
+  - key: diff.journal.endless.desc
+    text: Rising water, every dimension, no end.
+  - key: diff.journal.endless.locked
+    text: Clear the story to unlock.
+  - key: diff.journal.vitality
+    text: '{0} vitality'
+  - key: diff.journal.lives
+    text: '{0} lives'
+  - key: diff.journal.infinite
+    text: Unlimited lives
+  - key: diff.journal.stats
+    text: '{0}  ·  {1}'
+  - key: diff.journal.best
+    text: Best score {0}
   - key: how.title
     text: HOW TO PLAY
   - key: how.page
@@ -99,13 +131,43 @@ MonoBehaviour:
 
       Light the lanterns to save your progress.'
   - key: how.3
-    text: '<color=#ffd36a>LETTERS</color> hidden in each tower are more than memos. Every one you find teaches Tala a new skill: double jump, the Lambong veil, the Liwanag bolt, and more.
+    text: 'Find the <color=#ffd36a>LETTER</color> in each tower to learn a permanent skill.
 
 
       Keys: A/D or arrows move. Space jump. Q dash. F ward. C veil. X bolt. E door. Esc pause.
 
 
-      Gamepad and touch are supported.'
+      Touch: Drag to move. Swipe to dash, or enable Dash button for Swift Dash. DOOR appears nearby. VEIL and BOLT appear when learned. Pause is in the top right.'
+  - key: touch.gestureNote
+    text: "Drag to move  ·  Lower left\nSwipe to dash  ·  Middle right"
+  - key: touch.gestureNote.leftHanded
+    text: "Drag to move  ·  Lower right\nSwipe to dash  ·  Middle left"
+  - key: touch.dashButtonNote
+    text: "Drag to move  ·  Lower left\nTap Dash"
+  - key: touch.dashButtonNote.leftHanded
+    text: "Drag to move  ·  Lower right\nTap Dash"
+  - key: hud.edit.title
+    text: EDIT HUD
+  - key: hud.edit.help
+    text: Tap a button to adjust it, or drag it to move it.
+  - key: hud.edit.size
+    text: '{0} size'
+  - key: hud.edit.opacity
+    text: Opacity
+  - key: hud.edit.reset
+    text: RESET
+  - key: hud.edit.cancel
+    text: CANCEL
+  - key: hud.edit.save
+    text: SAVE
+  - key: hud.edit.pause
+    text: PAUSE
+  - key: hud.edit.door
+    text: DOOR
+  - key: hud.edit.overlap
+    text: Leave space between buttons before saving.
+  - key: hud.edit.saveError
+    text: Could not save the layout. Try again.
   - key: settings.title
     text: SETTINGS
   - key: settings.music
@@ -120,8 +182,8 @@ MonoBehaviour:
     text: Reduced flash
   - key: settings.contrast
     text: High contrast
-  - key: settings.lefty
-    text: Left-handed layout
+  - key: settings.dashButton
+    text: Dash button
   - key: settings.touch
     text: Touch controls
   - key: settings.touch.auto
@@ -132,6 +194,8 @@ MonoBehaviour:
     text: OFF
   - key: settings.note
     text: Reduced flash replaces white flashes and blinking roots with soft tints.
+  - key: settings.hudHint
+    text: Customize where touch buttons appear during play.
   - key: credits.title
     text: CREDITS
   - key: credits.body
@@ -156,17 +220,9 @@ MonoBehaviour:
 
       CC BY-SA 3.0 / creativecommons.org/licenses/by-sa/3.0/
 
-      Music: Kevin MacLeod (incompetech.com):
+      Music and feedback cues were composed and synthesized for this game.
 
-      Ghost Story; Darkest Child; Ossuary 6 - Air;
-
-      The House of Leaves; Evening Fall (Harp).
-
-      Creative Commons Attribution 4.0:
-
-      creativecommons.org/licenses/by/4.0/
-
-      Audio edits: conversion, loop crossfades, in-game mix.
+      Music tracks: Bell Hop, Lantern Run and Shadow Chase.
 
       Full sources and licences: AUDIO_SOURCES.md.'
   - key: map.talk
@@ -181,12 +237,16 @@ MonoBehaviour:
     text: CLEARED
   - key: map.locked
     text: 'LOCKED: clear level {0} first'
+  - key: map.stage_number
+    text: STAGE {0}
+  - key: map.unlock_hint
+    text: Clear level {0} first
   - key: map.node
     text: '{0}. {1}'
   - key: map.sub
     text: '{0} - {1}'
   - key: lola.name
-    text: LOLA
+    text: Lola
   - key: lola.sub
     text: THE LANTERN PATH
   - key: lola.first.1
@@ -225,8 +285,8 @@ MonoBehaviour:
     text: Lives {0}  Score {1}
   - key: hud.lives.inf
     text: Lives -  Score {0}
-  - key: hud.flame
-    text: FLAME {0}
+  - key: hud.score
+    text: Score {0}
   - key: hud.dim.1
     text: WAKING WORLD
   - key: hud.dim.2
@@ -251,6 +311,8 @@ MonoBehaviour:
     text: FIND THE CLUE IN THIS ROOM
   - key: obj.climb
     text: CLIMB TO THE LANTERN ABOVE - room {0} of {1}
+  - key: obj.climb.short
+    text: Climb to the lantern above
   - key: boss.name
     text: THE BELLKEEPER
   - key: toast.lantern
@@ -301,6 +363,8 @@ MonoBehaviour:
     text: THE NIGHT TAKES YOU
   - key: over.stats
     text: Level {0}. Score {1}. Fragments {2}/3.
+  - key: over.loop.stats
+    text: Loop {0}. Score {1}.
   - key: over.retry
     text: TRY AGAIN
   - key: over.map
@@ -316,9 +380,9 @@ MonoBehaviour:
 
       <color=#8fd3ff>DOUBLE JUMP</color>  JUMP again in mid-air
 
-      <color=#c07dff>LAMBONG VEIL</color>  C: no harm for 3 s
+      <color=#c07dff>LAMBONG VEIL</color>  VEIL protects for 3 s
 
-      <color=#ffd36a>LIWANAG BOLT</color>  X: stun creatures, burn roots
+      <color=#ffd36a>LIWANAG BOLT</color>  BOLT stuns creatures and burns roots
 
       <color=#ff9a5a>SWIFT DASH</color>  a cheaper, quicker dash
 
@@ -333,14 +397,18 @@ MonoBehaviour:
     text: SKILLS
   - key: skills.title
     text: SKILLS
+  - key: skills.level
+    text: Level {0}
   - key: skills.locked
     text: '? ? ?'
   - key: skills.lockedsub
     text: Hidden in the letter of level {0}.
   - key: skill.new.sub
-    text: NEW SKILL - {0}
+    text: NEW SKILL  /  {0}
   - key: skill.known.sub
-    text: SKILL KNOWN - {0}
+    text: SKILL KNOWN  /  {0}
+  - key: skill.banner.continue
+    text: Continue
   - key: clear.newskill
     text: 'NEW SKILL: {0}'
   - key: toast.noflame

@@ -30,6 +30,28 @@ namespace Skp.UI
         LevelRunner _runner;
         LevelSession _session;
         bool _playing, _wired, _lineHooked;
+        bool _lanternHud;
+        bool _gameplaySkin;
+
+        public void ApplyGameplaySkin()
+        {
+            if (_gameplaySkin) return;
+            var skin = GameplayUiSkin.Load();
+            if (skin == null) return;
+            skin.Apply(this);
+            _gameplaySkin = true;
+        }
+
+        public void UseLanternHud() => _lanternHud = true;
+
+        public void PaintLanternHud()
+        {
+            if (!_lanternHud) return;
+            bool visible = (_gameplaySkin || (!Paused && !pause.IsOpen)) &&
+                !settings.IsOpen && UiNavigator.Top is not TouchHudEditor &&
+                !dialog.IsOpen && !clear.IsOpen && !gameOver.IsOpen && !ending.IsOpen;
+            if (hud.gameObject.activeSelf != visible) hud.gameObject.SetActive(visible);
+        }
 
         public bool Paused { get; private set; }
         public bool Playing => _playing;
@@ -43,7 +65,11 @@ namespace Skp.UI
         {
             _runner = runner;
             _session = session;
+            settings.HudPreviewBackdrop = runner != null && runner.backdrop != null ? runner.backdrop.sprite : null;
+            if (runner != null && runner.player != null) runner.player.TouchInput = touch;
             _playing = false;
+            if (touch != null) touch.SetPlaying(false, false);
+            ApplyGameplaySkin();
             Wire();
             hud.SetLevel(session);
             hud.Show(session);
@@ -52,6 +78,7 @@ namespace Skp.UI
             session.Message += m => toast.Show(m);
             session.LevelCompleted += ShowCompleted;
             session.GameOver += ShowGameOver;
+            session.LockedExit += () => Skp.Audio.Sfx.Cue("locked");
             session.Sim.ClueFound += ShowLetter;
             session.Sim.LanternLit += k => { if (k > 0) toast.Show(Loc.Get("toast.lantern"), 1.8f); };
             session.Sim.ItemCollected += it => { if (it.Kind == ItemKind.Shard) toast.Show(Loc.Get("toast.fragment"), 2f); };
@@ -76,7 +103,12 @@ namespace Skp.UI
             if (!_lineHooked)
             {
                 _lineHooked = true;
-                dialog.LineShown += i => { if (dialog.CurrentLine.Who == Speaker.Skill) Skp.Audio.Sfx.Cue(_session != null && _session.LetterSkillWasNew ? "skill_learned" : "skill_known"); };
+                dialog.LineShown += _ =>
+                {
+                    if (dialog.CurrentLine.Who != Speaker.Skill) return;
+                    if (_session == null || !_session.LetterSkillWasNew) Skp.Audio.Sfx.Cue("skill_known");
+                    else Skp.Audio.Sfx.Cue(_session.LetterSkill == SkillIds.Heart ? "heart_charm" : "skill_learned");
+                };
             }
             if (showIntro) ShowIntro();
             else BeginPlay(false);
@@ -89,6 +121,7 @@ namespace Skp.UI
             UiNavigator.Fallback = () => { if (_playing && !Paused) { Pause(); return true; } return false; };
             hud.pause.Clicked += () => { if (_playing) Pause(); };
             pause.resume.Clicked += Resume;
+            if (touch != null) touch.PauseTarget = (RectTransform)hud.pause.transform;
             pause.settings.Clicked += () =>
             {
                 pause.Close();
@@ -96,6 +129,7 @@ namespace Skp.UI
                 settings.Open();
             };
             pause.toLantern.Clicked += () => { _session.Sim.Respawn(); Resume(); };
+            pause.restart.cue = gameOver.retry.cue = clear.replay.cue = "retry";
             pause.restart.Clicked += () => { Unpause(); Load(new LevelRequest { Level = _session.Level, Difficulty = _session.DifficultyKey, Loop = _session.Loop }, SceneNames.Level); };
             pause.quit.Clicked += () =>
             {
@@ -139,6 +173,13 @@ namespace Skp.UI
         {
             hud.FitLanes();
             toast.SetLane(hud.LaneBottom + 22f, hud.LaneWidth);
+            if (hud.bossBar.gameObject.activeSelf)
+            {
+                var area = ((RectTransform)hud.transform).rect;
+                // On short, wide screens the center gap between the touch buttons is wide enough for the bar.
+                float y = area.width >= 1008f ? Mathf.Min(222f, area.height * 0.41f) : 222f;
+                hud.bossBar.anchoredPosition = new Vector2(0, y);
+            }
         }
 
         void Load(LevelRequest req, string scene)
@@ -152,16 +193,19 @@ namespace Skp.UI
 
         public void ShowIntro()
         {
+            hud.gameObject.SetActive(false);
+            toast.Hide();
             var spec = _session.Spec;
             var line = new DialogLine
             {
                 Who = Speaker.Player,
-                Sub = spec.endless ? Loc.Format("level.endless.sub", _session.Loop + 1) : LevelCatalog.ActNames[Mathf.Clamp(spec.act - 1, 0, 2)],
-                Name = _session.Level >= 0 ? Loc.Format("level.node", _session.Level + 1, spec.name.ToUpperInvariant()) : spec.name.ToUpperInvariant(),
+                Sub = spec.endless ? Loc.Format("level.endless.sub", _session.Loop + 1) :
+                    LevelCatalog.ActNames[Mathf.Clamp(spec.act - 1, 0, 2)].Replace(" - ", " · "),
+                Name = _session.Level >= 0 ? Loc.Format("level.node", _session.Level + 1, spec.name) : spec.name,
                 Text = spec.endless ? Loc.Get("level.endless.intro") : spec.intro,
                 Button = Loc.Get("common.begin"),
             };
-            dialog.Show(new[] { line }, () => BeginPlay(true), PlayerIsBoy);
+            dialog.ShowChapterIntro(line, () => BeginPlay(true), PlayerIsBoy);
         }
 
         void BeginPlay(bool wipe)
@@ -169,10 +213,14 @@ namespace Skp.UI
             void Go()
             {
                 _playing = true;
+                hud.gameObject.SetActive(true);
                 if (_session.Sim.Checkpoint == 0 && !string.IsNullOrEmpty(_session.Spec.hint)) toast.Show(_session.Spec.hint, 4.2f);
             }
             var w = Root != null ? Root.Wipe : null;
-            if (wipe && w != null && Application.isPlaying) w.Run(Go, PlayerViewport());
+            if (wipe && w != null && Application.isPlaying)
+            {
+                if (w.Run(Go, PlayerViewport())) UiAudio.Cue("chapter");
+            }
             else Go();
         }
 
@@ -212,18 +260,18 @@ namespace Skp.UI
                     Button = Loc.Get("common.continue"),
                 },
             };
-            var def = string.IsNullOrEmpty(skillId) ? null : SkillLibrary.Find(skillId);
+            var def = string.IsNullOrEmpty(skillId) ? null : UiKit.SkillArt?.Get(skillId);
             if (def != null)
             {
                 lines.Add(new DialogLine
                 {
                     Who = Speaker.Skill,
                     Sub = Loc.Format(fresh ? "skill.new.sub" : "skill.known.sub", def.tag),
-                    Name = def.FullName,
-                    NameColor = def.color,
+                    Name = def.displayName,
+                    SkillAlias = def.filipinoName,
                     Text = def.description,
                     Portrait = def.icon,
-                    Button = Loc.Get("common.continue"),
+                    Button = Loc.Get("skill.banner.continue"),
                     HoldSeconds = SkillHoldSeconds,
                 });
             }
@@ -237,6 +285,7 @@ namespace Skp.UI
             if (Application.isPlaying) Time.timeScale = 0f;
             Skp.Audio.Music.Duck(true);
             toast.Hide();
+            touch?.SetPlaying(false, false);
             pause.Open();
         }
 
@@ -273,7 +322,8 @@ namespace Skp.UI
                            Loc.Get("clear.nextloop"), Loc.Get("clear.menu"));
             else
                 clear.Fill(Loc.Format("clear.title", s.Level + 1), s.Spec.name, Loc.Format("clear.seconds", secs), sim.Score.ToString(), sim.Shards + "/3",
-                           s.Spec.clue, Loc.Get("clear.next"), Loc.Get("clear.map"), SkillLibrary.Find(s.LearnedThisRun));
+                           s.Spec.clue, Loc.Get("clear.next"), Loc.Get("clear.map"), UiKit.SkillArt?.Get(s.LearnedThisRun));
+            UiAudio.Cue("level_clear");
             clear.Open();
         }
 
@@ -282,7 +332,10 @@ namespace Skp.UI
             _playing = false;
             toast.Hide();
             var sim = _session.Sim;
-            gameOver.stats.text = Loc.Format("over.stats", _session.Level + 1, sim.Score, sim.Shards);
+            bool endless = _session.Spec.endless;
+            gameOver.stats.text = Loc.Format(endless ? "over.loop.stats" : "over.stats",
+                endless ? _session.Loop + 1 : _session.Level + 1, sim.Score, sim.Shards);
+            gameOver.map.Text = Loc.Get(endless ? "clear.menu" : "over.map");
             gameOver.Open();
         }
 
@@ -291,6 +344,7 @@ namespace Skp.UI
             if (_session == null || _runner == null) return;
             bool frozen = !_playing || Paused || UiNavigator.Top != null || UiGate.Blocked || _session.Completed || _session.Over;
             _runner.player.Frozen = frozen;
+            if (touch != null) hud.SetTallChips(touch.Wanted);
             hud.Show(_session);
             SyncLanes();
             var sim = _session.Sim;
@@ -300,9 +354,21 @@ namespace Skp.UI
             if (follow != null) follow.LockTopY = b != null && b.Active && !b.Dead ? b.FloorY + 240f / 16f : (float?)null;
             if (touch != null)
             {
-                touch.SetSkills(sim.Has(SkillIds.Veil), sim.Has(SkillIds.Bolt));
+                touch.SetSkills(sim.Has(SkillIds.Veil), sim.Has(SkillIds.Bolt), sim.Has(SkillIds.Swift));
                 touch.SetPlaying(!frozen, sim.NearDoor >= 0);
+                var root = Root;
+                if (!frozen && touch.Wanted && root != null)
+                {
+                    if (!root.TouchGuideShown)
+                    {
+                        root.TouchGuideShown = true;
+                        touch.ShowStartupGuide();
+                    }
+                    touch.AdvanceStartupGuide(Time.unscaledDeltaTime, root.Settings.Data.reducedFlash);
+                }
+                touch.PaintLanternAvailability(sim);
             }
+            PaintLanternHud();
             if (!frozen) Hints(sim);
         }
 

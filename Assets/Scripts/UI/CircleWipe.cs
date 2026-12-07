@@ -3,6 +3,7 @@ using System.Collections;
 using Skp.Core;
 using UnityEngine;
 using UnityEngine.UI;
+using DeviceScreen = UnityEngine.Device.Screen;
 
 namespace Skp.UI
 {
@@ -16,12 +17,16 @@ namespace Skp.UI
     {
         public const string MaterialResource = "UI/CircleWipe";
         public float closeSeconds = 0.35f, openSeconds = 0.35f;
+        public bool SmoothEdge { get; set; }
 
         Image _image;
         Material _mat;
+        Color _originalColor;
+        Vector2 _focus;
         static readonly int CenterId = Shader.PropertyToID("_Center");
         static readonly int RadiusId = Shader.PropertyToID("_Radius");
         static readonly int PixelId = Shader.PropertyToID("_Pixel");
+        static readonly int ColorId = Shader.PropertyToID("_Color");
 
         public bool Busy { get; private set; }
         /// <summary>0 = fully open, 1 = fully closed.</summary>
@@ -39,7 +44,11 @@ namespace Skp.UI
             img.transform.SetParent(go.transform, false);
             UiKit.Stretch(img.rectTransform);
             var src = Resources.Load<Material>(MaterialResource);
-            if (src != null) w._mat = new Material(src);
+            if (src != null)
+            {
+                w._mat = new Material(src);
+                w._originalColor = src.GetColor(ColorId);
+            }
             img.material = w._mat;
             img.color = Color.white;
             w._image = img;
@@ -55,22 +64,20 @@ namespace Skp.UI
             _image.enabled = visible || Busy;
             _image.raycastTarget = Busy; // swallow taps during the whole wipe
             if (_mat == null) { _image.color = new Color(0, 0, 0, Closed); return; }
-            float r = Mathf.Sqrt(Screen.width * (float)Screen.width + Screen.height * (float)Screen.height);
+            var size = new Vector2(DeviceScreen.width, DeviceScreen.height);
+            var center = Vector2.Scale(_focus, size);
+            _mat.SetVector(CenterId, new Vector4(center.x, center.y, 0, 0));
             // ease in-out so the circle reads as a deliberate close
             float e = Closed * Closed * (3 - 2 * Closed);
-            _mat.SetFloat(RadiusId, r * (1 - e) - 1);
-            _mat.SetFloat(PixelId, Mathf.Max(1, Mathf.Round(Screen.height / 270f)));
-        }
-
-        void SetFocus(Vector2 focus)
-        {
-            if (_mat != null) _mat.SetVector(CenterId, new Vector4(focus.x * Screen.width, focus.y * Screen.height, 0, 0));
+            _mat.SetFloat(RadiusId, size.magnitude * (1 - e) - 1);
+            _mat.SetFloat(PixelId, SmoothEdge ? 0f : Mathf.Max(1, Mathf.Round(size.y / 270f)));
+            _mat.SetColor(ColorId, SmoothEdge ? UiTheme.Load().shadow : _originalColor);
         }
 
         public IEnumerator Close(Vector2 focus)
         {
             Busy = true;
-            SetFocus(focus);
+            _focus = focus;
             for (float t = 0; t < closeSeconds; t += Time.unscaledDeltaTime)
             {
                 SetClosed(t / closeSeconds);
@@ -81,7 +88,7 @@ namespace Skp.UI
 
         public IEnumerator Open(Vector2 focus)
         {
-            SetFocus(focus);
+            _focus = focus;
             for (float t = 0; t < openSeconds; t += Time.unscaledDeltaTime)
             {
                 SetClosed(1 - t / openSeconds);

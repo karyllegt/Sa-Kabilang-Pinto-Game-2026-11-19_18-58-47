@@ -1,13 +1,17 @@
 # Credits
 
-**Sa Kabilang Pinto (The Lantern Between Worlds)**: concept by Karylle G. Torres and Pangkat Parol (CSEL course). Built by Karylle G. Torres.
+**Sa Kabilang Pinto (The Lantern Between Worlds)**: concept by Karylle G. Torres and Pangkat Parol (CSEL course). Developed by Pangkat Parol for the CSEL course.
+
+- **Karylle G. Torres** — game director and lead programmer
+- **Mary Rose G. Balcarse** — art, animation, UI/UX, and audio
+- **Ronn Lester T. Esquierda** — level design, narrative, and QA lead
 
 ## Art and audio
-Original v1 sprites and audio exported from the project's own browser prototype (`reference/assets/`). New assets are made in the same style for this project.
+The original sprites and audio came from the browser prototype. The selected campaign artwork is under `Assets/Art/Smooth/`.
 
 The presentation upgrade recovers detailed artwork from the earlier Codex project and adds AI-assisted Bellkeeper, Lola, map, terrain and hazard atlases. Generation prompts are recorded with the assets; do not attribute that work as hand-drawn art by Mary or Ronn.
 
-Recorded effects: Kenney Vleugels, **RPG Audio**, CC0; **Fire Crackling**, AntumDeluge, CC0; **Water Splash and sand footsteps**, Peludo, CC0; **Church Bell**, Ulrich Metzner, cut/faded by qubodup, CC BY-SA 3.0. Music: **Ghost Story**, **Darkest Child**, **Ossuary 6 - Air**, **The House of Leaves**, **Evening Fall (Harp)** by Kevin MacLeod (incompetech.com), CC BY 4.0. See [AUDIO_SOURCES.md](AUDIO_SOURCES.md) and the included licence files for source URLs, processing and attribution. The church-bell recording and its conversion remain under CC BY-SA 3.0.
+Recorded effects: Kenney Vleugels, **RPG Audio**, CC0; **Fire Crackling**, AntumDeluge, CC0; **Water Splash and sand footsteps**, Peludo, CC0; **Church Bell**, Ulrich Metzner, cut/faded by qubodup, CC BY-SA 3.0. The current synthesized soundtrack uses **Bell Hop**, **Lantern Run**, and **Shadow Chase**. Earlier Kevin MacLeod tracks are credited in [AUDIO_SOURCES.md](AUDIO_SOURCES.md) with source URLs, processing details, and licences. The church-bell recording and its conversion remain under CC BY-SA 3.0.
 
 Outdoor ambience: **Crickets Ambient Noise - loopable**, Wolfgang_ (Ted Kerr), CC0. Source and recording notices are in `AUDIO_SOURCES.md`.
 

@@ -7,9 +7,11 @@ namespace Skp.Audio
     /// <summary>
     /// Music and the mixer, on the GameRoot. Two music sources crossfade between tracks; the Music group's
     /// exposed cutoff and pitch glide with the dimension; the Settings toggles mute the Music and SFX groups;
-    /// pause ducks the music and silences game sounds (menu sounds stay). All fades use unscaled time.
+    /// pause ducks the music and silences game sounds (menu sounds stay). Active cues mute both background sources.
+    /// All fades use unscaled time.
     /// Sound effects are played by <see cref="SfxPlayer"/> through the same groups.
     /// </summary>
+    [RequireComponent(typeof(AudioListener))]
     public class AudioService : MonoBehaviour
     {
         public static AudioService Instance { get; private set; }
@@ -20,12 +22,16 @@ namespace Skp.Audio
 
         AudioSource[] _sources;
         AudioSource _ambience;
+        float _ambienceVolume;
+        SfxPlayer _sfxPlayer;
         int _active;
         float _fade = 1f; // 0 to 1 toward _active
         MusicTrack _track = MusicTrack.None;
 
         // current (smoothed) and target mixer values
         float _musicDb, _sfxDb, _gameDb, _cutoff, _pitch;
+        float _backgroundFade = 1f;
+        float _backgroundHold;
         bool _snap = true;
 
         void Awake()
@@ -57,6 +63,8 @@ namespace Skp.Audio
 
         void OnDestroy() { if (Instance == this) Instance = null; }
 
+        void Start() => _sfxPlayer = GetComponent<SfxPlayer>();
+
         GameSettings Settings => GameRoot.Instance != null && GameRoot.Instance.Settings != null ? GameRoot.Instance.Settings.Data : null;
 
         /// <summary>Target levels from the settings and the pause duck.</summary>
@@ -81,17 +89,18 @@ namespace Skp.Audio
             if (Music.Current != _track) StartTrack(Music.Current);
             bool outdoors = _track == MusicTrack.Act1 || _track == MusicTrack.Act2;
             float ambienceTarget = outdoors ? t.ambienceVolume * (Music.Dimension == Skp.Dimensions.Dim.Spirit ? 0.35f : 1f) : 0;
-            _ambience.volume = Mathf.MoveTowards(_ambience.volume, ambienceTarget, dt * 0.12f);
+            _ambienceVolume = Mathf.MoveTowards(_ambienceVolume, ambienceTarget, dt * 0.12f);
             if (_ambience.clip != null && outdoors && !_ambience.isPlaying) _ambience.Play();
-            if (!outdoors && _ambience.volume <= 0 && _ambience.isPlaying) _ambience.Stop();
+            if (!outdoors && _ambienceVolume <= 0 && _ambience.isPlaying) _ambience.Stop();
             if (_fade < 1f)
             {
                 _fade = t.trackCrossfadeSeconds > 0 ? Mathf.Min(1f, _fade + dt / t.trackCrossfadeSeconds) : 1f;
-                // equal power: no dip in loudness halfway through
-                _sources[_active].volume = Mathf.Sin(_fade * Mathf.PI * 0.5f);
-                var other = _sources[1 - _active];
-                other.volume = Mathf.Cos(_fade * Mathf.PI * 0.5f);
-                if (_fade >= 1f) { other.Stop(); other.clip = null; }
+                if (_fade >= 1f)
+                {
+                    var other = _sources[1 - _active];
+                    other.Stop();
+                    other.clip = null;
+                }
             }
 
             Targets(out float mDb, out float sDb, out float gDb, out float cut, out float pitch);
@@ -112,7 +121,41 @@ namespace Skp.Audio
                 _cutoff = Mathf.Exp(Approach(lc, lt, Mathf.Abs(Mathf.Log(t.openCutoffHz) - Mathf.Log(Mathf.Max(10f, t.spiritCutoffHz))) * g));
                 _pitch = Approach(_pitch, pitch, Mathf.Abs(1f - t.invertedPitch) * g);
             }
+            if (sDb > t.muteDb && _sfxPlayer != null && _sfxPlayer.IsPlayingEffect(GameEffectsAudible))
+            {
+                _backgroundFade = 0f;
+                _backgroundHold = t.cueMuteHoldSeconds;
+            }
+            else
+            {
+                float fadeTime = Mathf.Max(0f, dt - _backgroundHold);
+                _backgroundHold = Mathf.Max(0f, _backgroundHold - dt);
+                if (fadeTime > 0f)
+                    _backgroundFade = t.cueMuteReleaseSeconds > 0f
+                        ? Mathf.MoveTowards(_backgroundFade, 1f, fadeTime / t.cueMuteReleaseSeconds) : 1f;
+            }
+            ApplyBackgroundVolumes();
             Apply();
+        }
+
+        bool GameEffectsAudible => !Music.Ducked && !AudioListener.pause;
+
+        // Write zero gain before the effect starts. Waiting for Update could leak music into the onset.
+        internal void MuteBackgroundForCue(bool ui)
+        {
+            if (Settings?.sfx == false || (!ui && !GameEffectsAudible)) return;
+            _backgroundFade = 0f;
+            _backgroundHold = Tuning.cueMuteHoldSeconds;
+            ApplyBackgroundVolumes();
+        }
+
+        void ApplyBackgroundVolumes()
+        {
+            float fade = Mathf.Sin(_backgroundFade * Mathf.PI * 0.5f);
+            float gain = fade * fade;
+            _sources[_active].volume = gain * Mathf.Sin(_fade * Mathf.PI * 0.5f);
+            _sources[1 - _active].volume = _fade < 1f ? gain * Mathf.Cos(_fade * Mathf.PI * 0.5f) : 0f;
+            _ambience.volume = gain * _ambienceVolume;
         }
 
         static float Approach(float v, float target, float step) =>
@@ -122,7 +165,7 @@ namespace Skp.Audio
         {
             var m = Tuning.mixer;
             if (m == null) return;
-            m.SetFloat(AudioTuning.MusicVolume, _musicDb);
+            m.SetFloat(AudioTuning.MusicVolume, MusicDb);
             m.SetFloat(AudioTuning.SfxVolume, _sfxDb);
             m.SetFloat(AudioTuning.GameVolume, _gameDb);
             m.SetFloat(AudioTuning.MusicCutoff, _cutoff);
@@ -151,7 +194,6 @@ namespace Skp.Audio
             if (_fade < 1f)
             {
                 _fade = 1f;
-                _sources[_active].volume = 1f;
                 var other = _sources[1 - _active];
                 other.volume = 0f; other.Stop(); other.clip = null;
             }

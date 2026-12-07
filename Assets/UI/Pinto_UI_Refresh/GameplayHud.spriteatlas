@@ -1,0 +1,121 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!687078895 &4343727234628468602
+SpriteAtlas:
+  serializedVersion: 3
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: GameplayHud
+  m_EditorData:
+    serializedVersion: 2
+    textureSettings:
+      serializedVersion: 2
+      anisoLevel: 1
+      compressionQuality: 50
+      maxTextureSize: 2048
+      textureCompression: 0
+      filterMode: 1
+      generateMipMaps: 0
+      readable: 0
+      crunchedCompression: 0
+      sRGB: 1
+    platformSettings:
+    - serializedVersion: 4
+      m_BuildTarget: DefaultTexturePlatform
+      m_MaxTextureSize: 2048
+      m_ResizeAlgorithm: 0
+      m_TextureFormat: -1
+      m_TextureCompression: 0
+      m_CompressionQuality: 50
+      m_CrunchedCompression: 0
+      m_AllowsAlphaSplitting: 0
+      m_Overridden: 0
+      m_IgnorePlatformSupport: 0
+      m_AndroidETC2FallbackOverride: 0
+      m_ForceMaximumCompressionQuality_BC6H_BC7: 0
+    packingSettings:
+      serializedVersion: 2
+      padding: 4
+      blockOffset: 1
+      allowAlphaSplitting: 0
+      enableRotation: 0
+      enableTightPacking: 0
+      enableAlphaDilation: 0
+    secondaryTextureSettings: {}
+    variantMultiplier: 1
+    packables:
+    - {fileID: 21300000, guid: 247ead520cbe47b7b78a05d335dc11b1, type: 3}
+    - {fileID: 21300000, guid: bc84d18db6e444d686155519f524df84, type: 3}
+    - {fileID: 21300000, guid: 2679d6d057666ea4182d52e4d11554ec, type: 3}
+    - {fileID: 21300000, guid: d7c782d45ac447f1a4ea789c9104be2c, type: 3}
+    - {fileID: 21300000, guid: d212fdb0838f498887824075daec95e3, type: 3}
+    - {fileID: 21300000, guid: 399545e811fc4a80bfeec0b54b620a41, type: 3}
+    - {fileID: 21300000, guid: 860c47435a154b89836faf2eb7ba74c5, type: 3}
+    - {fileID: 21300000, guid: 45a8959d3dcf4fa1b41d2a2a61dd77aa, type: 3}
+    - {fileID: 21300000, guid: ffcc1b24e9fe404e8cbf2c37713001be, type: 3}
+    - {fileID: 21300000, guid: 9c48203160fe41658aedf6b648876eff, type: 3}
+    - {fileID: 21300000, guid: 94e2d0095f6d4859a51f7792151ca921, type: 3}
+    - {fileID: 21300000, guid: 878aa07eca7542da8de2ed540cad8bd5, type: 3}
+    - {fileID: 21300000, guid: b69cf01e4ac74d3186708e0bf4df9c1a, type: 3}
+    - {fileID: 21300000, guid: 63fdc17d0c664f84a536d70d74f026c9, type: 3}
+    - {fileID: 21300000, guid: 9dd07ed56972489b847abbfa7d097e13, type: 3}
+    - {fileID: 21300000, guid: 03261389dcb198b4692d0e18b57a399d, type: 3}
+    - {fileID: 21300000, guid: e951cad468d046798e8dbb6768589b98, type: 3}
+    - {fileID: 21300000, guid: 095ab131901a4d2bb778d919c3bcd73b, type: 3}
+    - {fileID: 21300000, guid: a10f1d32afc1445db262b224c4638308, type: 3}
+    - {fileID: 21300000, guid: 41be33e755e1411d95d333aacafbf4f0, type: 3}
+    - {fileID: 21300000, guid: f51a80063f284f46ab3ae698a941f128, type: 3}
+    - {fileID: 21300000, guid: c25f9648d5bb44ad88ce1efb179d5303, type: 3}
+    - {fileID: 21300000, guid: 7b198e0282b64affbf33fdd2b343abf5, type: 3}
+    - {fileID: 21300000, guid: fa972685685a4446a6b7b956130a1e25, type: 3}
+    - {fileID: 21300000, guid: 6160a74c71bd460fb8e2fef0583a8a61, type: 3}
+    - {fileID: 21300000, guid: 888e6dfea70d47e681a257fc3262103c, type: 3}
+    - {fileID: 21300000, guid: c7e245105790448c8ebdb4c420c491a8, type: 3}
+    - {fileID: 21300000, guid: adcaa26b44ed4a4aa479de0bcfcfdc3c, type: 3}
+    - {fileID: 21300000, guid: 1e528d8cbed34a5b9c0cd2779195e9a1, type: 3}
+    - {fileID: 21300000, guid: 40b9993eedd84a009885c86f6d61bf3c, type: 3}
+    - {fileID: 21300000, guid: b4322471901847429563328f3e29ca7d, type: 3}
+    - {fileID: 21300000, guid: 3dd78f96d3ce4897a5299eab1fb10f6c, type: 3}
+    bindAsDefault: 1
+    isAtlasV2: 0
+    cachedData: {fileID: 0}
+    packedSpriteRenderDataKeys:
+    - c7e245105790448c8ebdb4c420c491a8: 21300000
+    - d212fdb0838f498887824075daec95e3: 21300000
+    - 2679d6d057666ea4182d52e4d11554ec: 21300000
+    - 9c48203160fe41658aedf6b648876eff: 21300000
+    - 095ab131901a4d2bb778d919c3bcd73b: 21300000
+    - b4322471901847429563328f3e29ca7d: 21300000
+    - 7b198e0282b64affbf33fdd2b343abf5: 21300000
+    - a10f1d32afc1445db262b224c4638308: 21300000
+    - 247ead520cbe47b7b78a05d335dc11b1: 21300000
+    - 860c47435a154b89836faf2eb7ba74c5: 21300000
+    - ffcc1b24e9fe404e8cbf2c37713001be: 21300000
+    - d7c782d45ac447f1a4ea789c9104be2c: 21300000
+    - e951cad468d046798e8dbb6768589b98: 21300000
+    - fa972685685a4446a6b7b956130a1e25: 21300000
+    - 9dd07ed56972489b847abbfa7d097e13: 21300000
+    - f51a80063f284f46ab3ae698a941f128: 21300000
+    - 3dd78f96d3ce4897a5299eab1fb10f6c: 21300000
+    - 41be33e755e1411d95d333aacafbf4f0: 21300000
+    - c25f9648d5bb44ad88ce1efb179d5303: 21300000
+    - 399545e811fc4a80bfeec0b54b620a41: 21300000
+    - 94e2d0095f6d4859a51f7792151ca921: 21300000
+    - 03261389dcb198b4692d0e18b57a399d: 21300000
+    - adcaa26b44ed4a4aa479de0bcfcfdc3c: 21300000
+    - 6160a74c71bd460fb8e2fef0583a8a61: 21300000
+    - 1e528d8cbed34a5b9c0cd2779195e9a1: 21300000
+    - 63fdc17d0c664f84a536d70d74f026c9: 21300000
+    - bc84d18db6e444d686155519f524df84: 21300000
+    - 45a8959d3dcf4fa1b41d2a2a61dd77aa: 21300000
+    - b69cf01e4ac74d3186708e0bf4df9c1a: 21300000
+    - 40b9993eedd84a009885c86f6d61bf3c: 21300000
+    - 878aa07eca7542da8de2ed540cad8bd5: 21300000
+    - 888e6dfea70d47e681a257fc3262103c: 21300000
+  m_MasterAtlas: {fileID: 0}
+  m_RenderDataMap: {}
+  m_Tag: GameplayHud
+  m_IsVariant: 0
+  m_Guid: d437b07b389cb7a4da93c50d7a86a52f

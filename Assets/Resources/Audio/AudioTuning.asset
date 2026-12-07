@@ -17,18 +17,20 @@ MonoBehaviour:
   sfxGroup: {fileID: -2187907379881558514, guid: ca671e4a80132c94e8d79a1293303db1, type: 2}
   gameGroup: {fileID: 9133580499858575660, guid: ca671e4a80132c94e8d79a1293303db1, type: 2}
   uiGroup: {fileID: 392290177678028935, guid: ca671e4a80132c94e8d79a1293303db1, type: 2}
-  menu: {fileID: 8300000, guid: 11dfa184583d53648b807116c71421c9, type: 3}
-  act1: {fileID: 8300000, guid: 1f170249a7e5424419bdbacd4cca8e0a, type: 3}
-  act2: {fileID: 8300000, guid: 46f76d2a7e01d4944b1bd52bd258966f, type: 3}
-  act3: {fileID: 8300000, guid: 0c1b5b5262688d246b5cd89d0ee49545, type: 3}
-  boss: {fileID: 8300000, guid: 41a79ec6d7b71044387a3f2d6b9636e7, type: 3}
+  menu: {fileID: 8300000, guid: 2e1ea8519db54af2897f89ab17cb478c, type: 3}
+  act1: {fileID: 8300000, guid: a18fa8e5988d49d2862592a92292a281, type: 3}
+  act2: {fileID: 8300000, guid: a18fa8e5988d49d2862592a92292a281, type: 3}
+  act3: {fileID: 8300000, guid: a18fa8e5988d49d2862592a92292a281, type: 3}
+  boss: {fileID: 8300000, guid: d22eed6d2ab74a199bbd9a7f4be296ab, type: 3}
   nightAmbience: {fileID: 8300000, guid: f4f95d0a1b2ba1641b9b733ed5a7fe7f, type: 3}
-  ambienceVolume: 0.13
-  musicDb: -9
-  sfxDb: -3
+  ambienceVolume: 0.065
+  musicDb: -14
+  sfxDb: -5.5
   muteDb: -80
-  pauseMusicDuckDb: -12
+  pauseMusicDuckDb: -7
   pauseGameDuckDb: -80
+  cueMuteHoldSeconds: 0.12
+  cueMuteReleaseSeconds: 0.3
   levelFadeSeconds: 0.25
   trackCrossfadeSeconds: 1.2
   openCutoffHz: 22000
@@ -37,5 +39,5 @@ MonoBehaviour:
   dimensionGlideSeconds: 0.45
   gameVoices: 8
   uiVoices: 3
-  sameCueInterval: 0.05
-  defaultCueVolume: 0.7
+  sameCueInterval: 0.12
+  defaultCueVolume: 0.5

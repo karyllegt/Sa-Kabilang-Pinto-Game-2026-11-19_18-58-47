@@ -1,4 +1,5 @@
 using Skp.Player;
+using Skp.Dimensions;
 
 namespace Skp.Audio
 {
@@ -37,7 +38,12 @@ namespace Skp.Audio
             sim.EnemyKilled += _ => Sfx.Cue(Kill);
             sim.ShadowStunned += () => Sfx.Cue(Stun);
             sim.LedgeCrumbled += _ => Sfx.Cue(Crumble);
-            sim.DimensionChanged += _ => Sfx.Cue("dimension");
+            sim.DimensionChanged += dimension => Sfx.Cue(dimension switch
+            {
+                Dim.Spirit => "dimension_spirit",
+                Dim.Inverted => "dimension_inverted",
+                _ => "dimension_ordinary",
+            });
         }
 
         /// <summary>Per tick: counts air time so tiny hops and ledge steps do not thud.</summary>

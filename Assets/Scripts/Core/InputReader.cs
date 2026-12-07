@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 namespace Skp.Core
 {
     /// <summary>
-    /// The only gameplay input entry point. Reads the "Gameplay" map of the project-wide
+    /// Reads the "Gameplay" map of the project-wide
     /// actions (Assets/Settings/Input/SkpControls.inputactions): keyboard, gamepad and the
     /// on-screen touch buttons all feed the same actions. No UnityEngine.Input calls anywhere.
     /// While <see cref="Blocked"/> is true (wipes, dialogs), every query returns "not pressed".

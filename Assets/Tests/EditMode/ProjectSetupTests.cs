@@ -3,9 +3,12 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using NUnit.Framework;
 using Skp.Core;
+using Skp.Save;
+using Skp.UI;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.OnScreen;
 using UnityEngine.Rendering.Universal;
@@ -112,6 +115,59 @@ namespace Skp.Tests
             foreach (var b in buttons)
                 Assert.Contains(b.controlPath, bound, b.name + " must drive a bound control");
         }
+
+        [Test]
+        public void TouchGesturesTrackSeparateFingersAndMirrorTheUnlockedLayout()
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/UI/TouchControls.prefab");
+            var instance = Object.Instantiate(prefab);
+            try
+            {
+                var controls = instance.GetComponent<TouchControls>();
+                controls.Apply(new GameSettings { touch = TouchMode.On });
+                controls.SetSkills(true, true, false);
+                controls.SetPlaying(true, true);
+                var move = controls.buttons.transform.Find("Move Gesture").GetComponent<TouchGesturePad>();
+                var dash = controls.buttons.transform.Find("Dash Gesture").GetComponent<TouchGesturePad>();
+                var moveRect = (RectTransform)move.transform;
+                var dashRect = (RectTransform)dash.transform;
+
+                var movingFinger = new PointerEventData(null) { pointerId = 1, position = ScreenPoint(moveRect, 0, 0) };
+                var dashingFinger = new PointerEventData(null) { pointerId = 2, position = ScreenPoint(dashRect, 0, 0) };
+                move.OnPointerDown(movingFinger);
+                dash.OnPointerDown(dashingFinger);
+                movingFinger.position = ScreenPoint(moveRect, 32, 0);
+                dashingFinger.position = ScreenPoint(dashRect, -10, 44);
+                move.OnDrag(movingFinger);
+                dash.OnDrag(dashingFinger);
+                Assert.AreEqual(0, dash.TakeDashDirection(), "vertical motion does not dash");
+
+                dashingFinger.position = ScreenPoint(dashRect, -44, 0);
+                dash.OnDrag(dashingFinger);
+                dash.OnPointerUp(dashingFinger);
+                Assert.AreEqual(-1, dash.TakeDashDirection());
+                Assert.AreEqual(0, dash.TakeDashDirection(), "one dash per swipe");
+                Assert.AreEqual(1, move.MoveDirection, "the second finger does not interrupt movement");
+                move.OnPointerUp(movingFinger);
+                Assert.AreEqual(0, move.MoveDirection);
+
+                var visible = instance.GetComponentsInChildren<OnScreenButton>().Select(b => b.name);
+                CollectionAssert.AreEquivalent(new[] { "Jump", "Ward", "Veil", "Bolt", "Door" }, visible);
+                var jump = controls.buttons.transform.Find("Jump");
+                var jumpFace = jump.Find("Round face").GetComponent<Graphic>();
+                Assert.IsTrue(jumpFace.raycastTarget);
+                Assert.AreEqual(jump.gameObject, ExecuteEvents.GetEventHandler<IPointerDownHandler>(jumpFace.gameObject));
+                controls.Apply(new GameSettings { touch = TouchMode.On, leftHanded = true });
+                Assert.AreEqual(1f, moveRect.anchorMin.x);
+                Assert.AreEqual(0f, dashRect.anchorMin.x);
+                Assert.Less(moveRect.anchoredPosition.x, 0f);
+                Assert.Greater(dashRect.anchoredPosition.x, 0f);
+            }
+            finally { Object.DestroyImmediate(instance); }
+        }
+
+        static Vector2 ScreenPoint(RectTransform pad, float x, float y) =>
+            RectTransformUtility.WorldToScreenPoint(null, pad.TransformPoint(new Vector3(x, y)));
 
         [Test]
         public void NoLegacyInputApi_InGameCode()
