@@ -39,14 +39,7 @@ public static class SkpUiAudit
         ("13b_level_clear_new_skill", "LEVEL CLEAR"),
     };
 
-    [MenuItem("Sa Kabilang Pinto/Smooth Art/UI/Open UI Journey")]
-    static void OpenSmoothUi()
-    {
-        if (!EditorApplication.isPlayingOrWillChangePlaymode && EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
-            EditorSceneManager.OpenScene(Skp.Preview.SmoothUiPreview.ScenePath);
-    }
-
-    [MenuItem("Sa Kabilang Pinto/Smooth Art/UI/Capture Phone Screens")]
+    [MenuItem("Sa Kabilang Pinto/Smooth Art/Campaign/Capture Phone Screens")]
     static void CaptureSmoothUi()
     {
         if (EditorApplication.isPlayingOrWillChangePlaymode || !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
@@ -90,8 +83,7 @@ public static class SkpUiAudit
     {
         Skp.Preview.SmoothUiArt LoadArt()
         {
-            var art = comparison ? AssetDatabase.LoadAssetAtPath<CampaignArt>(CampaignArt.AssetPath)?.ui :
-                AssetDatabase.LoadAssetAtPath<Skp.Preview.SmoothUiArt>(Skp.Preview.SmoothUiPreview.ArtPath);
+            var art = AssetDatabase.LoadAssetAtPath<CampaignArt>(CampaignArt.AssetPath)?.ui;
             if (art == null) throw new InvalidOperationException("Smooth UI art asset is missing.");
             return art;
         }
@@ -123,7 +115,7 @@ public static class SkpUiAudit
         }
         var report = new Report();
         var previousReport = new Report();
-        var save = new SaveService(Skp.Preview.SmoothActIPreview.NewSaveDirectory());
+        var save = new SaveService(ActIReview.NewSaveDirectory());
         var output = comparison ? CampaignOutDir : SmoothOutDir;
         var samples = States().Where(s => targetStates.ContainsKey(s.Name)).ToList();
         if (!comparison)

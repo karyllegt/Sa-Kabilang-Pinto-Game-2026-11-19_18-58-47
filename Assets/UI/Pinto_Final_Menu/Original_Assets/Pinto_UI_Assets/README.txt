@@ -1,1 +1,0 @@
-Use Main_Menu_States for corrected text-only unselected sprites, ornate selected sprites and five independent separators. See Unity_Implementation_Prompt.txt. Original artwork retained.

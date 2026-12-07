@@ -1,12 +1,6 @@
 # Sa Kabilang Pinto: project context
 
-Last updated Nov 19, 2026. Real deadline: **Dec 1, 2026** (the group's deadline). Current mode: **solo build by Karylle G. Torres**. Ignore the team roles and timeline below unless the group re-forms; the whole game (code, art, UI, writing, audio, testing) is built by one person with Claude's help.
-
-## What this is
-Sa Kabilang Pinto ("Beyond the Door", "The Lantern Between Worlds") is a 2D Android Filipino-folklore platformer by Pangkat Parol for the CSEL course. Concept credited to Karylle Torres and Pangkat Parol. Target: Unity 2D, Android build.
-
-## Team (original roles, now inactive)
-Karylle G. Torres (Game Director, Lead Programmer), Mary Rose G. Balcarse (Pixel Artist, UI), Ronn Lester T. Esquierda (Level Designer, Narrative Writer), Nash Abrenica (Audio, QA Lead).
+See the [project README](../README.md) for the current campaign, controls, and team roles. The design notes below record original targets and prototype decisions.
 
 ## Game design essentials
 - Protagonist Tala (boy or girl variant). Three dimensions: Ordinary, Spirit, Inverted (flips gravity upward). A Spirit shadow (Anino) chases the player by replaying recorded positions.

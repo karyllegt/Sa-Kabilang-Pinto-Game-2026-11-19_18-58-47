@@ -26,9 +26,6 @@ namespace Skp.Core
         public CampaignPresentation(GameRoot root)
         {
             _root = root;
-#if UNITY_EDITOR
-            if (UnityEditor.SessionState.GetBool(SmoothActIPreview.SessionKey, false)) return;
-#endif
             if (Array.IndexOf(Environment.GetCommandLineArgs(), "-legacy-art") >= 0) return;
             var selection = Resources.Load<CampaignArtSelection>(CampaignArtSelection.ResourcePath);
             if (selection == null || !selection.useSmoothArt) return;
