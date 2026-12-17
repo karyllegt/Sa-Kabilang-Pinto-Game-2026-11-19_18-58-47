@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace Skp.UI
 {
-    /// <summary>The lower banner shared by all new and previously learned skill pages.</summary>
+    /// <summary>Centered illustrated instructions for realm doors and skill pickups.</summary>
     internal sealed class SkillBanner
     {
         static readonly Color32 Brass = new Color32(156, 119, 83, 255);
@@ -19,52 +19,45 @@ namespace Skp.UI
         public TextMeshProUGUI Description { get; }
         public PixelButton Continue { get; }
 
+        readonly RectTransform _shade;
+        readonly GuidePractice _practice;
+        static readonly Vector2 Center = Vector2.one * 0.5f;
+
         public SkillBanner(Transform parent)
         {
-            var border = Face(parent, "Lantern skill banner", Brass);
-            border.raycastTarget = true;
-            Frame = border.rectTransform;
-            Frame.anchorMin = new Vector2(0.028f, 0);
-            Frame.anchorMax = new Vector2(0.972f, 0);
-            Frame.pivot = new Vector2(0.5f, 0);
-            Frame.anchoredPosition = new Vector2(0, 24);
-            Frame.sizeDelta = Vector2.zero;
-
-            var backing = Face(Frame, "Backing", new Color32(21, 25, 31, 255));
-            UiKit.Stretch(backing.rectTransform, 1, 1, 1, 1);
-            var rule = UiKit.Fill(backing.transform, "Brass rule", new Color32(103, 78, 69, 255)).rectTransform;
-            rule.anchorMin = new Vector2(0, 1);
-            rule.anchorMax = Vector2.one;
-            rule.offsetMin = new Vector2(8, -10);
-            rule.offsetMax = new Vector2(-8, -9);
-
-            var row = Frame.gameObject.AddComponent<HorizontalLayoutGroup>();
-            row.spacing = 19;
-            row.padding = new RectOffset(18, 26, 20, 18);
-            row.childAlignment = TextAnchor.MiddleLeft;
-            row.childControlWidth = row.childControlHeight = true;
-            row.childForceExpandWidth = row.childForceExpandHeight = false;
-            backing.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
-            UiKit.Fit(row, horizontal: false);
-
-            var badge = Face(row.transform, "Icon frame", new Color32(119, 86, 64, 255));
-            UiKit.Size(badge, 128, 106);
-            var well = Face(badge.transform, "Icon well", new Color32(45, 37, 43, 255));
+            var shade = UiKit.Fill(parent, "Guide shade", new Color32(9, 4, 20, 184));
+            shade.raycastTarget = true;
+            _shade = UiKit.Stretch(shade.rectTransform);
+            Frame = Face(_shade, "Illustrated guide", Brass).rectTransform;
+            UiKit.Place(Frame, Center, Center, Vector2.zero, new Vector2(790, 408));
+            var backing = Face(Frame, "Backing", new Color32(35, 17, 36, 255));
+            UiKit.Stretch(backing.rectTransform, 1.5f, 1.5f, 1.5f, 1.5f);
+            var badge = Face(Frame, "Icon frame", Brass);
+            Place(badge.rectTransform, 58, 52, 68, 68);
+            var well = Face(badge.transform, "Icon well", new Color32(23, 10, 32, 255));
             UiKit.Stretch(well.rectTransform, 1, 1, 1, 1);
-            Icon = UiKit.Picture(well.transform, "Skill icon", null, new Vector2(104, 92));
-            UiKit.Stretch(Icon.rectTransform, 12, 7, 12, 7);
+            Icon = UiKit.Picture(well.transform, "Guide icon", null, Vector2.zero);
+            UiKit.Stretch(Icon.rectTransform, 5, 5, 5, 5);
 
-            var copy = UiKit.VStack(row.transform, "Skill information", 0, align: TextAnchor.MiddleLeft);
-            copy.childForceExpandWidth = true;
-            UiKit.Size(copy, flexW: 1);
-            Status = UiKit.Text(copy.transform, "Skill status", "", 16, new Color32(169, 218, 202, 255), TextAlignmentOptions.Left);
+            Status = UiKit.Label(Frame, "Progress", "", 16, new Color32(165, 232, 207, 255), TextAlignmentOptions.Left, false);
+            Place(Status.rectTransform, 438, 31, 656, 24);
             Status.fontStyle = FontStyles.Bold;
             Status.characterSpacing = 6;
-            Title = UiKit.Text(copy.transform, "Skill name", "", 42, Gold, TextAlignmentOptions.Left);
-            Description = UiKit.Text(copy.transform, "Skill description", "", 25,
-                new Color32(247, 234, 215, 255), TextAlignmentOptions.Left);
-
-            Continue = UiKit.Button(row.transform, "Continue", "", new Vector2(150, UiKit.MinTarget), 22);
+            Title = UiKit.Label(Frame, "Title", "", 35, Gold, TextAlignmentOptions.Left, false);
+            Place(Title.rectTransform, 438, 62, 656, 47);
+            Title.enableAutoSizing = true;
+            Title.fontSizeMin = 22;
+            Title.fontSizeMax = 35;
+            _practice = GuidePractice.Build(Frame);
+            Place(_practice.Strip, 395, 195, 742, 192);
+            Description = UiKit.Label(Frame, "Instructions", "", 22,
+                new Color32(250, 238, 220, 255), TextAlignmentOptions.Left);
+            Place(Description.rectTransform, 314, 347, 578, 100);
+            Description.enableAutoSizing = true;
+            Description.fontSizeMin = 16;
+            Description.fontSizeMax = 22;
+            Continue = UiKit.Button(Frame, "Continue", "", new Vector2(144, UiKit.MinTarget), 22);
+            Place(Continue.frame.rectTransform, 693, 347, 144, UiKit.MinTarget);
             var colors = ColorBlock.defaultColorBlock;
             colors.normalColor = new Color32(241, 191, 120, 255);
             colors.selectedColor = new Color32(255, 208, 143, 255);
@@ -84,10 +77,26 @@ namespace Skp.UI
             }
         }
 
-        public void SetTitle(string title, string alias)
+        static void Place(RectTransform rect, float x, float y, float w, float h) =>
+            UiKit.Place(rect, Vector2.up, Center, new Vector2(x, -y), new Vector2(w, h));
+
+        public void SetActive(bool active) => _shade.gameObject.SetActive(active);
+
+        public void Fit()
         {
-            var name = CultureInfo.InvariantCulture.TextInfo.ToTitleCase((title ?? "").ToLowerInvariant());
-            Title.text = string.IsNullOrEmpty(alias) ? name : $"{name}  <size=55%><i>{alias}</i></size>";
+            var size = _shade.rect.size;
+            float scale = Mathf.Min(1f, size.x / 820f, size.y / 438f);
+            if (scale > 0) Frame.localScale = Vector3.one * scale;
+        }
+
+        public void Show(DialogLine line, bool boy)
+        {
+            var name = line.Name;
+            if (line.Who == Speaker.Skill)
+                name = CultureInfo.InvariantCulture.TextInfo.ToTitleCase(name.ToLowerInvariant());
+            Title.text = string.IsNullOrEmpty(line.SkillAlias) ? name : $"{name}  <size=55%><i>{line.SkillAlias}</i></size>";
+            _practice.Show(line.Illustration, line.StepNumber, boy);
+            Fit();
         }
 
         static Image Face(Transform parent, string name, Color color)

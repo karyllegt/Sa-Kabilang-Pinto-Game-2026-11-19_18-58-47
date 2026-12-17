@@ -15,7 +15,7 @@ MonoBehaviour:
   id: glide
   displayName: PAKPAK GLIDE
   filipinoName: Pakpak
-  description: Hold JUMP while falling to glide slowly down.
+  description: Hold the JUMP button while falling to glide slowly down.
   tag: PASSIVE
   color: {r: 0.56078434, g: 0.827451, b: 1, a: 1}
   type: 0

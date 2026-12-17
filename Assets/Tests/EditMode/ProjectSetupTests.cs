@@ -2,6 +2,7 @@ using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 using NUnit.Framework;
+using Skp.Audio;
 using Skp.Core;
 using Skp.Save;
 using Skp.UI;
@@ -24,7 +25,7 @@ namespace Skp.Tests
         // ------------------------------------------------------------ imports
 
         [Test]
-        public void EveryArtTexture_IsPointFilteredUncompressedSprite_WithCalibratedScale()
+        public void EveryArtTexture_HasTheExpectedSamplingAndScale()
         {
             var guids = AssetDatabase.FindAssets("t:Texture2D", new[] { "Assets/Art" });
             Assert.GreaterOrEqual(guids.Length, 56, "all provided sprites imported");
@@ -33,10 +34,11 @@ namespace Skp.Tests
                 var path = AssetDatabase.GUIDToAssetPath(g);
                 if (!path.EndsWith(".png")) continue; // TMP atlas sub-assets live elsewhere
                 var ti = (TextureImporter)AssetImporter.GetAtPath(path);
-                Assert.AreEqual(TextureImporterType.Sprite, ti.textureType, path);
-                Assert.AreEqual(FilterMode.Point, ti.filterMode, path);
-                // A-7: 3x art in Characters48 is 48 PPU (same world size); everything else stays 16 PPU
-                if (path.StartsWith("Assets/Art/Recovered/"))
+                bool smooth = path.StartsWith("Assets/Art/Smooth/");
+                bool marks = path == "Assets/Art/Smooth/UI/Theme/LanternMarks.png";
+                Assert.AreEqual(marks ? TextureImporterType.Default : TextureImporterType.Sprite, ti.textureType, path);
+                Assert.AreEqual(smooth ? FilterMode.Bilinear : FilterMode.Point, ti.filterMode, path);
+                if (smooth || path.StartsWith("Assets/Art/Recovered/"))
                     Assert.Greater(ti.spritePixelsPerUnit, 0, path + " calibrated source; active player world size is checked separately");
                 else Assert.AreEqual(SkpAssetImportSettings.IsHiDetail(path) ? 48f : 16f, ti.spritePixelsPerUnit, path);
                 Assert.AreEqual(TextureImporterCompression.Uncompressed, ti.textureCompression, path);
@@ -67,15 +69,20 @@ namespace Skp.Tests
         [Test]
         public void EveryAudioClip_IsImported()
         {
-            // the 18 provided effects; the M6 skill sounds are generated into Sfx/Skills
-            var sfx = AssetDatabase.FindAssets("t:AudioClip", new[] { "Assets/Audio/Sfx" }).Select(AssetDatabase.GUIDToAssetPath).ToArray();
-            Assert.AreEqual(18, sfx.Count(p => p.EndsWith(".ogg") && System.IO.Path.GetDirectoryName(p).Replace("\\", "/") == "Assets/Audio/Sfx"));
-            Assert.AreEqual(10, sfx.Count(p => p.StartsWith("Assets/Audio/Sfx/Skills/")));
-            // the 5 provided tracks, plus (M8) their seamless loops in Music/Loops and 4 generated effects
-            var music = AssetDatabase.FindAssets("t:AudioClip", new[] { "Assets/Audio/Music" }).Select(AssetDatabase.GUIDToAssetPath).ToArray();
-            Assert.AreEqual(5, music.Count(p => p.EndsWith(".ogg") && System.IO.Path.GetDirectoryName(p).Replace("\\", "/") == "Assets/Audio/Music"));
-            Assert.AreEqual(5, music.Count(p => p.StartsWith("Assets/Audio/Music/Loops/")));
-            Assert.AreEqual(4, sfx.Count(p => p.StartsWith("Assets/Audio/Sfx/Generated/")));
+            var bank = AssetDatabase.LoadAssetAtPath<SfxBank>(SkpSkillSetup.BankPath);
+            var tuning = AssetDatabase.LoadAssetAtPath<AudioTuning>(SkpAudioSetup.TuningPath);
+            Assert.IsNotNull(bank);
+            Assert.IsNotNull(tuning);
+            var assigned = bank.entries.Select(e => e.clip).Concat(new[] {
+                tuning.menu, tuning.act1, tuning.act2, tuning.act3, tuning.boss, tuning.nightAmbience
+            }).ToArray();
+            Assert.IsFalse(assigned.Any(clip => clip == null), "Missing audio assignment");
+            var paths = assigned.Select(clip => AssetDatabase.GetAssetPath(clip)).Distinct().ToArray();
+            Assert.AreEqual(25, paths.Count(p => p.StartsWith(SkpPresentationUpgrade.Foley)));
+            Assert.AreEqual(19, paths.Count(p => p.StartsWith(SkpPresentationUpgrade.UpbeatSfx)));
+            Assert.AreEqual(3, paths.Count(p => p.StartsWith(SkpPresentationUpgrade.UpbeatMusic)));
+            var imported = AssetDatabase.FindAssets("t:AudioClip", new[] { "Assets/Audio" });
+            CollectionAssert.AreEquivalent(imported.Select(AssetDatabase.GUIDToAssetPath), paths);
         }
 
         // ------------------------------------------------------------ input
@@ -94,6 +101,11 @@ namespace Skp.Tests
             var asset = AssetDatabase.LoadAssetAtPath<InputActionAsset>(ActionsPath);
             var map = asset.FindActionMap(InputReader.GameplayMap, true);
             CollectionAssert.AreEquivalent(InputReader.GameplayActions, map.actions.Select(a => a.name).ToArray());
+            foreach (var path in new[] { "<Keyboard>/s", "<Keyboard>/downArrow", "<Gamepad>/dpad/down" })
+            {
+                Assert.IsTrue(map["Drop"].bindings.Any(b => b.path == path));
+                Assert.IsFalse(map["Interact"].bindings.Any(b => b.path == path));
+            }
             foreach (var a in map.actions)
             {
                 Assert.IsTrue(a.bindings.Any(b => b.path != null && b.path.StartsWith("<Keyboard>")), a.name + " keyboard");
@@ -110,14 +122,14 @@ namespace Skp.Tests
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/UI/TouchControls.prefab");
             Assert.IsNotNull(prefab);
             var buttons = prefab.GetComponentsInChildren<OnScreenButton>(true);
-            // M5 thumb layout: left, right, jump, dash, ward, door (pause moved to the HUD; veil and bolt arrive in M6)
-            Assert.GreaterOrEqual(buttons.Length, 6);
+            Assert.AreEqual(9, buttons.Length);
+            Assert.AreEqual(9, buttons.Select(button => button.controlPath).Distinct().Count());
             foreach (var b in buttons)
                 Assert.Contains(b.controlPath, bound, b.name + " must drive a bound control");
         }
 
         [Test]
-        public void TouchGesturesTrackSeparateFingersAndMirrorTheUnlockedLayout()
+        public void TouchArrowsReplaceDragAndHaveDistinctSpritesAndTargets()
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/UI/TouchControls.prefab");
             var instance = Object.Instantiate(prefab);
@@ -125,49 +137,23 @@ namespace Skp.Tests
             {
                 var controls = instance.GetComponent<TouchControls>();
                 controls.Apply(new GameSettings { touch = TouchMode.On });
-                controls.SetSkills(true, true, false);
+                controls.SetSkills(true, true);
                 controls.SetPlaying(true, true);
-                var move = controls.buttons.transform.Find("Move Gesture").GetComponent<TouchGesturePad>();
-                var dash = controls.buttons.transform.Find("Dash Gesture").GetComponent<TouchGesturePad>();
-                var moveRect = (RectTransform)move.transform;
-                var dashRect = (RectTransform)dash.transform;
-
-                var movingFinger = new PointerEventData(null) { pointerId = 1, position = ScreenPoint(moveRect, 0, 0) };
-                var dashingFinger = new PointerEventData(null) { pointerId = 2, position = ScreenPoint(dashRect, 0, 0) };
-                move.OnPointerDown(movingFinger);
-                dash.OnPointerDown(dashingFinger);
-                movingFinger.position = ScreenPoint(moveRect, 32, 0);
-                dashingFinger.position = ScreenPoint(dashRect, -10, 44);
-                move.OnDrag(movingFinger);
-                dash.OnDrag(dashingFinger);
-                Assert.AreEqual(0, dash.TakeDashDirection(), "vertical motion does not dash");
-
-                dashingFinger.position = ScreenPoint(dashRect, -44, 0);
-                dash.OnDrag(dashingFinger);
-                dash.OnPointerUp(dashingFinger);
-                Assert.AreEqual(-1, dash.TakeDashDirection());
-                Assert.AreEqual(0, dash.TakeDashDirection(), "one dash per swipe");
-                Assert.AreEqual(1, move.MoveDirection, "the second finger does not interrupt movement");
-                move.OnPointerUp(movingFinger);
-                Assert.AreEqual(0, move.MoveDirection);
-
-                var visible = instance.GetComponentsInChildren<OnScreenButton>().Select(b => b.name);
-                CollectionAssert.AreEquivalent(new[] { "Jump", "Ward", "Veil", "Bolt", "Door" }, visible);
-                var jump = controls.buttons.transform.Find("Jump");
-                var jumpFace = jump.Find("Round face").GetComponent<Graphic>();
-                Assert.IsTrue(jumpFace.raycastTarget);
-                Assert.AreEqual(jump.gameObject, ExecuteEvents.GetEventHandler<IPointerDownHandler>(jumpFace.gameObject));
-                controls.Apply(new GameSettings { touch = TouchMode.On, leftHanded = true });
-                Assert.AreEqual(1f, moveRect.anchorMin.x);
-                Assert.AreEqual(0f, dashRect.anchorMin.x);
-                Assert.Less(moveRect.anchoredPosition.x, 0f);
-                Assert.Greater(dashRect.anchoredPosition.x, 0f);
+                Assert.IsNull(controls.buttons.transform.Find("Move Gesture"));
+                Assert.AreEqual(9, instance.GetComponentsInChildren<OnScreenButton>().Length);
+                foreach (var name in new[] { "Left", "Right", "Door", "Down", "Jump", "Ward", "Veil", "Bolt", "Dash" })
+                {
+                    var button = controls.buttons.transform.Find(name);
+                    var hit = button.Find("Round face").GetComponent<Image>();
+                    Assert.AreEqual(name, hit.sprite.name);
+                    Assert.AreEqual("ObsidianHud", hit.sprite.texture.name);
+                    Assert.IsTrue(hit.raycastTarget);
+                    Assert.AreSame(button.gameObject, ExecuteEvents.GetEventHandler<IPointerDownHandler>(hit.gameObject));
+                    Assert.IsFalse(button.GetComponent<Image>().enabled);
+                }
             }
             finally { Object.DestroyImmediate(instance); }
         }
-
-        static Vector2 ScreenPoint(RectTransform pad, float x, float y) =>
-            RectTransformUtility.WorldToScreenPoint(null, pad.TransformPoint(new Vector3(x, y)));
 
         [Test]
         public void NoLegacyInputApi_InGameCode()

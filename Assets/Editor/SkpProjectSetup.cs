@@ -26,7 +26,6 @@ public static class SkpProjectSetup
     public const string FontPath = "Assets/Art/Fonts/PressStart2P-Regular.ttf";
     public const string FontAssetPath = "Assets/Resources/Fonts/PressStart2P SDF.asset";
     public const string PixelBoxSprite = "Assets/Art/UI/ui_pixelbox_9slice_border6.png";
-    public const string PixelBoxPrefab = "Assets/Prefabs/UI/PixelBox.prefab";
     public const string TouchPrefab = "Assets/Prefabs/UI/TouchControls.prefab";
     public const string ScenesDir = "Assets/Scenes";
     const string ProjectWideActionsKey = "com.unity.input.settings.actions";
@@ -45,15 +44,12 @@ public static class SkpProjectSetup
         KeepGitFriendlyVersionControl();
         CreateDataAssets();
         var font = CreateFontAsset();
-        CreatePixelBoxPrefab();
         SkpUiSetup.CreateUiAssets();
-        SkpSkillSetup.CreateAssets();    // skill data, icons, fx sprites and sounds (the HUD and the player use them)
-        SkpAudioSetup.CreateAssets();    // M8: mixer, music loops, missing sounds, feel and particles
+        SkpSkillSetup.CreateAssets();
+        SkpAudioSetup.CreateAssets();
         var touch = CreateTouchControlsPrefab(font);
         SkpTestRoomBuilder.Build();      // Player prefab first: the Level scene uses it
-        SkpLevelSetup.CreateDataAssets();
         SkpPrefabSetup.CreateAll();      // R1: level, boss and map prefabs and their catalog (the scenes reference it)
-        SkpTalaAnimSetup.Run();          // R3: Tala's animation sets on the Player prefab
         BuildScenes(font, touch);
         if (File.Exists("Assets/Art/Recovered/Girl/00.png"))
         {
@@ -137,19 +133,6 @@ public static class SkpProjectSetup
         return fa;
     }
 
-    static void CreatePixelBoxPrefab()
-    {
-        EnsureFolder("Assets/Prefabs/UI");
-        var go = new GameObject("PixelBox", typeof(RectTransform), typeof(Image));
-        var img = go.GetComponent<Image>();
-        img.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(PixelBoxSprite);
-        img.type = Image.Type.Sliced;
-        img.pixelsPerUnitMultiplier = 0.5f; // 6 px border drawn at 12 px on the 960x540 reference canvas (2x the 480x270 pixel grid)
-        ((RectTransform)go.transform).sizeDelta = new Vector2(200, 80);
-        PrefabUtility.SaveAsPrefabAsset(go, PixelBoxPrefab);
-        Object.DestroyImmediate(go);
-    }
-
     struct TouchSpec { public string name, label, path; public Vector2 anchor, pos, size; }
 
     static GameObject CreateTouchControlsPrefab(TMP_FontAsset font)
@@ -172,6 +155,7 @@ public static class SkpProjectSetup
         {
             new TouchSpec { name = "Left",     label = "<",    path = "<Gamepad>/dpad/left",    anchor = new Vector2(0, 0), pos = new Vector2(72, 70),    size = new Vector2(104, 96) },
             new TouchSpec { name = "Right",    label = ">",    path = "<Gamepad>/dpad/right",   anchor = new Vector2(0, 0), pos = new Vector2(192, 70),   size = new Vector2(104, 96) },
+            new TouchSpec { name = "Down",     label = "DOWN", path = "<Gamepad>/dpad/down",    anchor = new Vector2(0, 0), pos = new Vector2(148, 61),   size = new Vector2(80, 80) },
             new TouchSpec { name = "Jump",     label = "JUMP", path = "<Gamepad>/buttonSouth",  anchor = new Vector2(1, 0), pos = new Vector2(-76, 72),   size = new Vector2(112, 104) },
             new TouchSpec { name = "Dash",     label = "DASH", path = "<Gamepad>/leftShoulder", anchor = new Vector2(1, 0), pos = new Vector2(-200, 64),  size = new Vector2(104, 88) },
             new TouchSpec { name = "Ward",     label = "WARD", path = "<Gamepad>/buttonNorth",  anchor = new Vector2(1, 0), pos = new Vector2(-324, 64),  size = new Vector2(104, 88) },
@@ -214,54 +198,17 @@ public static class SkpProjectSetup
     static void BuildScenes(TMP_FontAsset font, GameObject touchPrefab)
     {
         EnsureFolder(ScenesDir);
-        BuildScene(SceneNames.Boot, null, font, "", null, null, null, isBoot: true);
+        var boot = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+        CreatePixelCamera();
+        new GameObject("Boot").AddComponent<BootLoader>();
+        EditorSceneManager.SaveScene(boot, $"{ScenesDir}/{SceneNames.Boot}.unity");
         SkpUiSetup.BuildTitleScene();
         SkpUiSetup.BuildMapScene();
         SkpLevelSetup.BuildLevelScene(font, touchPrefab);
 
-        // Boot first; SampleScene leaves the build list (the file itself is kept).
         EditorBuildSettings.scenes = SceneNames.All
             .Select(n => new EditorBuildSettingsScene($"{ScenesDir}/{n}.unity", true))
             .ToArray();
-    }
-
-    static void BuildScene(string name, string backgroundPath, TMP_FontAsset font, string label,
-                           string next, string back, GameObject touchPrefab, bool isBoot = false)
-    {
-        var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-        CreatePixelCamera();
-
-        if (isBoot)
-        {
-            new GameObject("Boot").AddComponent<BootLoader>();
-        }
-        else
-        {
-            if (backgroundPath != null)
-            {
-                var bg = new GameObject("Background").AddComponent<SpriteRenderer>();
-                bg.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(backgroundPath);
-                bg.sortingOrder = -100;
-            }
-            var screen = new GameObject("Screen").AddComponent<PlaceholderScreen>();
-            screen.nextScene = next;
-            screen.backScene = back;
-
-            var canvas = NewCanvas("ScreenCanvas", 0);
-            var panel = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(PixelBoxPrefab), canvas.transform);
-            var prt = (RectTransform)panel.transform;
-            prt.anchorMin = prt.anchorMax = new Vector2(0.5f, 0f);
-            prt.pivot = new Vector2(0.5f, 0f);
-            prt.anchoredPosition = new Vector2(0, 24);
-            prt.sizeDelta = new Vector2(640, 120);
-            AddLabel(panel.transform, label, font, 14);
-
-            var es = new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
-            es.GetComponent<InputSystemUIInputModule>().actionsAsset = AssetDatabase.LoadAssetAtPath<InputActionAsset>(ActionsPath);
-
-            if (touchPrefab != null) PrefabUtility.InstantiatePrefab(touchPrefab);
-        }
-        EditorSceneManager.SaveScene(scene, $"{ScenesDir}/{name}.unity");
     }
 
     /// <summary>A-2/A-7: 3x detail. The camera renders 1440x810 at 48 PPU (the same world view as 480x270 at 16 PPU),

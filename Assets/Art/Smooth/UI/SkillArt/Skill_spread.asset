@@ -15,7 +15,7 @@ MonoBehaviour:
   id: spread
   displayName: TRIPLE BOLT
   filipinoName: Tatlong Sinag
-  description: Your Liwanag Bolt now fires three rays in a fan.
+  description: Tap the BOLT button to fire three rays in a fan.
   tag: UPGRADE
   color: {r: 1, g: 0.827451, b: 0.41568628, a: 1}
   type: 2

@@ -22,6 +22,7 @@ namespace Skp.UI
         public TextMeshProUGUI[] descriptions = new TextMeshProUGUI[8];
 
         public Action BackRequested;
+        public Action<SkillDefinition> GuideRequested;
         bool _wired;
         PixelButton[] _tiles;
         Image[] _tileIcons, _tileSelection;
@@ -44,7 +45,12 @@ namespace Skp.UI
             for (int i = 0; i < tiles.Length; i++)
             {
                 int index = i;
-                tiles[i].Clicked += () => SelectSkill(index);
+                tiles[i].Clicked += () =>
+                {
+                    SelectSkill(index);
+                    firstSelected = tiles[index];
+                    if (!marks[index].enabled) GuideRequested?.Invoke(UiKit.SkillArt.Get(SkillIds.All[index]));
+                };
             }
         }
 

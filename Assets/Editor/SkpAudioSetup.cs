@@ -1,5 +1,4 @@
 // M8: audio and game feel assets.
-// - Missing sounds, synthesized here (original): land, letter pickup, the Bellkeeper's toll hit and the parry.
 // - The active soundtrack and cue assignments come from SkpPresentationUpgrade.
 // - Prototype music loops can still be regenerated when all of the original OGGs are present.
 // - The Audio Mixer (Assets/Audio/SkpMixer.mixer): Master > Music, SFX > (Game, UI), with exposed MusicVolume,
@@ -22,7 +21,6 @@ public static class SkpAudioSetup
 {
     public const string MixerPath = "Assets/Audio/SkpMixer.mixer";
     public const string LoopDir = "Assets/Audio/Music/Loops";
-    public const string GenSfxDir = "Assets/Audio/Sfx/Generated";
     public const string TuningPath = "Assets/Resources/Audio/AudioTuning.asset";
     public const string FeelPath = "Assets/Resources/Feel/FeelTuning.asset";
     public const string FxDir = "Assets/Art/Fx";
@@ -43,89 +41,19 @@ public static class SkpAudioSetup
     public static void CreateAssets()
     {
         SkpProjectSetup.EnsureFolder(LoopDir);
-        SkpProjectSetup.EnsureFolder(GenSfxDir);
         SkpProjectSetup.EnsureFolder("Assets/Resources/Audio");
         SkpProjectSetup.EnsureFolder("Assets/Resources/Feel");
         SkpProjectSetup.EnsureFolder(FxDir);
 
-        WriteSounds();
         if (Tracks.All(track => File.Exists($"Assets/Audio/Music/mus_{track}.ogg"))) MakeLoops();
         AssetDatabase.Refresh();
         var groups = BuildMixer();
-        BuildBank();
+        SkpProjectSetup.CreateIfMissing<SfxBank>(SkpSkillSetup.BankPath);
         BuildTuning(groups);
         SkpPresentationUpgrade.ApplyRecordedAudio();
         BuildFeel();
         AssetDatabase.SaveAssets();
         Debug.Log("[SkpAudioSetup] M8 audio and feel assets ready.");
-    }
-
-    // ------------------------------------------------------------------ sounds
-
-    const int Rate = 22050;
-
-    static float Square(float ph) => (ph % 1f) < 0.5f ? 1f : -1f;
-    static float Tri(float ph) { float p = ph % 1f; return p < 0.5f ? 4f * p - 1f : 3f - 4f * p; }
-    static float Sin(float t, float f) => Mathf.Sin(t * f * 6.2831853f);
-
-    static void WriteSounds()
-    {
-        var rng = new System.Random(11);
-        float Noise() => (float)(rng.NextDouble() * 2 - 1);
-
-        // land: soft low thump with a scuff of noise
-        float lp = 0;
-        Synth("sfx_land", 0.1f, (t, d) => { lp += (Noise() - lp) * 0.25f; return (Sin(t, Mathf.Lerp(150, 70, t / d)) * 0.5f + lp * 0.35f) * Env(t, d, 0.002f, 0.08f); });
-        // letter pickup: paper flutter then two warm notes (G5, D6)
-        float lp2 = 0;
-        Synth("sfx_letter", 0.55f, (t, d) =>
-        {
-            lp2 += (Noise() - lp2) * 0.3f;
-            float flutter = t < 0.14f ? lp2 * 0.35f * (0.6f + 0.4f * Square(t * 38f)) * Env(t, 0.14f, 0.005f, 0.05f) : 0f;
-            float n1 = t >= 0.1f && t < 0.3f ? Tri((t - 0.1f) * 783.99f) * 0.28f * Env(t - 0.1f, 0.2f, 0.004f, 0.08f) : 0f;
-            float n2 = t >= 0.24f ? (Tri((t - 0.24f) * 1174.66f) * 0.24f + Sin(t, 587.33f) * 0.1f) * Env(t - 0.24f, d - 0.24f, 0.004f, 0.25f) : 0f;
-            return flutter + n1 + n2;
-        });
-        // the toll hit: a deep church bell (inharmonic partials, long decay) with a low hum
-        Synth("sfx_toll", 1.6f, (t, d) =>
-        {
-            float e = Mathf.Exp(-t * 2.2f) * Env(t, d, 0.003f, 0.3f);
-            float hum = Sin(t, 98f) * 0.35f;
-            float body = Sin(t, 196f) * 0.3f + Sin(t, 233f * 2.01f) * 0.18f + Sin(t, 196f * 2.76f) * 0.14f + Sin(t, 196f * 5.4f) * 0.08f * Mathf.Exp(-t * 6f);
-            return (hum + body) * e * 0.9f;
-        });
-        // the parry: a bright clang and a rising shimmer
-        Synth("sfx_parry", 0.7f, (t, d) =>
-        {
-            float clang = (Sin(t, 880f) * 0.3f + Sin(t, 880f * 2.4f) * 0.2f + Sin(t, 880f * 3.9f) * 0.12f) * Mathf.Exp(-t * 6f);
-            float hit = Noise() * 0.3f * Mathf.Exp(-t * 60f);
-            float shimmer = Square(Phase(t, f => Mathf.Lerp(520, 1046, Mathf.Clamp01(f / 0.4f)))) * 0.08f * Env(t, d, 0.05f, 0.25f);
-            return (clang + hit + shimmer) * Env(t, d, 0.001f, 0.2f);
-        });
-    }
-
-    static float Env(float t, float d, float attack, float release)
-    {
-        if (t < 0 || t > d) return 0;
-        float a = attack > 0 ? Mathf.Clamp01(t / attack) : 1;
-        float r = release > 0 ? Mathf.Clamp01((d - t) / release) : 1;
-        return a * r;
-    }
-
-    static float Phase(float t, Func<float, float> freq)
-    {
-        const int steps = 32;
-        float dt = t / steps, ph = 0;
-        for (int i = 0; i < steps; i++) ph += freq((i + 0.5f) * dt) * dt;
-        return ph;
-    }
-
-    static void Synth(string name, float seconds, Func<float, float, float> sample)
-    {
-        int n = Mathf.CeilToInt(seconds * Rate);
-        var data = new float[n];
-        for (int i = 0; i < n; i++) data[i] = Mathf.Clamp(sample(i / (float)Rate, seconds), -1f, 1f);
-        WriteWav($"{GenSfxDir}/{name}.wav", data, Rate);
     }
 
     static void WriteWav(string path, float[] data, int rate)
@@ -354,26 +282,6 @@ public static class SkpAudioSetup
 
     // ------------------------------------------------------------------ bank, tuning, feel
 
-    /// <summary>Re-reads every sfx_* clip (the M6 bank plus the generated ones) and sets each volume for headroom.</summary>
-    static void BuildBank()
-    {
-        var bank = AssetDatabase.LoadAssetAtPath<SfxBank>(SkpSkillSetup.BankPath);
-        if (bank == null) { bank = ScriptableObject.CreateInstance<SfxBank>(); AssetDatabase.CreateAsset(bank, SkpSkillSetup.BankPath); }
-        var entries = new List<SfxBank.Entry>();
-        foreach (var guid in AssetDatabase.FindAssets("t:AudioClip", new[] { "Assets/Audio/Sfx" }))
-        {
-            var path = AssetDatabase.GUIDToAssetPath(guid);
-            string n = Path.GetFileNameWithoutExtension(path);
-            if (!n.StartsWith("sfx_")) continue;
-            var clip = AssetDatabase.LoadAssetAtPath<AudioClip>(path);
-            float peak = Peak(clip);
-            entries.Add(new SfxBank.Entry { cue = n.Substring(4), clip = clip, volume = peak > 0 ? Mathf.Min(0.8f, SfxPeak / peak) : 0.7f });
-        }
-        entries.Sort((a, b) => string.CompareOrdinal(a.cue, b.cue));
-        bank.entries = entries.ToArray();
-        EditorUtility.SetDirty(bank);
-    }
-
     public static float Peak(AudioClip clip)
     {
         if (clip == null) return 0;
@@ -401,10 +309,9 @@ public static class SkpAudioSetup
         var t = AssetDatabase.LoadAssetAtPath<FeelTuning>(FeelPath);
         if (t == null) { t = ScriptableObject.CreateInstance<FeelTuning>(); AssetDatabase.CreateAsset(t, FeelPath); }
 
-        var spark = Sprite(FxDir + "/fx_spark_3x3.png", new[] { ".w.", "www", ".w." });
-        var flame = Sprite(FxDir + "/fx_flame_3x4.png", new[] { ".w.", "www", "www", ".w." });
-        var ash = Sprite(FxDir + "/fx_ash_2x2.png", new[] { "ww", "w." });
-        var mote = Sprite(FxDir + "/fx_mote_2x2.png", new[] { "ww", "ww" });
+        const string effects = "Assets/Art/Recovered/Effects/";
+        var flame = AssetDatabase.LoadAssetAtPath<Sprite>(effects + "Effect11.asset");
+        var core = AssetDatabase.LoadAssetAtPath<Sprite>(effects + "MoteCore.asset");
 
         var mat = AssetDatabase.LoadAssetAtPath<Material>(ParticleMaterialPath);
         if (mat == null)
@@ -414,42 +321,8 @@ public static class SkpAudioSetup
             AssetDatabase.CreateAsset(mat, ParticleMaterialPath);
         }
         t.particleMaterial = mat;
-        FxBurst S(FxBurst b, Sprite s) { b.sprite = s; return b; }
-        t.flame = S(t.flame, flame);
-        t.fragment = S(t.fragment, spark);
-        t.veil = S(t.veil, mote);
-        t.bolt = S(t.bolt, spark);
-        t.burnt = S(t.burnt, ash);
-        t.ember = S(t.ember, mote);
-        t.letterGlow = S(t.letterGlow, spark);
+        t.flame.sprite = t.ember.sprite = flame;
+        t.fragment.sprite = t.veil.sprite = t.bolt.sprite = t.burnt.sprite = t.letterGlow.sprite = core;
         EditorUtility.SetDirty(t);
-    }
-
-    /// <summary>A white pixel sprite (tinted by the particle colour), rows top to bottom.</summary>
-    static Sprite Sprite(string path, string[] rows)
-    {
-        int h = rows.Length, w = rows[0].Length;
-        var tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
-        for (int y = 0; y < h; y++) for (int x = 0; x < w; x++)
-            tex.SetPixel(x, h - 1 - y, rows[y][x] == 'w' ? Color.white : new Color(0, 0, 0, 0));
-        tex.Apply();
-        var bytes = tex.EncodeToPNG();
-        UnityEngine.Object.DestroyImmediate(tex);
-        if (!File.Exists(path) || !File.ReadAllBytes(path).SequenceEqual(bytes))
-        {
-            File.WriteAllBytes(path, bytes);
-            AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
-        }
-        var ti = (TextureImporter)AssetImporter.GetAtPath(path);
-        if (ti.textureType != TextureImporterType.Sprite || ti.spritePixelsPerUnit != 16 || ti.filterMode != FilterMode.Point)
-        {
-            ti.textureType = TextureImporterType.Sprite;
-            ti.spritePixelsPerUnit = 16;
-            ti.filterMode = FilterMode.Point;
-            ti.textureCompression = TextureImporterCompression.Uncompressed;
-            ti.mipmapEnabled = false;
-            ti.SaveAndReimport();
-        }
-        return AssetDatabase.LoadAssetAtPath<Sprite>(path);
     }
 }

@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Skp.Save
 {
     public enum TouchMode { Auto, On, Off }
-    public enum TouchHudButton { Jump, Ward, Veil, Bolt, Door, Dash }
+    public enum TouchHudButton { Jump, Ward, Veil, Bolt, Door, Dash, Left, Right, Down }
 
     [Serializable]
     public struct TouchHudPosition
@@ -22,7 +22,22 @@ namespace Skp.Save
     [Serializable]
     public struct TouchHudLayout
     {
-        public TouchHudPosition jump, ward, veil, bolt, door, dash;
+        public TouchHudPosition jump, ward, veil, bolt, door, dash, left, right, down;
+
+        // Keep the responsive corner anchors until the player actually moves a button.
+        public static TouchHudLayout Default
+        {
+            get
+            {
+                var light = new TouchHudPosition { sizePercent = 75, opacityPercent = 80 };
+                var solid = new TouchHudPosition { sizePercent = 75, opacityPercent = 100 };
+                return new TouchHudLayout
+                {
+                    jump = light, left = light, right = light, door = light, down = light,
+                    ward = solid, veil = solid, bolt = solid, dash = solid
+                };
+            }
+        }
 
         public TouchHudPosition Get(TouchHudButton button) => button switch
         {
@@ -32,6 +47,9 @@ namespace Skp.Save
             TouchHudButton.Bolt => bolt,
             TouchHudButton.Door => door,
             TouchHudButton.Dash => dash,
+            TouchHudButton.Left => left,
+            TouchHudButton.Right => right,
+            TouchHudButton.Down => down,
             _ => default,
         };
 
@@ -53,6 +71,9 @@ namespace Skp.Save
                 case TouchHudButton.Bolt: bolt = placement; break;
                 case TouchHudButton.Door: door = placement; break;
                 case TouchHudButton.Dash: dash = placement; break;
+                case TouchHudButton.Left: left = placement; break;
+                case TouchHudButton.Right: right = placement; break;
+                case TouchHudButton.Down: down = placement; break;
             }
         }
     }
@@ -69,9 +90,13 @@ namespace Skp.Save
         public bool reducedFlash;
         public bool highContrast;
         public bool leftHanded; // Preserve the layout of players who enabled mirroring before Edit HUD.
-        public bool dashButton;
+        // Old saves had dashButton=false for the Swift-only control. Start with basic Dash visible too.
+        [SerializeField] bool hideDashButton;
+        public bool dashButton { get => !hideDashButton; set => hideDashButton = !value; }
         public TouchMode touch = TouchMode.Auto;
-        public TouchHudLayout touchHud;
+        // Retain the legacy layout in existing saves. The new controls have different sizes and spacing.
+        [SerializeField] TouchHudLayout touchHud;
+        public TouchHudLayout obsidianHud = TouchHudLayout.Default;
 
         public GameSettings Clone() => (GameSettings)MemberwiseClone();
     }
@@ -100,6 +125,8 @@ namespace Skp.Save
                 Debug.LogWarning("[Settings] unreadable settings file, using defaults: " + e.Message);
                 Data = new GameSettings();
             }
+            // Earlier versions serialized an untouched HUD as an all-zero struct.
+            if (Data.obsidianHud.Equals(default(TouchHudLayout))) Data.obsidianHud = TouchHudLayout.Default;
             return Data;
         }
 

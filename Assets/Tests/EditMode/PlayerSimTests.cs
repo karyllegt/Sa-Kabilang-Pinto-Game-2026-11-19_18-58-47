@@ -47,6 +47,47 @@ namespace Skp.Tests
         static PlayerInputFrame In(int move = 0, bool jumpP = false, bool jump = false, bool dash = false, bool ward = false) =>
             new PlayerInputFrame { MoveX = move, JumpPressed = jumpP, JumpHeld = jump || jumpP, DashPressed = dash, WardPressed = ward };
 
+        [Test]
+        public void Drop_OnePressPerPlatform_StopsAtBase()
+        {
+            var w = new PlayerWorld(new Rect(0, -3, 32, 25));
+            w.Lanterns.Add(new Vector2(8, 6));
+            w.Ledges.Add(new Ledge(new Rect(0, -3, 32, 3), Skp.Dimensions.Dim.All, LedgeKind.Floor));
+            w.Ledges.Add(new Ledge(new Rect(0, 2, 32, 1), Skp.Dimensions.Dim.All, LedgeKind.Floor));
+            w.Ledges.Add(new Rect(4, 5, 8, 1));
+            var sim = NewSim(w);
+            sim.Step(default);
+            var latch = new PlayerInputLatch();
+            foreach (int floor in new[] { 1, 0 })
+            {
+                latch.Collect(new PlayerInputFrame { DropPressed = true });
+                latch.Collect(default);
+                sim.Step(latch.Consume());
+                Assert.IsFalse(sim.Grounded);
+                Assert.AreEqual(0, sim.Coyote);
+                for (int i = 0; i < 60; i++) sim.Step(latch.Consume());
+                Assert.AreSame(w.Ledges[floor], sim.Standing);
+            }
+            sim.Step(new PlayerInputFrame { DropPressed = true });
+            Assert.AreSame(w.Ledges[0], sim.Standing);
+        }
+
+        [Test]
+        public void Drop_Inverted_FollowsGravity()
+        {
+            var w = FlatWorld();
+            w.Ledges.Add(new Rect(4, 4, 10, 1));
+            w.Ledges.Add(new Rect(4, 7, 10, 1));
+            var sim = NewSim(w);
+            sim.SetDimension(Skp.Dimensions.Dim.Inverted);
+            sim.Position.y = 4 - sim.Size.y;
+            sim.Step(default);
+            Assert.AreSame(w.Ledges[1], sim.Standing);
+            sim.Step(new PlayerInputFrame { DropPressed = true });
+            for (int i = 0; i < 60; i++) sim.Step(default);
+            Assert.AreSame(w.Ledges[2], sim.Standing);
+        }
+
         // ------------------------------------------------------------ jump
 
         [Test]

@@ -1,0 +1,564 @@
+fileFormatVersion: 2
+guid: 8466ef41b2fa4c7a9b0820121c49cf76
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 2132002
+    second: veil
+  - first:
+      213: 2132004
+    second: bolt
+  - first:
+      213: 2132006
+    second: dj
+  - first:
+      213: 2132008
+    second: swift
+  - first:
+      213: 2132010
+    second: heart
+  - first:
+      213: 2132012
+    second: spread
+  - first:
+      213: 2132014
+    second: veil2
+  - first:
+      213: 2132016
+    second: glide
+  - first:
+      213: 2132018
+    second: Blank
+  - first:
+      213: 2132020
+    second: Heart_Full
+  - first:
+      213: 2132022
+    second: Heart_Empty
+  - first:
+      213: 2132024
+    second: FlameFrame
+  - first:
+      213: 2132026
+    second: GoldFill
+  - first:
+      213: 2132028
+    second: Score
+  - first:
+      213: 2132030
+    second: Objective
+  - first:
+      213: 2132032
+    second: HintLeft
+  - first:
+      213: 2132034
+    second: HintStar
+  - first:
+      213: 2132036
+    second: HintRight
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 1
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 0
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 16
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: veil
+      rect:
+        serializedVersion: 2
+        x: 49
+        y: 705
+        width: 186
+        height: 168
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 22880200000000000000000000000000
+      internalID: 2132002
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bolt
+      rect:
+        serializedVersion: 2
+        x: 258
+        y: 705
+        width: 186
+        height: 168
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 42880200000000000000000000000000
+      internalID: 2132004
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dj
+      rect:
+        serializedVersion: 2
+        x: 468
+        y: 705
+        width: 186
+        height: 168
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 62880200000000000000000000000000
+      internalID: 2132006
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: swift
+      rect:
+        serializedVersion: 2
+        x: 678
+        y: 705
+        width: 186
+        height: 168
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 82880200000000000000000000000000
+      internalID: 2132008
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: heart
+      rect:
+        serializedVersion: 2
+        x: 49
+        y: 520
+        width: 186
+        height: 168
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a2880200000000000000000000000000
+      internalID: 2132010
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spread
+      rect:
+        serializedVersion: 2
+        x: 258
+        y: 520
+        width: 186
+        height: 168
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c2880200000000000000000000000000
+      internalID: 2132012
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: veil2
+      rect:
+        serializedVersion: 2
+        x: 468
+        y: 520
+        width: 186
+        height: 168
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e2880200000000000000000000000000
+      internalID: 2132014
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: glide
+      rect:
+        serializedVersion: 2
+        x: 678
+        y: 520
+        width: 186
+        height: 168
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 03880200000000000000000000000000
+      internalID: 2132016
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Blank
+      rect:
+        serializedVersion: 2
+        x: 918
+        y: 577
+        width: 186
+        height: 168
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 23880200000000000000000000000000
+      internalID: 2132018
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Heart_Full
+      rect:
+        serializedVersion: 2
+        x: 45
+        y: 363
+        width: 128
+        height: 114
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 43880200000000000000000000000000
+      internalID: 2132020
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Heart_Empty
+      rect:
+        serializedVersion: 2
+        x: 188
+        y: 363
+        width: 128
+        height: 114
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 63880200000000000000000000000000
+      internalID: 2132022
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: FlameFrame
+      rect:
+        serializedVersion: 2
+        x: 343
+        y: 376
+        width: 752
+        height: 99
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 83, y: 0, z: 83, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 83880200000000000000000000000000
+      internalID: 2132024
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GoldFill
+      rect:
+        serializedVersion: 2
+        x: 1110
+        y: 397
+        width: 621
+        height: 60
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 30, y: 0, z: 30, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a3880200000000000000000000000000
+      internalID: 2132026
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Score
+      rect:
+        serializedVersion: 2
+        x: 97
+        y: 206
+        width: 500
+        height: 130
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 75, y: 48, z: 75, w: 48}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c3880200000000000000000000000000
+      internalID: 2132028
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Objective
+      rect:
+        serializedVersion: 2
+        x: 628
+        y: 206
+        width: 980
+        height: 130
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 112, y: 48, z: 112, w: 48}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e3880200000000000000000000000000
+      internalID: 2132030
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HintLeft
+      rect:
+        serializedVersion: 2
+        x: 30
+        y: 30
+        width: 790
+        height: 165
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 65, y: 56, z: 0, w: 85}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 04880200000000000000000000000000
+      internalID: 2132032
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HintStar
+      rect:
+        serializedVersion: 2
+        x: 820
+        y: 30
+        width: 136
+        height: 165
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 56, z: 0, w: 85}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 24880200000000000000000000000000
+      internalID: 2132034
+      vertices: []
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: HintRight
+      rect:
+        serializedVersion: 2
+        x: 956
+        y: 30
+        width: 788
+        height: 165
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 56, z: 65, w: 85}
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 44880200000000000000000000000000
+      internalID: 2132036
+      vertices: []
+      edges: []
+      weights: []
+    outline: []
+    customData:
+    physicsShape: []
+    bones: []
+    spriteID: 17eb489fec934efe870089ec6749e58e
+    internalID: 0
+    vertices: []
+    indices:
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      veil: 2132002
+      bolt: 2132004
+      dj: 2132006
+      swift: 2132008
+      heart: 2132010
+      spread: 2132012
+      veil2: 2132014
+      glide: 2132016
+      Blank: 2132018
+      Heart_Full: 2132020
+      Heart_Empty: 2132022
+      FlameFrame: 2132024
+      GoldFill: 2132026
+      Score: 2132028
+      Objective: 2132030
+      HintLeft: 2132032
+      HintStar: 2132034
+      HintRight: 2132036
+  mipmapLimitGroupName:
+  pSDRemoveMatte: 0
+  userData:
+  assetBundleName:
+  assetBundleVariant:

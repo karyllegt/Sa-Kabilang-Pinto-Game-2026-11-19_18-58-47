@@ -8,7 +8,7 @@ using UnityEngine.UI;
 
 namespace Skp.UI
 {
-    public enum Speaker { Player, Lola, Clue, Anino, Boss, Skill }
+    public enum Speaker { Player, Lola, Clue, Anino, Boss, Skill, SkillGuide, RealmGuide }
 
     /// <summary>One page of a dialog.</summary>
     public struct DialogLine
@@ -16,6 +16,8 @@ namespace Skp.UI
         public Speaker Who;
         public string Sub, Name, Text;
         public string SkillAlias;
+        public string Illustration;
+        public int StepNumber;
         /// <summary>Label of the button on the last line (BEGIN, CONTINUE); NEXT is used before that.</summary>
         public string Button;
         /// <summary>Overrides the speaker portrait (the skill card shows the skill icon).</summary>
@@ -146,7 +148,7 @@ namespace Skp.UI
 
         void SelectLayout(bool chapterIntro, Speaker? who)
         {
-            bool skillBanner = !chapterIntro && who == Speaker.Skill;
+            bool skillBanner = !chapterIntro && (who == Speaker.Skill || who == Speaker.SkillGuide || who == Speaker.RealmGuide);
             bool letter = !chapterIntro && who == Speaker.Clue && _letterSkin != null;
             if (chapterIntro && _chapterIntro == null)
             {
@@ -169,7 +171,7 @@ namespace Skp.UI
             _showLetter = letter;
             standardBox.gameObject.SetActive(!chapterIntro && !skillBanner && !letter);
             if (_chapterIntro != null) _chapterIntro.Frame.gameObject.SetActive(chapterIntro);
-            if (_skillBanner != null) _skillBanner.Frame.gameObject.SetActive(skillBanner);
+            if (_skillBanner != null) _skillBanner.SetActive(skillBanner);
             _letter?.SetActive(letter);
             var oldSelection = firstSelected;
             firstSelected = next;
@@ -209,18 +211,20 @@ namespace Skp.UI
             else
             {
                 portrait.sprite = l.Portrait != null ? l.Portrait : PortraitFor(l.Who, th);
-                if (_showSkillBanner) _skillBanner.SetTitle(l.Name, l.SkillAlias);
+                if (_showSkillBanner) _skillBanner.Show(l, _isPlayerBoy);
                 else
                 {
                     speaker.text = l.Name ?? "";
                     speaker.color = l.NameColor ?? (_showChapterIntro ? ChapterIntroOverlay.TitleInk : standardSpeakerInk ?? th.gold);
                 }
-                body.text = l.Text ?? "";
+                body.text = _showSkillBanner ? GuidePractice.Highlight(l.Text, l.Illustration, l.StepNumber) : l.Text ?? "";
             }
             body.maxVisibleCharacters = 0;
             next.Text = LineIndex < _lines.Count - 1 ? Loc.Get("common.next") : (string.IsNullOrEmpty(l.Button) ? Loc.Get("common.close") : l.Button);
             _typeT = 0;
             IsTyping = true;
+            // A guide step is immediately readable. One press always advances one step.
+            if (_showSkillBanner) CompleteLine();
             LineShown?.Invoke(LineIndex);
         }
 
@@ -239,6 +243,7 @@ namespace Skp.UI
 
         void Update()
         {
+            if (_showSkillBanner) _skillBanner.Fit();
             if (!IsTyping) return;
             if (_showLetter)
             {

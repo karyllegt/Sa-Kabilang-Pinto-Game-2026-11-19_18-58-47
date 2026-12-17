@@ -1,5 +1,7 @@
+using Skp.Levels;
 using Skp.Player;
 using Skp.Dimensions;
+using UnityEngine;
 
 namespace Skp.Audio
 {
@@ -19,8 +21,19 @@ namespace Skp.Audio
         int _step;
         bool _inWater;
 
-        public GameCues(PlayerSim sim)
+        public GameCues(PlayerSim sim, Camera camera = null)
         {
+            if (camera != null && sim.World.Bells.Count > 0)
+            {
+                long lastRing = -1;
+                sim.BellLanded += bell =>
+                {
+                    // Group simultaneous impacts, but allow every subsequent visible drop to ring.
+                    if (lastRing == sim.Tick || !CanHearBell(sim, bell, camera)) return;
+                    lastRing = sim.Tick;
+                    Sfx.Cue("bell");
+                };
+            }
             sim.Jumped += () => Sfx.Cue(Jump);
             sim.Landed += () => { if (_airTicks >= 6) Sfx.Cue(Land); };
             sim.Dashed += () => Sfx.Cue(Dash);
@@ -44,6 +57,20 @@ namespace Skp.Audio
                 Dim.Inverted => "dimension_inverted",
                 _ => "dimension_ordinary",
             });
+        }
+
+        static bool CanHearBell(PlayerSim sim, BellDrop bell, Camera camera)
+        {
+            if (camera == null || !camera.isActiveAndEnabled || !DimensionRules.Active(bell.Mask, sim.Dimension))
+                return false;
+            // The landing ledge determines the room, even for bells hanging above a room boundary.
+            if (Mathf.FloorToInt(sim.Center.y / LevelLayout.RoomTiles) !=
+                Mathf.FloorToInt(bell.GroundY / LevelLayout.RoomTiles)) return false;
+
+            // The sprite disappears on impact. A drop can start above the camera and still land in view.
+            var p = camera.WorldToViewportPoint(new Vector3(bell.X, bell.GroundY, 0));
+            return p.z >= camera.nearClipPlane && p.z <= camera.farClipPlane &&
+                p.x >= 0 && p.x <= 1 && p.y >= 0 && p.y <= 1;
         }
 
         /// <summary>Per tick: counts air time so tiny hops and ledge steps do not thud.</summary>

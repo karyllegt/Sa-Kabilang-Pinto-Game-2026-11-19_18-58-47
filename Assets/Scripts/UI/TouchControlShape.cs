@@ -8,13 +8,28 @@ namespace Skp.UI
     {
         static (Sprite fill, Sprite stroke) _masks;
         readonly Image _fill, _stroke;
+        internal static Sprite FillSprite
+        {
+            get
+            {
+                if (_masks.fill == null) _masks = CreateMasks();
+                return _masks.fill;
+            }
+        }
+
+        internal static Sprite StrokeSprite
+        {
+            get
+            {
+                if (_masks.stroke == null) _masks = CreateMasks();
+                return _masks.stroke;
+            }
+        }
 
         internal TouchControlShape(RectTransform rect)
         {
-            if (_masks.fill == null) _masks = CreateMasks();
-
             _fill = rect.gameObject.AddComponent<Image>();
-            _fill.sprite = _masks.fill;
+            _fill.sprite = FillSprite;
             var outlineRect = UiKit.Rect(rect, "Outline");
             UiKit.Stretch(outlineRect);
             _stroke = outlineRect.gameObject.AddComponent<Image>();

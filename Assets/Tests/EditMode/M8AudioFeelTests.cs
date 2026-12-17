@@ -300,6 +300,68 @@ namespace Skp.Tests
         }
 
         [Test]
+        public void FallingBells_EveryVisibleLandingInThePlayersRoomRings()
+        {
+            var sim = Session(6).Sim;
+            var camera = Camera().cam;
+            camera.aspect = 1f;
+            camera.orthographicSize = 6f;
+            sim.World.Bells.Clear();
+            var left = new BellDrop { X = 10, GroundY = 18, TopY = 25 };
+            var right = new BellDrop { X = 11, GroundY = 18, TopY = 25 };
+            sim.World.Bells.Add(left);
+            sim.World.Bells.Add(right);
+            new GameCues(sim, camera);
+
+            void Land(float playerY, float cameraX, float cameraY, Dim dimension = Dim.Ordinary)
+            {
+                camera.transform.position = new Vector3(cameraX, cameraY, -10);
+                sim.Position = new Vector2(8, playerY);
+                sim.SetDimension(dimension);
+                foreach (var b in sim.World.Bells)
+                {
+                    b.Falling = true;
+                    b.Y = b.GroundY + 0.01f;
+                    b.Vy = 0;
+                }
+                sim.Step(default);
+                Assert.IsFalse(left.Falling, "the bell still lands when muted");
+            }
+
+            Land(21, 10, 25); // landing ledge below the screen
+            Land(19, 18, 21); // outside the horizontal camera bounds
+            Land(23, 10, 21); // already in the room above
+            Land(19, 10, 21, Dim.Spirit);
+            Assert.AreEqual(0, Sfx.Count("bell"));
+            Land(19, 10, 21);
+            Assert.AreEqual(1, Sfx.Count("bell"), "simultaneous impacts share a chime");
+            Land(19, 10, 21);
+            Assert.AreEqual(2, Sfx.Count("bell"), "the next drop rings while waiting in view");
+            Land(19, 18, 21);
+            Assert.AreEqual(2, Sfx.Count("bell"), "moving the camera away silences subsequent impacts");
+            Land(19, 10, 15);
+            Assert.AreEqual(3, Sfx.Count("bell"), "a visible landing rings even if the drop starts above the camera");
+        }
+
+        [Test]
+        public void FallingBells_RepeatOnEachDropWithAStationaryPlayer()
+        {
+            var world = new PlayerWorld(new Rect(0, 0, 24, 24));
+            world.Lanterns.Add(new Vector2(8, 4));
+            world.Ledges.Add(new Rect(0, 3, 24, 1));
+            var bell = new BellDrop { X = 10, GroundY = 4, TopY = 9, Period = 120, WarnTicks = 40 };
+            world.Bells.Add(bell);
+            var sim = new PlayerSim(AssetDatabase.LoadAssetAtPath<PlayerTuning>("Assets/Data/PlayerTuning.asset"),
+                AssetDatabase.LoadAssetAtPath<DifficultyTable>("Assets/Data/DifficultyTable.asset").Get(DifficultyId.Standard), world);
+            var camera = Camera().cam;
+            camera.transform.position = new Vector3(10, 6, -10);
+            camera.orthographicSize = 6;
+            new GameCues(sim, camera);
+            for (int i = 0; i < 3 * bell.Period + 60; i++) sim.Step(default);
+            Assert.AreEqual(3, Sfx.Count("bell"));
+        }
+
+        [Test]
         public void Hurt_Shakes_HitStops_Vibrates_AndSounds_WhenTheSettingsAllowIt()
         {
             CameraFollow.ShakeEnabledOverride = true;

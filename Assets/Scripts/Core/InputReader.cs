@@ -15,10 +15,10 @@ namespace Skp.Core
         public const string GameplayMap = "Gameplay";
         public const string DebugMap = "Debug";
         public const string UiMap = "UI";
-        public static readonly string[] GameplayActions = { "Move", "Jump", "Dash", "Ward", "Veil", "Bolt", "Interact", "Pause" };
+        public static readonly string[] GameplayActions = { "Move", "Jump", "Drop", "Dash", "Ward", "Veil", "Bolt", "Interact", "Pause" };
 
         readonly InputActionMap _map;
-        readonly InputAction _move, _jump, _dash, _ward, _veil, _bolt, _interact, _pause, _debugToggle;
+        readonly InputAction _move, _jump, _drop, _dash, _ward, _veil, _bolt, _interact, _pause, _debugToggle;
         readonly InputAction _uiNavigate, _uiSubmit, _uiCancel;
 
         /// <summary>External blocks (e.g. the scene loader while a wipe runs).</summary>
@@ -33,6 +33,7 @@ namespace Skp.Core
             _map = asset.FindActionMap(GameplayMap, true);
             _move = _map.FindAction("Move", true);
             _jump = _map.FindAction("Jump", true);
+            _drop = _map.FindAction("Drop", true);
             _dash = _map.FindAction("Dash", true);
             _ward = _map.FindAction("Ward", true);
             _veil = _map.FindAction("Veil", true);
@@ -64,6 +65,7 @@ namespace Skp.Core
 
         public bool JumpHeld => !Blocked && _jump.IsPressed();
         public bool JumpPressed => !Blocked && _jump.WasPressedThisFrame();
+        public bool DropPressed => !Blocked && _drop.WasPressedThisFrame();
         public bool DashPressed => !Blocked && _dash.WasPressedThisFrame();
         public bool WardPressed => !Blocked && _ward.WasPressedThisFrame();
         public bool VeilPressed => !Blocked && _veil.WasPressedThisFrame();

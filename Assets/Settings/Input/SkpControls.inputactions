@@ -26,6 +26,15 @@
                 },
                 {
                     "type": "Button",
+                    "id": "9becf8c7-9d58-45a1-b259-e20d3209d837",
+                    "name": "Drop",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "type": "Button",
                     "id": "a7c7716c-6bfd-4cdc-911c-798cce99f4a7",
                     "name": "Dash",
                     "expectedControlType": "Button",
@@ -439,7 +448,7 @@
                     "interactions": "",
                     "processors": "",
                     "groups": "",
-                    "action": "Interact",
+                    "action": "Drop",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },
@@ -450,7 +459,18 @@
                     "interactions": "",
                     "processors": "",
                     "groups": "",
-                    "action": "Interact",
+                    "action": "Drop",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "4c19de52-3988-46bc-92ab-b09497679bbc",
+                    "path": "<Gamepad>/dpad/down",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Drop",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },
@@ -480,17 +500,6 @@
                     "name": "",
                     "id": "d9cdd6be-2e54-4f6e-a80d-09a581743c79",
                     "path": "<Gamepad>/buttonEast",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "Interact",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
-                    "id": "4414371e-e480-4ec5-bed7-8bd6d8375e42",
-                    "path": "<Gamepad>/dpad/down",
                     "interactions": "",
                     "processors": "",
                     "groups": "",

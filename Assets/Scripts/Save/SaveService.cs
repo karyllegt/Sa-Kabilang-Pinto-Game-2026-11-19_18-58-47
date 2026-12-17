@@ -122,6 +122,8 @@ namespace Skp.Save
             ProgressRules.Sanitize(d);
             ProgressRules.Unlock(d, _floor.unlocked);
             d.cleared |= _floor.cleared;
+            d.seenSpiritGuide |= _floor.seenSpiritGuide;
+            d.seenInvertedGuide |= _floor.seenInvertedGuide;
             if (_floor.best > d.best) d.best = _floor.best;
             if (_floor.metLola) d.metLola = true;
             foreach (var id in _floor.skills ?? new string[0]) ProgressRules.AddSkill(d, id);

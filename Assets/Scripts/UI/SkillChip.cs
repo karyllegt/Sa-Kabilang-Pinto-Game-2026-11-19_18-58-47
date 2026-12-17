@@ -6,9 +6,7 @@ using UnityEngine.UI;
 namespace Skp.UI
 {
     /// <summary>
-    /// One HUD skill chip. Active skills (veil, bolt) show the key letter, a short label and a dark cooldown
-    /// fill that drains upward as the skill recharges; the outline turns gold when ready and bright while the
-    /// skill is active. Passive skills and upgrades are a small badge with the skill's icon.
+    /// One HUD skill badge. Timed skills and their upgrades show a dark wipe that clears as they recharge.
     /// </summary>
     public class SkillChip : MonoBehaviour
     {
@@ -27,35 +25,60 @@ namespace Skp.UI
         public bool IsOn { get; private set; }
 
         Color _color;
-        Sprite _capizFrame;
+        Sprite _badge;
 
-        public void UseFrame(Sprite frame, Sprite glyph, Sprite cooldownSprite)
+        public void UseFrame(Sprite frame, Sprite blank)
         {
-            _capizFrame = frame;
+            _badge = frame;
             border.preserveAspect = true;
             UiKit.Stretch(border.rectTransform);
             inner.enabled = ready.enabled = false;
             var oldIcon = transform.Find("Active skill icon");
             if (oldIcon != null) oldIcon.gameObject.SetActive(false);
-            if (icon == null) icon = UiKit.Fill(transform, "Skill icon", Color.white);
-            icon.sprite = glyph;
-            icon.preserveAspect = true;
-            UiKit.Place(icon.rectTransform, Vector2.one * 0.5f, Vector2.one * 0.5f, Vector2.zero, new Vector2(25, 25));
+            if (icon != null) icon.enabled = false;
+            if (SkillIds.HasCooldown(skillId))
+            {
+                EnsureCooldown();
+                var rect = cooldown.rectTransform;
+                rect.SetParent(transform, false);
+                rect.SetAsLastSibling();
+                UiKit.Stretch(rect);
+                // Use the badge's silhouette so the wipe covers the glyph without spilling past the frame.
+                cooldown.sprite = blank;
+                cooldown.preserveAspect = true;
+                cooldown.color = new Color(0.045f, 0.025f, 0.065f, 0.78f);
+                cooldown.type = Image.Type.Filled;
+                cooldown.fillMethod = Image.FillMethod.Vertical;
+                cooldown.fillOrigin = (int)Image.OriginVertical.Top;
+                PaintCooldown();
+            }
             if (active)
             {
-                UiKit.Stretch(inner.rectTransform, 9, 7, 9, 7);
-                cooldown.sprite = cooldownSprite;
-                cooldown.color = new Color(1, 1, 1, 0.75f);
                 label.enabled = key.enabled = false;
             }
             PaintFrame();
         }
 
+        void EnsureCooldown()
+        {
+            if (cooldown != null) return;
+            cooldown = UiKit.Fill(inner.transform, "Cooldown", new Color(0, 0, 0, 0.72f));
+            UiKit.Stretch(cooldown.rectTransform);
+            cooldown.enabled = false;
+        }
+
+        void PaintCooldown()
+        {
+            cooldown.enabled = CooldownFraction > 0;
+            if (cooldown.type == Image.Type.Filled) cooldown.fillAmount = CooldownFraction;
+            else cooldown.rectTransform.anchorMin = new Vector2(0, 1f - CooldownFraction);
+        }
+
         void PaintFrame()
         {
-            border.sprite = _capizFrame;
-            border.color = IsOn ? new Color(1.22f, 1.12f, 0.95f) : active && !IsReady ? new Color(0.63f, 0.6f, 0.66f) : Color.white;
-            icon.color = active && !IsReady && !IsOn ? new Color(0.75f, 0.75f, 0.75f) : Color.white;
+            bool dimmed = cooldown != null && !IsReady && !IsOn;
+            border.sprite = _badge;
+            border.color = IsOn ? new Color(1.22f, 1.12f, 0.95f) : dimmed ? new Color(0.63f, 0.6f, 0.66f) : Color.white;
         }
 
         public static SkillChip Build(Transform parent, SkillDefinition def, string id, bool isActive)
@@ -77,9 +100,7 @@ namespace Skp.UI
             UiKit.Stretch(c.inner.rectTransform, 4, 4, 4, 4);
             if (isActive)
             {
-                c.cooldown = UiKit.Fill(c.inner.transform, "Cooldown", new Color(0, 0, 0, 0.72f));
-                UiKit.Stretch(c.cooldown.rectTransform);
-                c.cooldown.enabled = false;
+                c.EnsureCooldown();
                 c.key = UiKit.Label(rt, "Key", def != null && !string.IsNullOrEmpty(def.keyHint) ? def.keyHint : "?", th.smallSize, th.text, TextAlignmentOptions.Top, false);
                 UiKit.Stretch(c.key.rectTransform, 4, 4, 4, 6);
                 c.label = UiKit.Label(rt, "Label", def != null ? def.shortLabel : id.ToUpperInvariant(), th.tinySize, th.textDim, TextAlignmentOptions.Bottom, false);
@@ -108,20 +129,17 @@ namespace Skp.UI
             ((RectTransform)transform).sizeDelta = new Vector2(w, h);
         }
 
-        /// <summary>Cooldown state of an active chip.</summary>
+        /// <summary>Cooldown state of a timed skill badge.</summary>
         public void Set(float cooldownFraction, bool isReady, bool on)
         {
-            if (!active) return;
             cooldownFraction = Mathf.Clamp01(cooldownFraction);
             if (Mathf.Approximately(cooldownFraction, CooldownFraction) && isReady == IsReady && on == IsOn) return;
             CooldownFraction = cooldownFraction;
             IsReady = isReady;
             IsOn = on;
-            // the dark fill is anchored to the top and shrinks upward as the skill recharges
-            var cr = cooldown.rectTransform;
-            cr.anchorMin = new Vector2(0, 1f - cooldownFraction);
-            cooldown.enabled = cooldownFraction > 0.001f;
-            if (_capizFrame != null) { PaintFrame(); return; }
+            EnsureCooldown();
+            PaintCooldown();
+            if (_badge != null) { PaintFrame(); return; }
             var th = UiKit.Theme;
             ready.enabled = isReady || on;
             ready.color = on ? th.text : th.goldBright;

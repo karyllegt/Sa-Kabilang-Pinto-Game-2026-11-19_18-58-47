@@ -55,7 +55,8 @@ namespace Skp.Levels
             _cues = new Skp.Audio.SkillCues(Session.Sim);
             player.Ticked += _cues.Tick;
             if (_gameCues != null) player.Ticked -= _gameCues.Tick;
-            _gameCues = new Skp.Audio.GameCues(Session.Sim);
+            var cam = player.cameraFollow != null ? player.cameraFollow.cam : null;
+            _gameCues = new Skp.Audio.GameCues(Session.Sim, cam != null ? cam : Camera.main);
             player.Ticked += _gameCues.Tick;
             if (feel == null) feel = Resources.Load<FeelTuning>(FeelTuning.ResourcePath);
             var catalog = view.Catalog;

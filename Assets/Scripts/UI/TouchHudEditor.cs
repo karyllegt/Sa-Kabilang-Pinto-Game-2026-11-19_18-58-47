@@ -14,7 +14,7 @@ namespace Skp.UI
     [ExecuteAlways]
     public sealed class TouchHudEditor : UiScreen
     {
-        const float SideInset = 20f, TopInset = 98f, BottomInset = 153f;
+        const float SideInset = 20f, TopInset = 86f, BottomInset = 154f;
         static Texture2D _guidePattern;
         readonly Dictionary<TouchHudButton, RectTransform> _buttons = new();
         RectTransform _preview, _pauseMarker, _selectionRing;
@@ -38,8 +38,14 @@ namespace Skp.UI
             var theme = UiKit.Theme;
             var skin = GameplayUiSkin.Load();
             var art = Resources.Load<CampaignArt>(CampaignArt.ResourcePath)?.ui;
+            if (art?.HudEditorBackdrop != null)
+            {
+                var backdrop = UiKit.Picture(root, "Editor backdrop", art.HudEditorBackdrop, Vector2.zero);
+                UiKit.Stretch(backdrop.rectTransform);
+                backdrop.preserveAspect = false;
+            }
             var scrim = UiKit.Scrim(root);
-            scrim.color = new Color32(18, 11, 26, 219);
+            scrim.color = new Color32(21, 10, 29, 229);
             scrim.rectTransform.anchorMin = -Vector2.one;
             scrim.rectTransform.anchorMax = 2f * Vector2.one;
 
@@ -49,29 +55,44 @@ namespace Skp.UI
             back.Clicked += screen.Finish;
 
             ScreenParts.SettingsHeading(root, "hud.edit.title", skin);
+            var heading = (RectTransform)root.Find("Settings heading");
+            heading.anchoredPosition = new Vector2(0, -1);
+            var title = heading.GetComponent<TMP_Text>();
+            title.fontSize = 30;
+            title.fontStyle = FontStyles.Normal;
+            title.characterSpacing = 5;
             var hint = UiKit.Label(root, "Hint", Loc.Get("hud.edit.help"), 18f, theme.text, TextAlignmentOptions.Center);
             skin?.StyleSettingsCopy(hint);
             screen._hint = hint;
             var hintRect = hint.rectTransform;
             hintRect.anchorMin = Vector2.up;
             hintRect.anchorMax = Vector2.one;
-            hintRect.offsetMin = new Vector2(SideInset, -90f);
-            hintRect.offsetMax = new Vector2(-SideInset, -62f);
-            var footerShade = UiKit.Fill(root, "Footer shade", new Color32(18, 11, 25, 205));
-            footerShade.rectTransform.anchorMin = new Vector2(-1, 0);
-            footerShade.rectTransform.anchorMax = new Vector2(2, 0);
-            footerShade.rectTransform.offsetMin = new Vector2(0, -40);
-            footerShade.rectTransform.offsetMax = new Vector2(0, 71);
+            hintRect.offsetMin = new Vector2(SideInset, -81f);
+            hintRect.offsetMax = new Vector2(-SideInset, -54f);
             var toolbar = UiKit.HStack(root, "Toolbar", 8f, align: TextAnchor.MiddleCenter);
             var bottom = new Vector2(0.5f, 0);
-            UiKit.Place((RectTransform)toolbar.transform, bottom, bottom, new Vector2(0, 12), new Vector2(352, UiKit.MinTarget));
+            UiKit.Place((RectTransform)toolbar.transform, bottom, bottom, new Vector2(0, 10), new Vector2(361, UiKit.MinTarget));
             PixelButton Tool(string name, string key, Action click, bool primary = false)
             {
                 var button = UiKit.Button(toolbar.transform, name, Loc.Get(key),
-                    new Vector2(primary ? 124 : 98, UiKit.MinTarget), 20);
-                if (primary && art != null) art.StyleAmberAction(button, showArrow: false);
-                else if (primary) skin?.StyleSettingsButton(button, primary: true);
+                    new Vector2(primary ? 128 : 98, UiKit.MinTarget), 20);
+                if (primary)
+                {
+                    var save = TouchControls.HudSprite("Save");
+                    button.UseSpriteStates(save, save, save, save, new ColorBlock
+                    {
+                        normalColor = Color.white, selectedColor = Color.white,
+                        pressedColor = new Color(0.8f, 0.72f, 0.7f), disabledColor = Color.gray,
+                    });
+                    button.label.gameObject.SetActive(false);
+                }
                 else StyleTextAction(button, art, skin, theme);
+                if (!primary)
+                {
+                    var divider = UiKit.Fill(button.transform, "Divider", new Color32(195, 137, 69, 180));
+                    var edge = new Vector2(1f, 0.5f);
+                    UiKit.Place(divider.rectTransform, edge, edge, new Vector2(4, 0), new Vector2(1, 21));
+                }
                 button.Clicked += click;
                 return button;
             }
@@ -103,7 +124,6 @@ namespace Skp.UI
 
         void BuildPreview(Transform root, GameplayUiSkin skin, Sprite backdrop)
         {
-            var theme = UiKit.Theme;
             _defaultScenery = backdrop;
             var frame = UiKit.Box(root, "Gameplay preview");
             UiKit.Stretch(frame.rectTransform, SideInset - 5, BottomInset - 5, SideInset - 5, TopInset - 5);
@@ -114,7 +134,7 @@ namespace Skp.UI
             crop.gameObject.AddComponent<RectMask2D>();
             _scenery = UiKit.Picture(crop, "Level scenery", null, Vector2.zero);
             _scenery.preserveAspect = false;
-            _scenery.color = new Color32(187, 172, 191, 255);
+            _scenery.color = new Color32(201, 181, 209, 255);
             _sceneryFit = _scenery.gameObject.AddComponent<AspectRatioFitter>();
             _sceneryFit.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
 
@@ -123,22 +143,16 @@ namespace Skp.UI
 
             _selectionRing = UiKit.Rect(_preview, "Selected button outline");
             var ring = new TouchControlShape(_selectionRing);
-            ring.Paint(new Color32(255, 226, 177, 230), Color.clear);
+            ring.Paint(new Color32(255, 213, 125, 100), Color.clear);
             _selectionRing.GetComponent<Image>().raycastTarget = false;
 
-            _pauseMarker = AddFixedButton("Pause", "hud.edit.pause", skin);
+            _pauseMarker = UiKit.Picture(_preview, "Pause", TouchControls.HudSprite("Pause"), Vector2.zero).rectTransform;
             HudView.PlacePauseButton(_pauseMarker);
             foreach (TouchHudButton action in Enum.GetValues(typeof(TouchHudButton)))
             {
                 var name = action.ToString();
                 var preview = UiKit.Rect(_preview, name);
-                var label = UiKit.Label(preview, "Label",
-                    action == TouchHudButton.Door ? Loc.Get("hud.edit.door") : name, 16, theme.text, wrap: false);
-                skin?.StyleSettingsCopy(label);
-                var mark = Enum.Parse<LanternMark>(name);
-                var face = TouchControls.CreateActionFace(preview, mark, label);
-                skin?.ApplyTouchSkillIcon(face, mark);
-                face.enabled = false;
+                TouchControls.CreateActionFace(preview, action);
                 preview.gameObject.AddComponent<TouchHudDrag>().Bind(this, action, preview);
                 _buttons.Add(action, preview);
             }
@@ -178,7 +192,7 @@ namespace Skp.UI
                 rect.sizeDelta = horizontal ? new Vector2(0, 2) : new Vector2(2, 0);
                 var rule = rect.gameObject.AddComponent<RawImage>();
                 rule.texture = _guidePattern;
-                rule.color = new Color32(238, 201, 142, 125);
+                rule.color = new Color32(255, 201, 101, 230);
                 rule.raycastTarget = false;
                 _guideRules[edge] = rule;
             }
@@ -192,7 +206,7 @@ namespace Skp.UI
             panel.raycastTarget = false;
             var controls = panel.rectTransform;
             var bottom = new Vector2(0.5f, 0);
-            UiKit.Place(controls, bottom, bottom, new Vector2(0, 72), new Vector2(360, 72));
+            UiKit.Place(controls, bottom, bottom, new Vector2(0, 71), new Vector2(462, 74));
             var divider = UiKit.Fill(controls, "Divider", new Color32(119, 79, 60, 255));
             var center = Vector2.one * 0.5f;
             UiKit.Place(divider.rectTransform, center, center, Vector2.zero, new Vector2(1, 45));
@@ -207,8 +221,8 @@ namespace Skp.UI
                 var cell = UiKit.Rect(controls, name);
                 cell.anchorMin = new Vector2(column * 0.5f, 0);
                 cell.anchorMax = new Vector2((column + 1) * 0.5f, 1);
-                cell.offsetMin = new Vector2(12, 0);
-                cell.offsetMax = new Vector2(-12, 0);
+                cell.offsetMin = new Vector2(19, 0);
+                cell.offsetMax = new Vector2(-19, 0);
                 var label = UiKit.Label(cell, "Label", caption, 17, theme.text, wrap: false);
                 UiKit.Stretch(label.rectTransform, 0, 41, 0, 4);
                 skin?.StyleSettingsCopy(label);
@@ -218,7 +232,7 @@ namespace Skp.UI
                 UiKit.Stretch(hitArea.rectTransform, 0, 0, 0, 26);
                 var range = UiKit.Rect(hitArea.transform, "Range");
                 UiKit.Stretch(range, 12, 0, 12, 0);
-                var track = UiKit.Fill(range, "Brass track", new Color32(125, 86, 61, 255));
+                var track = UiKit.Fill(range, "Brass track", new Color32(186, 119, 58, 255));
                 var trackRect = track.rectTransform;
                 trackRect.anchorMin = new Vector2(0, 0.5f);
                 trackRect.anchorMax = new Vector2(1, 0.5f);
@@ -280,22 +294,11 @@ namespace Skp.UI
             SetHint("hud.edit.help");
         }
 
-        RectTransform AddFixedButton(string name, string labelKey, GameplayUiSkin skin)
-        {
-            var theme = UiKit.Theme;
-            var marker = UiKit.Box(_preview, name);
-            skin?.StyleSettingsPanel(marker);
-            var label = UiKit.Label(marker.transform, "Name", Loc.Get(labelKey), 15f, theme.textDim, wrap: false);
-            skin?.StyleSettingsCopy(label);
-            UiKit.Stretch(label.rectTransform);
-            return marker.rectTransform;
-        }
-
         internal void Edit(SettingsStore settings, Sprite backdrop, Action onClose)
         {
             _settings = settings;
             _onClose = onClose;
-            _draft = settings.Data.touchHud;
+            _draft = settings.Data.obsidianHud;
             _leftHanded = settings.Data.leftHanded;
             _buttons[TouchHudButton.Dash].gameObject.SetActive(settings.Data.dashButton);
             _scenery.sprite = backdrop != null ? backdrop : _defaultScenery;
@@ -354,7 +357,7 @@ namespace Skp.UI
 
         void ResetLayout()
         {
-            _draft = default;
+            _draft = TouchHudLayout.Default;
             PlacePreviewButtons();
             SelectButton(_selected);
             SetHint("hud.edit.help");
@@ -367,19 +370,28 @@ namespace Skp.UI
                 if (!button.gameObject.activeSelf) continue;
                 var bounds = BoundsOf(button);
                 foreach (var (otherAction, other) in _buttons)
-                    if (otherAction > action && other.gameObject.activeSelf && bounds.Overlaps(BoundsOf(other))) { SetHint("hud.edit.overlap"); return; }
+                {
+                    if (otherAction <= action || !other.gameObject.activeSelf) continue;
+                    var otherBounds = BoundsOf(other);
+                    float radii = (bounds.width + otherBounds.width) * 0.5f;
+                    if ((bounds.center - otherBounds.center).sqrMagnitude < radii * radii)
+                    {
+                        SetHint("hud.edit.overlap");
+                        return;
+                    }
+                }
                 if (bounds.Overlaps(BoundsOf(_pauseMarker)))
                 {
                     SetHint("hud.edit.overlap");
                     return;
                 }
             }
-            var previous = _settings.Data.touchHud;
-            _settings.Data.touchHud = _draft;
+            var previous = _settings.Data.obsidianHud;
+            _settings.Data.obsidianHud = _draft;
             try { _settings.Save(); }
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
             {
-                _settings.Data.touchHud = previous;
+                _settings.Data.obsidianHud = previous;
                 SetHint("hud.edit.saveError");
                 return;
             }

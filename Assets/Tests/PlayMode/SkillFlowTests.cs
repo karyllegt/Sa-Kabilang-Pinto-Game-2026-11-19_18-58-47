@@ -16,7 +16,7 @@ using UnityEngine.TestTools;
 namespace Skp.Tests
 {
     /// <summary>
-    /// M6 in the real Level scene: the letter pauses play and shows two boxes (letter, then NEW SKILL), the skill is
+    /// In the real Level scene the letter pauses play through the unlock and guide. The skill is
     /// learned once and saved at once, rapid taps cannot skip the skill box, a replay says SKILL KNOWN, the HUD chip
     /// and the VEIL/BOLT touch buttons appear once learned (mirrored left-handed), the Level Clear box names the new
     /// skill, and the veil ring and bolts are drawn with their sounds. Any error log fails a test.
@@ -97,7 +97,7 @@ namespace Skp.Tests
         }
 
         [UnityTest]
-        public IEnumerator Letter_PausesPlay_TwoBoxes_LearnsOnceAndSavesAtOnce_RapidTapsCannotSkip_ReplaySaysKnown()
+        public IEnumerator Letter_PausesForTutorial_LearnsOnceAndSavesAtOnce_RapidTapsCannotSkip_ReplaySaysKnown()
         {
             yield return StartLevel(0);
             var runner = Runner;
@@ -109,7 +109,7 @@ namespace Skp.Tests
 
             yield return TakeLetter(runner);
             var d = ui.dialog;
-            Assert.AreEqual(2, d.LineCount, "letter, then the skill");
+            Assert.AreEqual(5, d.LineCount, "letter, unlock, then three steps");
             Assert.AreEqual(Speaker.Clue, d.CurrentLine.Who);
             StringAssert.Contains("A LETTER, FOLDED SMALL", d.speaker.text.ToUpperInvariant());
             var letterBox = d.box;
@@ -141,7 +141,7 @@ namespace Skp.Tests
             Assert.IsFalse(letterBox.gameObject.activeSelf);
             Assert.AreNotSame(letterButton, d.next);
             Assert.AreSame(d.next, d.firstSelected);
-            Assert.AreEqual("Continue", d.next.Text);
+            Assert.AreEqual(Loc.Get("common.next"), d.next.Text);
             StringAssert.Contains("mid-air", d.body.text);
             Assert.AreSame(UiKit.SkillArt.Get(SkillIds.DoubleJump).icon, d.portrait.sprite, "the active theme's skill icon in the banner");
             Assert.AreEqual(1, Sfx.Count("skill_learned"), "the fanfare");
@@ -149,8 +149,20 @@ namespace Skp.Tests
             Assert.AreEqual(frozenAt, sim.Tick, "still paused on the skill box");
             for (int i = 0; i < 10; i++) { d.Advance(); yield return null; }
             yield return Seconds(LevelUi.SkillHoldSeconds);
+            for (int step = 1; step <= 3; step++)
+            {
+                d.next.Press();
+                yield return null;
+                Assert.IsTrue(d.IsOpen);
+                Assert.AreEqual(Speaker.SkillGuide, d.CurrentLine.Who);
+                Assert.IsFalse(d.IsTyping);
+                StringAssert.StartsWith($"STEP {step} OF 3", d.sub.text);
+                Assert.AreEqual(Loc.Get(step < 3 ? "common.next" : "skill.banner.continue"), d.next.Text);
+                Assert.AreEqual(frozenAt, sim.Tick);
+                Assert.AreEqual(1, Sfx.Count("skill_learned"));
+            }
             d.next.Press();
-            Assert.IsFalse(d.IsOpen, "Continue dismisses the banner after its hold");
+            Assert.IsFalse(d.IsOpen, "Continue finishes the tutorial");
             yield return Seconds(0.2f);
             Assert.Greater(sim.Tick, frozenAt, "play resumes");
             Assert.IsTrue(sim.Has(SkillIds.DoubleJump));
@@ -177,6 +189,7 @@ namespace Skp.Tests
             yield return WaitFor(() => runner.ui.Playing && !UiGate.Blocked, 5, "play");
             Sfx.ResetCounts();
             yield return TakeLetter(runner);
+            Assert.AreEqual(2, runner.ui.dialog.LineCount, "no forced guide for a known skill");
             yield return WaitFor(() => !runner.ui.dialog.IsTyping, 2.5f, "automatic envelope opening");
             Assert.AreEqual(Speaker.Clue, runner.ui.dialog.CurrentLine.Who);
             runner.ui.dialog.Advance();
@@ -242,6 +255,60 @@ namespace Skp.Tests
             Assert.IsTrue(veilChip.IsOn, "bright border while active");
             runner.player.InputOverride = () => default;
             touch.Apply(new GameSettings());
+        }
+
+        [UnityTest]
+        public IEnumerator CooldownWipes_FollowSharedTimersAndClearWhenReady()
+        {
+            _save.Data.skills = SkillIds.All.ToArray();
+            yield return StartLevel(2);
+            var runner = Runner;
+            var session = runner.Session;
+            var sim = session.Sim;
+            var hud = runner.ui.hud;
+            SkillChip Chip(string id) => hud.chips.Single(chip => chip.skillId == id);
+
+            var veil = Chip(SkillIds.Veil);
+            var greaterVeil = Chip(SkillIds.GreaterVeil);
+            var bolt = Chip(SkillIds.Bolt);
+            var tripleBolt = Chip(SkillIds.TripleBolt);
+            var dash = Chip(SkillIds.Swift);
+
+            sim.Flame = 0;
+            sim.Step(new PlayerInputFrame { BoltPressed = true, DashPressed = true });
+            hud.Show(session);
+            Assert.IsFalse(bolt.cooldown.enabled, "a failed cast leaves the wipe hidden");
+            Assert.IsFalse(tripleBolt.cooldown.enabled);
+            Assert.IsFalse(dash.cooldown.enabled);
+
+            sim.Flame = sim.MaxFlame;
+            sim.Step(new PlayerInputFrame { VeilPressed = true, BoltPressed = true, DashPressed = true });
+            hud.Show(session);
+            foreach (var chip in new[] { veil, greaterVeil, bolt, tripleBolt, dash })
+            {
+                Assert.IsTrue(chip.gameObject.activeInHierarchy);
+                Assert.IsTrue(chip.cooldown.enabled);
+                Assert.AreEqual(1f, chip.cooldown.fillAmount);
+            }
+            foreach (var id in new[] { SkillIds.DoubleJump, SkillIds.Heart, SkillIds.Glide })
+                Assert.IsNull(Chip(id).cooldown, id);
+
+            sim.Step(default);
+            hud.Show(session);
+            Assert.That(veil.cooldown.fillAmount, Is.InRange(0.01f, 0.999f));
+            Assert.That(bolt.cooldown.fillAmount, Is.InRange(0.01f, 0.999f));
+            Assert.That(dash.cooldown.fillAmount, Is.InRange(0.01f, 0.999f));
+            Assert.AreEqual(veil.cooldown.fillAmount, greaterVeil.cooldown.fillAmount);
+            Assert.AreEqual(bolt.cooldown.fillAmount, tripleBolt.cooldown.fillAmount);
+
+            int fastTicks = Mathf.Max(sim.BoltCooldown, sim.DashCooldown);
+            for (int i = 0; i < fastTicks; i++) sim.Step(default);
+            hud.Show(session);
+            Assert.IsFalse(dash.cooldown.enabled);
+            Assert.IsFalse(bolt.cooldown.enabled);
+            Assert.IsFalse(tripleBolt.cooldown.enabled);
+            Assert.IsTrue(veil.cooldown.enabled);
+            Assert.IsTrue(greaterVeil.cooldown.enabled);
         }
     }
 }

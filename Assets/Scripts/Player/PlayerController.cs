@@ -96,7 +96,15 @@ namespace Skp.Player
             _previousTick = Sim.Tick;
             _clock.Reset();
             _latch.Clear();
-            if (cameraFollow != null) { cameraFollow.bounds = sim.World.Bounds; cameraFollow.SnapTo(Sim.Center, Sim.GravitySign); }
+            if (cameraFollow != null)
+            {
+                cameraFollow.bounds = sim.World.Bounds;
+                cameraFollow.LockTopY = null;
+                cameraFollow.ExitFloorY = null;
+                foreach (var door in sim.World.Doors)
+                    if (door.Kind == DoorKind.Exit) cameraFollow.ExitFloorY = door.Rect.yMin;
+                cameraFollow.SnapTo(Sim.Center, Sim.GravitySign);
+            }
             DebugOverlay.ExtraLines -= DebugLine;
             DebugOverlay.ExtraLines += DebugLine;
         }
@@ -152,13 +160,13 @@ namespace Skp.Player
             if (InputOverride != null) return InputOverride();
             var input = GameRoot.Instance != null ? GameRoot.Instance.Input : null;
             if (input == null || input.Blocked) return default;
-            int move = TouchInput != null ? TouchInput.MoveDirection : 0;
             int dashDirection = TouchInput != null ? TouchInput.TakeDashDirection() : 0;
             return new PlayerInputFrame
             {
-                MoveX = move != 0 ? move : PlayerInputFrame.Digital(input.MoveX),
+                MoveX = PlayerInputFrame.Digital(input.MoveX),
                 JumpHeld = input.JumpHeld,
                 JumpPressed = input.JumpPressed,
+                DropPressed = input.DropPressed,
                 DashPressed = input.DashPressed || dashDirection != 0,
                 DashDirection = dashDirection,
                 WardPressed = input.WardPressed,

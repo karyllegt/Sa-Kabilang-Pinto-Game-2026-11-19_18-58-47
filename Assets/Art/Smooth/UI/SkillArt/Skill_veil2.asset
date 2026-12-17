@@ -15,7 +15,7 @@ MonoBehaviour:
   id: veil2
   displayName: GREATER VEIL
   filipinoName: Malaking Lambong
-  description: The veil lasts 5 seconds and recharges faster.
+  description: Tap the VEIL button for 5 seconds of protection. It now recharges faster.
   tag: UPGRADE
   color: {r: 0.7529412, g: 0.49019608, b: 1, a: 1}
   type: 2

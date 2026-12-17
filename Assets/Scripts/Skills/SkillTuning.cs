@@ -34,7 +34,7 @@ namespace Skp.Skills
         [Tooltip("420 frames")] public float rootBurnTime = 7f;
         [Tooltip("600 frames")] public float thornBurnTime = 10f;
         public int burnScore = 20;
-        [Tooltip("Bellkeeper damage per bolt, only while it is stunned (M7).")] public int bossBoltDamage = 1;
+        [Tooltip("Bellkeeper damage per direct bolt hit.")] public int bossBoltDamage = 1;
 
         [Header("Swift Dash (swift)")]
         public int swiftDashFlameCost = 8;

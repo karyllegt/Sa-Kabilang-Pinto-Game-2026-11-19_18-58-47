@@ -66,12 +66,14 @@ namespace Skp.Levels
             Layout = LevelGenerator.Build(spec, Level, Exact(Difficulty.hazardMult), Exact(Difficulty.enemyMult), Exact(Difficulty.floodMult),
                                           id => ProgressRules.HasSkill(data, id), Loop, GenOptions.From(curve, curve != null ? curve.obstacles : null));
             World = LevelWorldFactory.Build(Layout);
-            Sim = new PlayerSim(tuning, Difficulty, World) { Skills = Skills, SkillTuning = SkillTuning };
+            Sim = new PlayerSim(tuning, Difficulty, World, Mathf.Max(1, Level + 1), Layout.Rooms)
+                { Skills = Skills, SkillTuning = SkillTuning };
             // Heart Charm: one more heart on every level start
             if (Skills.Has(SkillIds.Heart)) { Sim.MaxVitality += SkillTuning.heartBonus; Sim.Vitality = Sim.MaxVitality; }
 
             int ramp = Mathf.Max(0, Level);
-            Sim.SetChaseDelay(curve != null ? curve.ChaseFrames(Difficulty.chaseFrames, ramp) : Difficulty.chaseFrames);
+            if (!Sim.Shadow.Resident && curve != null)
+                Sim.SetChaseDelay(curve.ChaseFrames(Difficulty.chaseFrames, ramp));
             Sim.EnemySpeedMult = curve != null ? curve.EnemySpeed(Difficulty.speedMult, ramp) : Difficulty.speedMult * (1f + 0.02f * ramp);
             Curve = curve;
             // the flood rises 5 percent faster per level (the prototype builds it from the base difficulty)
@@ -79,7 +81,7 @@ namespace Skp.Levels
             // the Bellkeeper wakes when Tala lights the arena lantern (or at once when she continues from it)
             if (World.Arena != null)
             {
-                Boss = new Bellkeeper(World.Arena, Difficulty.bossHp, World.Bounds.width);
+                Boss = new Bellkeeper(World.Arena, Difficulty.bossHp, World.Bounds.width, Difficulty.bossCooldown);
                 Sim.Boss = Boss;
                 Sim.LanternLit += k => { if (k >= Layout.Rooms) Boss.Activate(); };
             }

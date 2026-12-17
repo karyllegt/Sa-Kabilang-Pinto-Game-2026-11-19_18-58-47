@@ -8,7 +8,7 @@ using UnityEngine;
 namespace Skp.Tests
 {
     /// <summary>R3: every simulation state maps to its animation, the sets hold every animation for both characters,
-    /// frames keep the 16x18 canvas with the bottom-centre pivot, and the player prefab uses them.</summary>
+    /// frames keep the original world height with the pivot at the feet, and the player prefab uses them.</summary>
     public class R3TalaAnimTests
     {
         PlayerTuning _t;
@@ -72,7 +72,7 @@ namespace Skp.Tests
         }
 
         [Test]
-        public void AnimSets_HaveEveryAnimation_ForBothCharacters_InTheTala48Frames_WithBottomPivot()
+        public void AnimSets_HaveEveryAnimation_ForBothCharacters_WithCurrentArtAndFootPivot()
         {
             foreach (var ch in new[] { "girl", "boy" })
             {
@@ -82,13 +82,15 @@ namespace Skp.Tests
                 {
                     var clip = set.Get(anim);
                     Assert.IsNotNull(clip, $"{ch} {anim}");
+                    Assert.IsNotEmpty(clip.frames);
                     foreach (var f in clip.frames)
                     {
-                        // A-7: the hand-pixelled 48x54 frames at 48 PPU, the same 1 x 1.125 unit world box as the 16x18 ones
-                        Assert.AreEqual(new Vector2(48, 54), f.rect.size, $"{ch} {anim} {f.name} canvas");
-                        Assert.AreEqual(48f, f.pixelsPerUnit, $"{ch} {anim} {f.name} PPU");
-                        Assert.AreEqual(new Vector2(24, 0), f.pivot, $"{ch} {anim} {f.name} pivot bottom centre");
-                        StringAssert.StartsWith("spr_tala48_" + ch, f.name);
+                        Assert.IsNotNull(f, $"{ch} {anim}");
+                        Assert.AreEqual(18f / 16, f.rect.height / f.pixelsPerUnit, 0.001f, f.name);
+                        Assert.AreEqual(f.rect.width * 0.5f, f.pivot.x, 0.001f, f.name);
+                        Assert.That(f.pivot.y, Is.InRange(0f, f.rect.height * 0.5f), f.name);
+                        string folder = ch == "girl" ? "Girl" : "Boy";
+                        StringAssert.StartsWith($"Assets/Art/Recovered/{folder}/", AssetDatabase.GetAssetPath(f));
                     }
                 }
                 Assert.AreEqual(4, set.Get(TalaAnim.Idle).frames.Length, "idle 4");
@@ -104,8 +106,8 @@ namespace Skp.Tests
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(SkpTestRoomBuilder.PlayerPrefabPath);
             var view = prefab.GetComponentInChildren<PlayerView>(true);
-            Assert.IsNotNull(view.girlAnims);
-            Assert.IsNotNull(view.boyAnims);
+            Assert.AreSame(AssetDatabase.LoadAssetAtPath<PlayerAnimSet>(SkpTalaAnimSetup.SetPath("girl")), view.girlAnims);
+            Assert.AreSame(AssetDatabase.LoadAssetAtPath<PlayerAnimSet>(SkpTalaAnimSetup.SetPath("boy")), view.boyAnims);
             Assert.IsTrue(view.girl.All(s => s != null) && view.boy.All(s => s != null), "the 4 prototype frames stay as the fallback");
         }
 

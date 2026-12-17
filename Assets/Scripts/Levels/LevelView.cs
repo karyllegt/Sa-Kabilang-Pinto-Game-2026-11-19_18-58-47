@@ -167,6 +167,17 @@ namespace Skp.Levels
                 p.main.size = r.size;
                 p.main.flipY = h.Hanging;
             }
+            else if (h.Kind == HazardKind.Thorns && (Vector2)p.main.bounds.size != r.size)
+            {
+                // SetState uses presentationWidth for both the intact and burnt sprites.
+                p.presentationWidth = r.width;
+                p.SetState(0);
+                var visual = p.main.transform;
+                var scale = visual.localScale;
+                scale.y = r.height / p.main.sprite.bounds.size.y;
+                visual.localScale = scale;
+                visual.position += (Vector3)(r.center - (Vector2)p.main.bounds.center);
+            }
             _hazards.Add((h, p));
         }
 
@@ -255,7 +266,12 @@ namespace Skp.Levels
             for (int i = 0; i < _enemies.Count; i++)
             {
                 var (e, tr, p) = _enemies[i];
-                if (e.Dead) { if (tr.gameObject.activeSelf) tr.gameObject.SetActive(false); continue; }
+                if (e.Dead || e.PatrolLedge?.IsGone == true)
+                {
+                    if (tr.gameObject.activeSelf) tr.gameObject.SetActive(false);
+                    continue;
+                }
+                if (!tr.gameObject.activeSelf) tr.gameObject.SetActive(true);
                 var sr = p.main;
                 if (p.StateCount > 1)
                 {

@@ -222,7 +222,7 @@ namespace Skp.Tests
                 s.Sim.Checkpoint = s.Layout.Rooms;
                 Assert.AreEqual("FIND THE CLUE, THEN THE FINAL DOOR", HudView.Objective(s));
                 s.Sim.HasClue = true;
-                Assert.AreEqual("ENTER THE FINAL DOOR", HudView.Objective(s));
+                Assert.AreEqual("Tap the DOOR button at the exit.", HudView.Objective(s));
             }
             finally { if (Directory.Exists(dir)) Directory.Delete(dir, true); }
         }

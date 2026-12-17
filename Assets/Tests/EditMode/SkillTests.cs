@@ -7,6 +7,7 @@ using Skp.Levels;
 using Skp.Player;
 using Skp.Save;
 using Skp.Skills;
+using Skp.UI;
 using UnityEditor;
 using UnityEngine;
 
@@ -24,6 +25,73 @@ namespace Skp.Tests
         static SkillTuning Asset => AssetDatabase.LoadAssetAtPath<SkillTuning>("Assets/Data/SkillTuning.asset");
 
         static float PxPerFrame(float unitsPerSecond) => unitsPerSecond * 16f / 60f;
+
+        [Test]
+        public void EverySkillHasThreeGuideStepsAndTheCorrectControls()
+        {
+            foreach (var id in SkillIds.All)
+            {
+                var def = SkillLibrary.Find(id);
+                var pages = SkillTutorial.Pages(def);
+                Assert.AreEqual(3, pages.Count, id);
+                for (int i = 0; i < pages.Count; i++)
+                {
+                    var page = pages[i];
+                    Assert.AreEqual(Speaker.SkillGuide, page.Who);
+                    Assert.AreEqual(id, page.Illustration);
+                    Assert.AreEqual(i + 1, page.StepNumber);
+                    Assert.AreSame(def.icon, page.Portrait);
+                    Assert.AreEqual(Loc.Format("guide.progress", i + 1, 3, def.displayName), page.Sub);
+                    Assert.IsNotEmpty(page.Name);
+                    Assert.IsNotEmpty(page.Text);
+                    StringAssert.DoesNotContain("[guide.", page.Name + page.Text);
+                    StringAssert.DoesNotContain("{", page.Text);
+                    string action = GuidePractice.ActionFor(id, i + 1);
+                    if (id == SkillIds.Heart) Assert.IsNull(action);
+                    else StringAssert.Contains(action.ToUpperInvariant() + " button", page.Text);
+                    StringAssert.DoesNotMatch(@"Space|Keyboard|Press |E or Enter|\(X\)|\(C\)", page.Text);
+                }
+            }
+        }
+
+        [Test]
+        public void RealmGuides_OnlyOnFirstScreensAndOncePerSave()
+        {
+            var save = JsonUtility.FromJson<SaveData>("{\"unlocked\":3}");
+            for (int level = -1; level < LevelCatalog.Defaults().Length; level++)
+            {
+                Assert.AreEqual(level == 0 || level == 2, RealmTutorial.ShouldShow(save, level, 0));
+                Assert.IsFalse(RealmTutorial.ShouldShow(save, level, 1));
+            }
+            save.seenSpiritGuide = true;
+            save = JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(save));
+            Assert.IsFalse(RealmTutorial.ShouldShow(save, 0, 0));
+            Assert.IsTrue(RealmTutorial.ShouldShow(save, 2, 0));
+            save.seenInvertedGuide = true;
+            Assert.IsFalse(RealmTutorial.ShouldShow(save.Clone(), 2, 0));
+        }
+
+        [Test]
+        public void RealmGuides_ShowMatchingDoorsAndControls()
+        {
+            foreach (int level in new[] { 0, 2 })
+            {
+                var pages = RealmTutorial.Pages(level);
+                Assert.AreEqual(2, pages.Length);
+                StringAssert.Contains("DOOR button", pages[0].Text);
+                StringAssert.Contains(level == 0 ? "JUMP button" : "DOOR button", pages[1].Text);
+                for (int i = 0; i < pages.Length; i++)
+                {
+                    var page = pages[i];
+                    Assert.AreEqual(Speaker.RealmGuide, page.Who);
+                    Assert.AreEqual(level == 0 ? "spirit" : "inverted", page.Illustration);
+                    Assert.AreEqual(i + 1, page.StepNumber);
+                    Assert.IsNotNull(page.Portrait);
+                    StringAssert.DoesNotContain("[realm.", page.Name + page.Text);
+                    StringAssert.DoesNotContain("{", page.Text);
+                }
+            }
+        }
 
         [Test]
         public void TuningAsset_LoadsAndMatchesTheSpecTable()

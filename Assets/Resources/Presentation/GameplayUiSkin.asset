@@ -36,17 +36,25 @@ MonoBehaviour:
   controlNormal: {fileID: 21300000, guid: 41be33e755e1411d95d333aacafbf4f0, type: 3}
   controlPressed: {fileID: 21300000, guid: ffcc1b24e9fe404e8cbf2c37713001be, type: 3}
   controlDisabled: {fileID: 21300000, guid: 878aa07eca7542da8de2ed540cad8bd5, type: 3}
-  cooldown: {fileID: 21300000, guid: b69cf01e4ac74d3186708e0bf4df9c1a, type: 3}
   capizPlaque: {fileID: 21300000, guid: adcaa26b44ed4a4aa479de0bcfcfdc3c, type: 3}
-  capizSkill: {fileID: 21300000, guid: 1e528d8cbed34a5b9c0cd2779195e9a1, type: 3}
-  capizPause: {fileID: 21300000, guid: 40b9993eedd84a009885c86f6d61bf3c, type: 3}
-  capizFlameTrack: {fileID: 21300000, guid: b4322471901847429563328f3e29ca7d, type: 3}
   capizFlameFill: {fileID: 21300000, guid: 3dd78f96d3ce4897a5299eab1fb10f6c, type: 3}
-  heartFull: {fileID: 21300000, guid: e951cad468d046798e8dbb6768589b98, type: 3}
-  heartEmpty: {fileID: 21300000, guid: f51a80063f284f46ab3ae698a941f128, type: 3}
-  pauseIcon: {fileID: 21300000, guid: 888e6dfea70d47e681a257fc3262103c, type: 3}
-  veil: {fileID: 21300000, guid: c25f9648d5bb44ad88ce1efb179d5303, type: 3}
-  bolt: {fileID: 21300000, guid: a10f1d32afc1445db262b224c4638308, type: 3}
-  feathers: {fileID: 21300000, guid: 247ead520cbe47b7b78a05d335dc11b1, type: 3}
-  dash: {fileID: 21300000, guid: 7b198e0282b64affbf33fdd2b343abf5, type: 3}
+  badges:
+  - {fileID: 2132002, guid: 8466ef41b2fa4c7a9b0820121c49cf76, type: 3}
+  - {fileID: 2132004, guid: 8466ef41b2fa4c7a9b0820121c49cf76, type: 3}
+  - {fileID: 2132006, guid: 8466ef41b2fa4c7a9b0820121c49cf76, type: 3}
+  - {fileID: 2132008, guid: 8466ef41b2fa4c7a9b0820121c49cf76, type: 3}
+  - {fileID: 2132010, guid: 8466ef41b2fa4c7a9b0820121c49cf76, type: 3}
+  - {fileID: 2132012, guid: 8466ef41b2fa4c7a9b0820121c49cf76, type: 3}
+  - {fileID: 2132014, guid: 8466ef41b2fa4c7a9b0820121c49cf76, type: 3}
+  - {fileID: 2132016, guid: 8466ef41b2fa4c7a9b0820121c49cf76, type: 3}
+  blankBadge: {fileID: 2132018, guid: 8466ef41b2fa4c7a9b0820121c49cf76, type: 3}
+  heartFull: {fileID: 2132020, guid: 8466ef41b2fa4c7a9b0820121c49cf76, type: 3}
+  heartEmpty: {fileID: 2132022, guid: 8466ef41b2fa4c7a9b0820121c49cf76, type: 3}
+  flameFrame: {fileID: 2132024, guid: 8466ef41b2fa4c7a9b0820121c49cf76, type: 3}
+  flameGold: {fileID: 2132026, guid: 8466ef41b2fa4c7a9b0820121c49cf76, type: 3}
+  scorePlate: {fileID: 2132028, guid: 8466ef41b2fa4c7a9b0820121c49cf76, type: 3}
+  objectiveBanner: {fileID: 2132030, guid: 8466ef41b2fa4c7a9b0820121c49cf76, type: 3}
+  hintLeft: {fileID: 2132032, guid: 8466ef41b2fa4c7a9b0820121c49cf76, type: 3}
+  hintStar: {fileID: 2132034, guid: 8466ef41b2fa4c7a9b0820121c49cf76, type: 3}
+  hintRight: {fileID: 2132036, guid: 8466ef41b2fa4c7a9b0820121c49cf76, type: 3}
   font: {fileID: 11400000, guid: 8fb66628d6697fd468b1cdd7fe75aafc, type: 2}

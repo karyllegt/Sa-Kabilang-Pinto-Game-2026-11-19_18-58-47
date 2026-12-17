@@ -540,6 +540,11 @@ namespace Skp.UI
         {
             if (skillsScreen == null || UiGate.Blocked || Entering) return;
             skillsScreen.Bind(_save);
+            skillsScreen.GuideRequested = skill =>
+            {
+                if (dialog == null || dialog.IsOpen || skill == null) return;
+                dialog.Show(SkillTutorial.Pages(skill), null, _save.@char == "boy");
+            };
             skillsScreen.BackRequested = () => skillsScreen.Close();
             skillsScreen.Open();
         }

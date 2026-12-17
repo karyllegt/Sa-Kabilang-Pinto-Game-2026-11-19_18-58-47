@@ -237,7 +237,7 @@ public static class SkpPrefabSetup
         c.mapNodeShadow = Piece(MapDir, "Node_Shadow", W(), 3, null, color: new Color(0, 0, 0, 0.45f), scale: new Vector2(16, 3));
         c.mapNodePlate = Piece(MapDir, "Node_Plate", W(), 4, null, scale: new Vector2(14, 3));
         c.mapNodeIcon = Piece(MapDir, "Node_Icon", star, 5, null, states: new[] { star, bell });
-        c.mapLola = Piece(MapDir, "Lola", AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Npc/spr_lola.png"), 6, null);
+        c.mapLola = Piece(MapDir, "Lola", AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Recovered/Lola/Lola0.asset"), 6, null);
         c.mapToken = Piece(MapDir, "Tala_Token", AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Characters/spr_pl_girl_0.png"), 9, null);
         c.mapNumber = Number(th, "Node_Number", th != null ? th.text : Color.white);
 

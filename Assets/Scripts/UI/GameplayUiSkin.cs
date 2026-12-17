@@ -1,5 +1,4 @@
 using Skp.Preview;
-using Skp.Skills;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Sprites;
@@ -19,10 +18,10 @@ namespace Skp.UI
         [SerializeField] Sprite introButtonNormal, introButtonSelected, introButtonPressed, introButtonDisabled;
         [SerializeField] Sprite introPortraitBadge, introNext;
         [SerializeField] Sprite letterPaper, letterEnvelope, letterPocket, letterFlap, letterSeal, letterDivider, letterAction;
-        [SerializeField] Sprite cooldown;
-        [SerializeField] Sprite capizPlaque, capizSkill, capizPause, capizFlameTrack, capizFlameFill;
-        [SerializeField] Sprite heartFull, heartEmpty, pauseIcon;
-        [SerializeField] Sprite veil, bolt, feathers, dash;
+        [SerializeField] Sprite capizPlaque, capizFlameFill;
+        [SerializeField] Sprite[] badges;
+        [SerializeField] Sprite blankBadge, heartFull, heartEmpty, flameFrame, flameGold;
+        [SerializeField] Sprite scorePlate, objectiveBanner, hintLeft, hintStar, hintRight;
         [SerializeField] TMP_FontAsset font;
 
         public static GameplayUiSkin Load() => Resources.Load<GameplayUiSkin>("Presentation/GameplayUiSkin");
@@ -117,12 +116,6 @@ namespace Skp.UI
             UiKit.Stretch(button.label.rectTransform, 12, 4, 12, 4);
         }
 
-        internal void ApplyTouchSkillIcon(LanternTouchFace face, LanternMark mark)
-        {
-            if (mark == LanternMark.Veil) face.UseIcon(veil);
-            if (mark == LanternMark.Bolt) face.UseIcon(bolt);
-        }
-
         public void Apply(LevelUi ui)
         {
             var hud = ui.hud;
@@ -130,15 +123,14 @@ namespace Skp.UI
             UseHudFont(hud.bossName);
             UiKit.Stretch(hud.bossName.rectTransform, 8, 16, 8, 3);
             hud.bossName.alignment = TextAlignmentOptions.Center;
-            Panel(ui.toast.box, minimalPanel);
+            ui.toast.UseBanner(hintLeft, hintStar, hintRight);
             Panel(ui.dialog.box.GetComponent<Image>(), minimalPanel);
             if (HasLetterArt) ui.dialog.UseLetterSkin(this);
             foreach (var label in ui.dialog.GetComponentsInChildren<TextMeshProUGUI>(true)) UseFont(label);
-            UseFont(ui.toast.label);
-            Ornament(ui.toast.box.rectTransform, diamond, new Vector2(0.5f, 1f), Vector2.zero, 16);
+            UseHudFont(ui.toast.label);
+            ui.toast.label.fontSize = 14;
             ApplyPause(ui.pause);
             ApplyResults(ui);
-            if (ui.touch != null) ui.touch.UseActionIcons(veil, bolt);
         }
 
         void ApplyResults(LevelUi ui)
@@ -210,7 +202,7 @@ namespace Skp.UI
             var score = hud.score;
             Backing(score.transform.parent, "Score label ink");
             UseHudFont(score);
-            score.fontSize = score.fontSizeMax = 19;
+            score.fontSize = score.fontSizeMax = 20;
             score.fontSizeMin = 12;
             score.enableAutoSizing = true;
             score.extraPadding = true;
@@ -219,21 +211,23 @@ namespace Skp.UI
             UiKit.Size(score, h: 30);
             UseHudFont(hud.objective);
             hud.objective.fontSize = 19;
-            Panel(hud.objectiveBox.GetComponent<Image>(), capizPlaque, CapizPlaqueScale);
+            Panel(hud.objectiveBox.GetComponent<Image>(), objectiveBanner, 3.6f);
             hud.UseHeartSprites(heartFull, heartEmpty);
+
+            Panel(hud.bossBar.GetComponent<Image>(), capizPlaque, CapizPlaqueScale);
+            UseHudFont(hud.bossName);
+            hud.bossName.color = HudInk;
+            Panel(hud.bossFill, capizFlameFill, 3);
+            hud.bossFill.color = new Color32(255, 61, 86, 255);
 
             var bar = hud.flameBar;
             bar.GetComponent<Image>().enabled = false;
             bar.Find("Edge").gameObject.SetActive(false);
             var track = bar.Find("Back").GetComponent<Image>();
-            track.sprite = capizFlameTrack;
-            track.color = Color.white;
+            Panel(track, flameFrame, 3.6f);
             UiKit.Stretch(track.rectTransform);
-            hud.flameFill.sprite = capizFlameFill;
-            hud.flameFill.type = Image.Type.Sliced;
-            hud.flameFill.pixelsPerUnitMultiplier = 3;
-            hud.flameFill.color = Color.white;
-            UiKit.Stretch(hud.flameFill.rectTransform, HudView.FlameInset, 2.5f, HudView.FlameInset, 2.5f);
+            Panel(hud.flameFill, flameGold, 4f);
+            UiKit.Stretch(hud.flameFill.rectTransform, HudView.FlameInset, 6, HudView.FlameInset, 6);
 
             var pauseColors = new ColorBlock
             {
@@ -242,24 +236,15 @@ namespace Skp.UI
                 pressedColor = new Color(0.78f, 0.64f, 0.63f),
                 disabledColor = new Color(0.56f, 0.51f, 0.58f),
             };
-            hud.pause.UseSpriteStates(capizPause, capizPause, capizPause, capizPause, pauseColors);
-            var pauseFrame = hud.pause.frame.rectTransform;
-            var pauseSymbol = FixedArt(hud.pause.label, pauseIcon, new Vector2(40, 40), pauseFrame);
-            // Unity aligns the aspect-fitted sprite toward the frame's top-right pivot.
-            var spriteSize = capizPause.rect.size;
-            var frameSize = pauseFrame.rect.size;
-            float scale = Mathf.Min(frameSize.x / spriteSize.x, frameSize.y / spriteSize.y);
-            pauseSymbol.anchoredPosition = Vector2.Scale(
-                frameSize - spriteSize * scale, pauseFrame.pivot - Vector2.one * 0.5f);
+            var pause = TouchControls.HudSprite("Pause");
+            hud.pause.UseSpriteStates(pause, pause, pause, pause, pauseColors);
+            hud.pause.label.gameObject.SetActive(false);
+            HudView.PlacePauseButton((RectTransform)hud.pause.transform);
             foreach (var chip in hud.chips)
             {
-                var icon = chip.skillId switch
-                {
-                    SkillIds.Veil => veil, SkillIds.Bolt => bolt,
-                    SkillIds.Glide or SkillIds.DoubleJump => feathers, SkillIds.Swift => dash,
-                    _ => UiKit.SkillArt?.Get(chip.skillId)?.icon
-                };
-                chip.UseFrame(capizSkill, icon, cooldown);
+                // The eight supplied badges already include their icons and gold outlines.
+                var badge = System.Array.Find(badges, sprite => sprite.name == chip.skillId);
+                chip.UseFrame(badge != null ? badge : blankBadge, blankBadge);
             }
         }
 
@@ -286,7 +271,7 @@ namespace Skp.UI
                 panel.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
                 panel.transform.SetAsFirstSibling();
             }
-            Panel(panel, capizPlaque, CapizPlaqueScale);
+            Panel(panel, scorePlate, 3.1f);
             UiKit.Stretch(panel.rectTransform);
         }
 

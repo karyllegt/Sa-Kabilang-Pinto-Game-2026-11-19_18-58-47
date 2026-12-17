@@ -6,7 +6,7 @@ namespace Skp.Player
     /// <summary>
     /// R3: one character's frames and timing per animation (data, not code). Ticks per frame are 60 Hz simulation ticks,
     /// so the animation never drifts from the game (idle 6 fps = 10 ticks, run 10 fps = 6 ticks). Built by
-    /// <c>SkpTalaAnimSetup</c> from the text-grid PNGs in Assets/Art/Game/Characters.
+    /// <c>SkpPresentationUpgrade</c> from the character sprites and action frames in Assets/Art/Recovered.
     /// </summary>
     [CreateAssetMenu(menuName = "Sa Kabilang Pinto/Player Anim Set")]
     public class PlayerAnimSet : ScriptableObject

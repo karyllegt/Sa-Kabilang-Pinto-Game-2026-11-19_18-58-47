@@ -36,6 +36,12 @@ namespace Skp.Preview
         [SerializeField] LevelPrefabCatalog[] levels;
         [SerializeField] Sprite ward, veil, spiritScenery, invertedScenery;
 
+        internal LevelPrefabCatalog GuidePieces => levels[0];
+        internal PlayerAnimSet GuidePlayer(bool useBoy) => useBoy ? boy : girl;
+        internal Sprite GuideWard => ward;
+        internal Sprite GuideVeil => veil;
+        internal Sprite GuideBackdrop => environment.backdrops[0];
+
         public void Activate() => UiTheme.Override = theme;
         public void Deactivate()
         {

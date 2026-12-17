@@ -2,6 +2,7 @@ using System;
 using Skp.Core;
 using System.Collections.Generic;
 using Skp.Dimensions;
+using Skp.Levels;
 using Skp.Skills;
 using UnityEngine;
 
@@ -42,8 +43,9 @@ namespace Skp.Player
         public Dim Dimension { get; private set; } = Dim.Ordinary;
         /// <summary>1 = gravity down (Ordinary, Spirit); -1 = gravity up (Inverted).</summary>
         public int GravitySign => DimensionRules.GravitySign(Dimension);
-        /// <summary>The Anino shadow that follows Tala's path in the Spirit dimension.</summary>
-        public readonly ShadowChaser Shadow;
+        public readonly SpiritHunt Hunt;
+        public ShadowChaser[] Shadows => Hunt.Shadows;
+        public ShadowChaser Shadow => Shadows[0];
         /// <summary>Index into World.Doors of the usable door Tala stands at, or -1.</summary>
         public int NearDoor = -1;
 
@@ -51,6 +53,10 @@ namespace Skp.Player
         public int Coyote, JumpBuffer, DashTicks, DashCooldown, WardTicks, WardCooldown, Invulnerable, VeilTicks;
         /// <summary>Lambong Veil and Liwanag Bolt cooldowns, in ticks (counted from activation).</summary>
         public int VeilCooldown, BoltCooldown;
+        // Keep the duration chosen at activation even if the player learns an upgrade during recharge.
+        public int DashCooldownDuration { get; private set; }
+        public int VeilCooldownDuration { get; private set; }
+        public int BoltCooldownDuration { get; private set; }
         public bool JumpCut;
         /// <summary>Extra jumps used this airtime (Double Jump).</summary>
         public int AirJumps;
@@ -83,6 +89,8 @@ namespace Skp.Player
         public Ledge Standing;
         /// <summary>Enemy speed multiplier: difficulty speed x (1 + 0.02 per level).</summary>
         public float EnemySpeedMult = 1f;
+        const float InvertedFlightSpeed = 1.5f;
+        int _invertedFlightTicks;
 
         readonly bool _story;
 
@@ -109,7 +117,7 @@ namespace Skp.Player
         public event Action NotEnoughFlame;
         /// <summary>A hit that <see cref="CanBeHurt"/> refused while the veil was up.</summary>
         public event Action<DamageSource> VeilBlocked;
-        /// <summary>The Bellkeeper's bolt test (M7): returns true when the bolt struck it (it takes damage only while stunned).</summary>
+        /// <summary>Optional bolt collision callback for a custom encounter.</summary>
         public Func<Vector2, bool> BoltHitsBoss;
         /// <summary>Tala is in the black water on a damage tick (hint, splash).</summary>
         public event Action WaterTouched;
@@ -117,7 +125,7 @@ namespace Skp.Player
         /// <summary>The Bellkeeper fight (level 9), stepped at the end of every tick.</summary>
         public IBossFight Boss;
 
-        public PlayerSim(PlayerTuning tuning, DifficultyMode difficulty, PlayerWorld world)
+        public PlayerSim(PlayerTuning tuning, DifficultyMode difficulty, PlayerWorld world, int stage = 1, int rooms = 1)
         {
             Tuning = tuning ? tuning : throw new ArgumentNullException(nameof(tuning));
             World = world ?? throw new ArgumentNullException(nameof(world));
@@ -127,7 +135,7 @@ namespace Skp.Player
             Lives = InfiniteLives ? 0 : difficulty.lives;
             MaxFlame = Flame = tuning.flameMax;
             Checkpoint = 0;
-            Shadow = new ShadowChaser(difficulty.chaseFrames);
+            Hunt = new SpiritHunt(this, difficulty, stage, rooms);
             if (world.Lanterns.Count > 0) PlaceAtLantern(0);
         }
 
@@ -180,8 +188,7 @@ namespace Skp.Player
             AirJumps = 0; JumpCut = false; Anim = 0; Facing = 1;
             // No dimension state survives death: back to the Waking World, no trail, no stun.
             SetDimension(Dim.Ordinary);
-            Shadow.Clear();
-            Shadow.ClearStun();
+            foreach (var shadow in Shadows) shadow.Reset();
             NearDoor = -1;
             Invulnerable = PlayerTuning.Ticks(Tuning.respawnInvulnerableTime);
             Vitality = MaxVitality;
@@ -213,8 +220,20 @@ namespace Skp.Player
         public void SetDimension(Dim d)
         {
             if (d == Dimension) return;
+            // Retarget a dive already in progress on entry. Never carry a room-wide
+            // dive back into the waking world.
+            if (Dimension == Dim.Inverted || d == Dim.Inverted)
+            {
+                foreach (var enemy in World.Enemies)
+                {
+                    if (enemy.Kind != EnemyKind.Manananggal || enemy.Flight != FlightState.Dive) continue;
+                    if (d == Dim.Inverted) AimInvertedDive(enemy);
+                    else enemy.Flight = FlightState.Back;
+                }
+            }
             Dimension = d;
-            Shadow.Clear();
+            if (!Shadow.Resident) Shadow.Clear();
+            if (d == Dim.Spirit) Hunt.Enter(this);
             DimensionChanged?.Invoke(d);
         }
 
@@ -222,9 +241,11 @@ namespace Skp.Player
         public void SetChaseDelay(int ticks) => Shadow.SetDelay(ticks);
 
         /// <summary>Stun the shadow (ward 190 ticks, Liwanag Bolt 140 ticks).</summary>
-        public bool StunShadow(int ticks)
+        public bool StunShadow(int ticks) => StunShadow(Shadow, ticks);
+
+        bool StunShadow(ShadowChaser shadow, int ticks)
         {
-            if (Dimension != Dim.Spirit || !Shadow.Stun(ticks)) return false;
+            if (Dimension != Dim.Spirit || !shadow.Stun(ticks)) return false;
             ShadowStunned?.Invoke();
             return true;
         }
@@ -234,7 +255,7 @@ namespace Skp.Player
         public void UseDoor(Door d)
         {
             if (d.Kind == DoorKind.Exit) { ExitRequested?.Invoke(d); return; }
-            Shadow.Clear();
+            if (!Shadow.Resident) Shadow.Clear();
             if (d.To.HasValue)
             {
                 Position = new Vector2(d.To.Value.x - Size.x * 0.5f, d.To.Value.y);
@@ -274,9 +295,18 @@ namespace Skp.Player
         void UpdateEnemies()
         {
             const float px = 1f / 16f;
+            bool inverted = Dimension == Dim.Inverted;
+            if (inverted) _invertedFlightTicks++;
+            int room = Mathf.FloorToInt(Center.y / LevelLayout.RoomTiles);
             foreach (var e in World.Enemies)
             {
-                if (e.Dead || !DimensionRules.Active(e.Mask, Dimension)) continue;
+                if (e.Dead) continue;
+                if (e.PatrolLedge != null)
+                {
+                    e.FollowPatrolLedge();
+                    if (e.PatrolLedge.IsGone) continue;
+                }
+                if (!DimensionRules.Active(e.Mask, Dimension)) continue;
                 if (e.Stun > 0) e.Stun--;
                 if (e.Kind == EnemyKind.Anino || e.Kind == EnemyKind.Tikbalang)
                 {
@@ -299,21 +329,33 @@ namespace Skp.Player
                 else if (e.Kind == EnemyKind.Manananggal)
                 {
                     if (e.Stun > 0) { e.Position.y -= 1.4f * px; continue; } // stunned: drops, harmless
-                    FlyManananggal(e, px);
+                    // Use the placed body's home, so bobbing or diving across a boundary
+                    // never assigns a bat to its neighbour's room.
+                    bool inRoom = !inverted || Mathf.FloorToInt((e.Home.y - e.Size.y * .5f) / LevelLayout.RoomTiles) == room;
+                    FlyManananggal(e, px, inverted, inRoom);
+                    if (!inRoom) continue;
                 }
                 if (e.Stun == 0 && Hitbox.Overlaps(e.ContactRect)) TryHurt(1, e.Center.x, DamageSource.Enemy);
             }
         }
 
-        /// <summary>
-        /// Prototype manananggal flight (updEnemies, 'manan'): hover around its home (55 px sway, 10 px bob), dive at
-        /// Tala's position when she comes within 130 px and it is not cooling down, then fly back and cool down 150 ticks.
-        /// Home is the top-left of its body; positions here are the body's bottom-left (y up).
-        /// </summary>
-        void FlyManananggal(Enemy e, float px)
+        void AimInvertedDive(Enemy e)
         {
-            if (e.Cool > 0) e.Cool--;
-            float t = Tick;
+            // Lock aim at launch, giving the player a chance to dodge.
+            e.DiveTarget = Center + new Vector2(-e.Size.x, e.Size.y) * .5f;
+            e.DiveTicks = 0;
+        }
+
+        // Home and DiveTarget are top-left coordinates. Keep the waking world's
+        // short dive, but let an inverted dive reach its aim point at any distance.
+        void FlyManananggal(Enemy e, float px, bool inverted, bool inRoom)
+        {
+            // Count in normal ticks so a partially elapsed cooldown follows realm changes.
+            if (e.Cool > 0) e.Cool = Mathf.Max(0, e.Cool - (inverted ? 3 : 1));
+            if (!inRoom && e.Flight == FlightState.Dive) e.Flight = FlightState.Back;
+            float speed = inverted ? InvertedFlightSpeed : 1f;
+            // Integrate the extra hover time instead of jumping phase on door entry.
+            float t = Tick + _invertedFlightTicks * (InvertedFlightSpeed - 1f);
             float topY = e.Position.y + e.Size.y;
             // player and creature top-left corners, as the prototype compares them
             float dxp = Position.x - e.Position.x, dyp = (Position.y + Size.y) - topY;
@@ -324,11 +366,16 @@ namespace Skp.Player
                     e.Position.x = e.Home.x + Mathf.Sin(t * 0.02f + e.Phase) * 55f * px;
                     topY = e.Home.y - Mathf.Sin(t * 0.05f + e.Phase) * 10f * px;
                     e.Position.y = topY - e.Size.y;
-                    if (e.Cool == 0 && dxp * dxp + dyp * dyp < 130f * 130f * px * px)
+                    bool canTarget = inverted ? inRoom : dxp * dxp + dyp * dyp < 130f * 130f * px * px;
+                    if (e.Cool == 0 && canTarget)
                     {
                         e.Flight = FlightState.Dive;
-                        e.DiveTarget = new Vector2(Position.x, Position.y + Size.y); // Tala's top-left
-                        e.DiveTicks = 48;
+                        if (inverted) AimInvertedDive(e);
+                        else
+                        {
+                            e.DiveTarget = new Vector2(Position.x, Position.y + Size.y);
+                            e.DiveTicks = 48;
+                        }
                     }
                     break;
                 }
@@ -336,8 +383,9 @@ namespace Skp.Player
                 {
                     var to = e.DiveTarget - new Vector2(e.Position.x, topY);
                     float m = to.magnitude;
-                    if (m > 1e-5f) { var step = to / m * 2.5f * EnemySpeedMult * px; e.Position += step; }
-                    if (--e.DiveTicks <= 0) e.Flight = FlightState.Back;
+                    float distance = 2.5f * EnemySpeedMult * speed * px;
+                    if (m > 1e-5f) e.Position += to / m * (inverted ? Mathf.Min(distance, m) : distance);
+                    if (inverted ? m <= distance : --e.DiveTicks <= 0) e.Flight = FlightState.Back;
                     break;
                 }
                 default:
@@ -345,7 +393,7 @@ namespace Skp.Player
                     var target = new Vector2(e.Home.x + Mathf.Sin(t * 0.02f + e.Phase) * 55f * px, e.Home.y);
                     var to = target - new Vector2(e.Position.x, topY);
                     float m = to.magnitude;
-                    if (m > 1e-5f) e.Position += to / m * 1.5f * px;
+                    if (m > 1e-5f) e.Position += to / m * 1.5f * speed * px;
                     if (m < 4f * px) { e.Flight = FlightState.Hover; e.Cool = 150; }
                     break;
                 }
@@ -357,7 +405,7 @@ namespace Skp.Player
         {
             foreach (var e in World.Enemies)
             {
-                if (e.Dead || !DimensionRules.Active(e.Mask, Dimension)) continue;
+                if (e.Dead || e.PatrolLedge?.IsGone == true || !DimensionRules.Active(e.Mask, Dimension)) continue;
                 if ((e.Center - Center).sqrMagnitude >= radius * radius) continue;
                 if (e.Kind == EnemyKind.Anino) KillEnemy(e);
                 else { e.Hp--; if (e.Hp <= 0) KillEnemy(e); else e.Stun = 170; }
@@ -390,16 +438,16 @@ namespace Skp.Player
         /// <summary>Prototype fireBolt(): from 6 px ahead of Tala's center, one ray or a fan of three.</summary>
         void FireBolt(bool spread, SkillTuning st)
         {
+            var origin = Center + new Vector2(Facing * st.boltSpawnAhead, 0);
             float a = st.tripleBoltAngle * Mathf.Deg2Rad;
             int n = spread ? 3 : 1;
             for (int i = 0; i < n; i++)
             {
-                float ang = spread ? (i - 1) * a : 0f;
+                float ang = spread ? (1 - i) * a : 0f;
                 Bolts.Add(new Bolt
                 {
-                    Position = Center + new Vector2(Facing * st.boltSpawnAhead, 0),
-                    // prototype vy = sin(a) * speed with y down; y is up here
-                    Velocity = new Vector2(Mathf.Cos(ang) * Facing * st.boltSpeed, -Mathf.Sin(ang) * st.boltSpeed),
+                    Position = origin,
+                    Velocity = new Vector2(Mathf.Cos(ang) * Facing * st.boltSpeed, Mathf.Sin(ang) * st.boltSpeed),
                     Life = PlayerTuning.Ticks(st.boltLifetime),
                 });
             }
@@ -435,7 +483,7 @@ namespace Skp.Player
                 if (hit == null)
                     foreach (var e in World.Enemies)
                     {
-                        if (e.Dead || !DimensionRules.Active(e.Mask, Dimension)) continue;
+                        if (e.Dead || e.PatrolLedge?.IsGone == true || !DimensionRules.Active(e.Mask, Dimension)) continue;
                         if (p.x > e.Position.x - 2 * px && p.x < e.Position.x + e.Size.x + 2 * px && p.y > e.Position.y - 2 * px && p.y < e.Position.y + e.Size.y + 2 * px)
                         {
                             if (e.Kind == EnemyKind.Anino) { KillEnemy(e); hit = BoltTarget.Anino; }
@@ -464,11 +512,16 @@ namespace Skp.Player
                         }
                     }
 
-                if (hit == null && Dimension == Dim.Spirit && Shadow.Active && Shadow.StunTicks == 0)
+                if (hit == null && Dimension == Dim.Spirit)
                 {
-                    var c = ShadowRect.center;
-                    if (Mathf.Abs(p.x - c.x) < 8 * px && Mathf.Abs(p.y - c.y) < 10 * px && StunShadow(PlayerTuning.Ticks(st.boltShadowStun)))
-                        hit = BoltTarget.Shadow;
+                    foreach (var shadow in Shadows)
+                    {
+                        if (!shadow.Active || shadow.StunTicks > 0) continue;
+                        var c = shadow.Current.Position + Size * 0.5f;
+                        if (Mathf.Abs(p.x - c.x) >= 8 * px || Mathf.Abs(p.y - c.y) >= 10 * px) continue;
+                        if (StunShadow(shadow, PlayerTuning.Ticks(st.boltShadowStun))) hit = BoltTarget.Shadow;
+                        break;
+                    }
                 }
 
                 if (hit == null && ((BoltHitsBoss != null && BoltHitsBoss(p)) || (Boss != null && Boss.BoltStrikes(this, p)))) hit = BoltTarget.Boss;
@@ -483,9 +536,19 @@ namespace Skp.Player
 
         void PlaceAtLantern(int i)
         {
+            Standing = null;
             var l = World.Lanterns[Mathf.Clamp(i, 0, World.Lanterns.Count - 1)];
             Position = new Vector2(l.x - Size.x * 0.5f, l.y);
             Grounded = true;
+        }
+
+        bool CanDropThrough(Ledge ledge)
+        {
+            if (ledge == null || ledge.IsGone || !DimensionRules.Active(ledge.Mask, Dimension)) return false;
+            if (ledge.Kind != LedgeKind.Floor) return true;
+            // Keep the bottom of the tower, the arena and the inverted return-door ceiling solid.
+            return GravitySign > 0 && ledge.Rect.yMin > World.Bounds.yMin &&
+                (World.Arena == null || ledge.Rect.yMax < World.Arena.FloorY);
         }
 
         /// <summary>One 60 Hz step. Order matches the prototype's stepGame().</summary>
@@ -535,13 +598,23 @@ namespace Skp.Player
             if (DashCooldown > 0) DashCooldown--;
             if (WardCooldown > 0) WardCooldown--;
             if (WardTicks > 0) WardTicks--;
-            Shadow.TickStun();
+            foreach (var shadow in Shadows) shadow.TickStun();
             int regen = Mathf.Max(1, PlayerTuning.Ticks(t.flameRegenInterval));
             if (Tick % regen == 0 && Flame < MaxFlame) Flame = Mathf.Min(MaxFlame, Flame + 1);
 
             int ax = input.MoveX;
             if (input.JumpPressed) JumpBuffer = PlayerTuning.Ticks(t.jumpBufferTime); else if (JumpBuffer > 0) JumpBuffer--;
             if (Grounded) Coyote = PlayerTuning.Ticks(t.coyoteTime); else if (Coyote > 0) Coyote--;
+
+            if (input.DropPressed && Grounded && !input.JumpPressed && CanDropThrough(Standing))
+            {
+                // Start just beyond the landing tolerance, including any adjoining ledge at this height.
+                Position.y -= gs * (t.landingTolerance + 1f / PlayerTuning.PxPerUnit);
+                Velocity.y = 0;
+                Grounded = false;
+                Standing = null;
+                Coyote = JumpBuffer = 0;
+            }
 
             var st = SkillTuning ?? SkillTuning.Default;
 
@@ -551,7 +624,7 @@ namespace Skp.Player
             if (input.DashPressed && DashCooldown == 0 && Flame >= dashCost && DashTicks == 0)
             {
                 DashTicks = PlayerTuning.Ticks(t.dashDuration);
-                DashCooldown = PlayerTuning.Ticks(swift ? st.swiftDashCooldown : t.dashCooldown);
+                DashCooldown = DashCooldownDuration = PlayerTuning.Ticks(swift ? st.swiftDashCooldown : t.dashCooldown);
                 Flame -= dashCost;
                 if (input.DashDirection != 0) Facing = input.DashDirection < 0 ? -1 : 1;
                 else if (ax != 0) Facing = ax;
@@ -564,7 +637,7 @@ namespace Skp.Player
             {
                 bool big = Has(SkillIds.GreaterVeil);
                 VeilTicks = PlayerTuning.Ticks(big ? st.greaterVeilDuration : st.veilDuration);
-                VeilCooldown = PlayerTuning.Ticks(big ? st.greaterVeilCooldown : st.veilCooldown);
+                VeilCooldown = VeilCooldownDuration = PlayerTuning.Ticks(big ? st.greaterVeilCooldown : st.veilCooldown);
                 VeilStarted?.Invoke();
             }
 
@@ -576,7 +649,7 @@ namespace Skp.Player
                 if (Flame >= cost)
                 {
                     Flame -= cost;
-                    BoltCooldown = PlayerTuning.Ticks(spread ? st.tripleBoltCooldown : st.boltCooldown);
+                    BoltCooldown = BoltCooldownDuration = PlayerTuning.Ticks(spread ? st.tripleBoltCooldown : st.boltCooldown);
                     FireBolt(spread, st);
                 }
                 else NotEnoughFlame?.Invoke();
@@ -589,8 +662,10 @@ namespace Skp.Player
                 WardCooldown = PlayerTuning.Ticks(t.wardCooldown);
                 Warded?.Invoke(Center, t.wardRadius);
                 WardCreatures(t.wardRadius);
-                if (Dimension == Dim.Spirit && Shadow.Active && (ShadowRect.center - Center).sqrMagnitude < t.shadowWardReach * t.shadowWardReach)
-                    StunShadow(PlayerTuning.Ticks(t.shadowWardStun));
+                if (Dimension == Dim.Spirit)
+                    foreach (var shadow in Shadows)
+                        if (shadow.Active && (shadow.Current.Position - Position).sqrMagnitude < t.shadowWardReach * t.shadowWardReach)
+                            StunShadow(shadow, PlayerTuning.Ticks(t.shadowWardStun));
             }
 
             if (DashTicks > 0)
@@ -699,11 +774,15 @@ namespace Skp.Player
                 Anim += Mathf.Abs(Velocity.x) * Dt * PlayerTuning.PxPerUnit * 0.11f;
             else if (!Grounded) Anim = 0;
 
-            // the Anino shadow replays the path in the Spirit dimension
             if (Dimension == Dim.Spirit)
             {
-                Shadow.Record(Position, Facing, Anim);
-                if (Shadow.CanHurt && Hitbox.Overlaps(ShadowRect)) TryHurt(1, ShadowRect.center.x, DamageSource.Shadow);
+                Hunt.Step(this);
+                foreach (var shadow in Shadows)
+                {
+                    if (!shadow.CanHurt) continue;
+                    var rect = new Rect(shadow.Current.Position, Size);
+                    if (Hitbox.Overlaps(rect)) TryHurt(1, rect.center.x, DamageSource.Shadow);
+                }
             }
 
             // lanterns (checkpoints)
@@ -750,7 +829,8 @@ namespace Skp.Player
                 {
                     case HazardKind.Thorns:
                         if (hz.BurnTicks > 0) { hz.BurnTicks--; continue; }
-                        r = new Rect(h.x + 2 * inset, h.y, h.width - 4 * inset, h.height);
+                        float sideInset = Mathf.Min(2 * inset, h.width * 0.125f);
+                        r = new Rect(h.x + sideInset, h.y, h.width - 2 * sideInset, h.height);
                         break;
                     case HazardKind.Root:
                         if (hz.BurnTicks > 0) { hz.BurnTicks--; continue; }

@@ -369,7 +369,7 @@ public static class SkpUiAudit
             sim.Position = new Vector2(lantern.x - 0.3f, lantern.y);
             sim.Step(default);
             c.Session.Boss.Hp = c.Session.Boss.MaxHp * 2 / 3;
-            c.Ui.hud.SetBoss(true, c.Session.Boss.Fraction);
+            c.Ui.hud.SetBoss(c.Session.Boss, c.Ui.touch != null && c.Ui.touch.Wanted);
             c.Ui.hud.Show(c.Session);
             c.Ui.toast.Show(Loc.Get("boss.howto"), 99);
             c.Ui.SyncLanes();
@@ -448,7 +448,7 @@ public static class SkpUiAudit
         if (!playing) { }
         c.Ui.touch.forceShow = touch;
         c.Ui.ApplySettings(new GameSettings { leftHanded = leftHanded, touch = touch ? TouchMode.On : TouchMode.Off });
-        c.Ui.touch.SetSkills(c.Session.Sim.Has(SkillIds.Veil), c.Session.Sim.Has(SkillIds.Bolt), c.Session.Sim.Has(SkillIds.Swift));
+        c.Ui.touch.SetSkills(c.Session.Sim.Has(SkillIds.Veil), c.Session.Sim.Has(SkillIds.Bolt));
         c.Ui.touch.SetPlaying(true, true); // worst case: the contextual door button is showing
         c.Ui.hud.Show(c.Session);
         c.Ui.SyncLanes();
@@ -705,7 +705,10 @@ public static class SkpUiAudit
                 r.Checks++;
                 var a = ScreenRect(live[i].rt, cam);
                 var b = ScreenRect(live[j].rt, cam);
-                if (Overlaps(a, b)) r.Fail(rn, state, $"targets overlap: {PathOf(live[i].rt)} and {PathOf(live[j].rt)}");
+                bool round = live[i].rt.TryGetComponent<LanternTouchFace>(out _) &&
+                    live[j].rt.TryGetComponent<LanternTouchFace>(out _);
+                bool conflict = round ? Vector2.Distance(a.center, b.center) < (a.width + b.width) * 0.5f : Overlaps(a, b);
+                if (conflict) r.Fail(rn, state, $"targets overlap: {PathOf(live[i].rt)} and {PathOf(live[j].rt)}");
             }
 
         // HUD blocks must not touch each other or the touch controls

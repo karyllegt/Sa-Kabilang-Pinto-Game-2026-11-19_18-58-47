@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Skp.Dimensions;
+using Skp.Enemies;
 using Skp.Levels;
 using Skp.Player;
 using Skp.Skills;
@@ -17,12 +18,12 @@ namespace Skp.UI
     public class HudView : MonoBehaviour
     {
         public const int MaxHearts = 8;
-        internal const float FlameInset = 3f;
+        internal const float FlameInset = 19f;
         public const float ObjectiveTop = 84f;
-        public const float SkillsTop = 10f, SideMargin = 14f, LaneGap = 12f, ObjectivePad = 14f;
-        const float CompactObjectiveTop = 76f, CompactSideMargin = 18f;
-        const float CompactSkillWidth = 42f, CompactSkillGap = 5f;
-        const float PauseInset = 76f, CenterWidth = 230f, ScoreWidth = 162f;
+        public const float SkillsTop = 10f, SideMargin = 14f, LaneGap = 12f, ObjectivePad = 34f;
+        const float CompactObjectiveTop = 63f, CompactSideMargin = 18f;
+        const float CompactSkillWidth = 42f, CompactSkillGap = 4f;
+        const float PauseInset = 69f, CenterWidth = 288f, ScoreWidth = 168f;
 
         [FormerlySerializedAs("livesScore")]
         public TextMeshProUGUI score;
@@ -31,6 +32,10 @@ namespace Skp.UI
         public Image flameFill;
         public RectTransform flameBar, objectiveBox, bossBar;
         public Image bossFill;
+        RectTransform _bossTrack;
+        int _bossHp = -1, _bossMaxHp;
+        Vector2 _bossArea;
+        bool _bossTouch;
         public PixelButton pause;
         public RectTransform skillsColumn, badgeGrid;
         [Tooltip("One chip per skill, in SkillIds.All order.")]
@@ -40,6 +45,7 @@ namespace Skp.UI
         int _objectiveKey = int.MinValue;
         bool _tall = true;
         bool _compact;
+        LayoutElement _bannerSize;
         float _laneFor = -1;
         /// <summary>Distance from the top of the HUD to the bottom of the objective line.</summary>
         public float LaneBottom { get; private set; } = ObjectiveTop + 26f;
@@ -57,20 +63,26 @@ namespace Skp.UI
             PlaceTopRow();
 
             var center = flameBar.GetComponentInParent<VerticalLayoutGroup>();
-            center.spacing = 8;
-            ((RectTransform)center.transform).sizeDelta = new Vector2(CenterWidth, 60);
-            hearts[0].GetComponentInParent<HorizontalLayoutGroup>().spacing = 5;
-            foreach (var heart in hearts) UiKit.Size(heart, 25, 25);
-            UiKit.Size(flameBar, CenterWidth, 17);
+            center.spacing = 3;
+            var mid = (RectTransform)center.transform;
+            mid.sizeDelta = new Vector2(CenterWidth, 55);
+            mid.anchoredPosition = new Vector2(0, -8);
+            hearts[0].GetComponentInParent<HorizontalLayoutGroup>().spacing = 6;
+            foreach (var heart in hearts) UiKit.Size(heart, 26, 23);
+            UiKit.Size(flameBar, CenterWidth, 26);
             var topCenter = new Vector2(0.5f, 1);
             UiKit.Place(objectiveBox, topCenter, topCenter, new Vector2(0, -CompactObjectiveTop), new Vector2(314, 34));
             var objectiveLayout = objectiveBox.GetComponent<HorizontalLayoutGroup>();
             objectiveLayout.childAlignment = TextAnchor.MiddleCenter;
-            objectiveLayout.padding = new RectOffset(14, 14, 5, 5);
+            objectiveLayout.padding = new RectOffset((int)ObjectivePad, (int)ObjectivePad, 5, 5);
+            // The sliced sprite reports its source border height to ContentSizeFitter.
+            // Give the measured text priority so the banner ends where the hint lane begins.
+            _bannerSize = objectiveBox.GetComponent<LayoutElement>() ?? objectiveBox.gameObject.AddComponent<LayoutElement>();
+            _bannerSize.minHeight = 0;
 
             var grid = badgeGrid.GetComponent<GridLayoutGroup>();
             grid.cellSize = new Vector2(CompactSkillWidth, 36);
-            grid.spacing = new Vector2(CompactSkillGap, 5);
+            grid.spacing = new Vector2(CompactSkillGap, 2);
             grid.constraintCount = 4;
             _laneFor = -1;
         }
@@ -84,19 +96,19 @@ namespace Skp.UI
             var oldDifficulty = right.transform.Find("Level");
             if (oldDifficulty != null) oldDifficulty.gameObject.SetActive(false);
             if (right.TryGetComponent(out ContentSizeFitter fit)) fit.enabled = false;
-            right.padding = new RectOffset(10, 10, 4, 4);
+            right.padding = new RectOffset(20, 20, 4, 4);
             right.spacing = 0;
             right.childForceExpandWidth = true;
             right.childAlignment = TextAnchor.MiddleCenter;
             score.alignment = TextAlignmentOptions.Center;
             UiKit.Place((RectTransform)right.transform, Vector2.one, Vector2.one,
-                new Vector2(-PauseInset, -14f), new Vector2(ScoreWidth, 40f));
+                new Vector2(-PauseInset, -12f), new Vector2(ScoreWidth, 40f));
             skillsColumn.anchoredPosition = new Vector2(_compact ? CompactSideMargin : SideMargin, -SkillsTop);
             _laneFor = -1;
         }
 
         internal static void PlacePauseButton(RectTransform rect) =>
-            UiKit.Place(rect, Vector2.one, Vector2.one, new Vector2(-12, -8), Vector2.one * UiKit.MinTarget);
+            UiKit.Place(rect, Vector2.one, Vector2.one, new Vector2(-11, -4), Vector2.one * UiKit.MinTarget);
 
         public void UseHeartSprites(Sprite full, Sprite empty)
         {
@@ -182,7 +194,7 @@ namespace Skp.UI
 
             var boss = UiKit.Box(root, "BossBar", th.buttonBoxScale);
             h.bossBar = boss.rectTransform;
-            UiKit.Place(h.bossBar, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 222), new Vector2(240, 44)); // above both rows of thumb buttons
+            UiKit.Place(h.bossBar, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 4), new Vector2(640, 52));
             h.bossName = UiKit.Label(boss.transform, "Name", Loc.Get("boss.name"), th.tinySize, th.text, TextAlignmentOptions.Top, false);
             h.bossName.outlineWidth = 0.25f;
             h.bossName.outlineColor = new Color32(0, 0, 0, 255);
@@ -295,23 +307,31 @@ namespace Skp.UI
                 _laneFor = -1;
             }
             var st = sim.SkillTuning ?? SkillTuning.Default;
+            int boltCost = sim.Has(SkillIds.TripleBolt) ? st.tripleBoltFlameCost : st.boltFlameCost;
             foreach (var c in chips)
             {
-                if (c == null || !c.active || !c.gameObject.activeSelf) continue;
-                if (c.skillId == SkillIds.Veil)
+                if (c == null || !c.gameObject.activeSelf) continue;
+                switch (c.skillId)
                 {
-                    float max = PlayerTuning.Ticks(sim.Has(SkillIds.GreaterVeil) ? st.greaterVeilCooldown : st.veilCooldown);
-                    c.Set(sim.VeilCooldown / Mathf.Max(1f, max), sim.VeilCooldown == 0, sim.VeilTicks > 0);
-                }
-                else
-                {
-                    bool spread = sim.Has(SkillIds.TripleBolt);
-                    float max = PlayerTuning.Ticks(spread ? st.tripleBoltCooldown : st.boltCooldown);
-                    int cost = spread ? st.tripleBoltFlameCost : st.boltFlameCost;
-                    c.Set(sim.BoltCooldown / Mathf.Max(1f, max), sim.BoltCooldown == 0 && sim.Flame >= cost, false);
+                    case SkillIds.Veil:
+                    case SkillIds.GreaterVeil:
+                        c.Set(CooldownFraction(sim.VeilCooldown, sim.VeilCooldownDuration),
+                            sim.VeilCooldown == 0, sim.Veiled);
+                        break;
+                    case SkillIds.Bolt:
+                    case SkillIds.TripleBolt:
+                        c.Set(CooldownFraction(sim.BoltCooldown, sim.BoltCooldownDuration),
+                            sim.BoltCooldown == 0 && sim.Flame >= boltCost, false);
+                        break;
+                    case SkillIds.Swift:
+                        c.Set(CooldownFraction(sim.DashCooldown, sim.DashCooldownDuration),
+                            sim.DashCooldown == 0 && sim.DashTicks == 0 && sim.Flame >= st.swiftDashFlameCost, false);
+                        break;
                 }
             }
         }
+
+        static float CooldownFraction(int remaining, int duration) => remaining / (float)Mathf.Max(1, duration);
 
         /// <summary>Width the skill column takes from the left edge (0 when no chip shows).</summary>
         public float SkillsWidth
@@ -340,9 +360,9 @@ namespace Skp.UI
             right.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, Mathf.Clamp(availableSide - PauseInset, 1, ScoreWidth));
             float side = SkillsWidth;
             float gutter = side > 0 ? (_compact ? CompactSideMargin : SideMargin) + side + LaneGap : 0;
-            LaneWidth = side > 0 ? width - 2 * gutter : 9999f;
+            LaneWidth = width - 2 * Mathf.Max(gutter, SideMargin);
             var le = objective.GetComponent<LayoutElement>();
-            float maxText = Mathf.Max(1, (_compact ? Mathf.Min(380, LaneWidth) : LaneWidth) - 2 * ObjectivePad);
+            float maxText = Mathf.Max(1, _compact ? Mathf.Min(540, LaneWidth) - 2 * ObjectivePad : LaneWidth - 28f);
             if (_compact) le.minWidth = Mathf.Min(314 - 2 * ObjectivePad, maxText);
             string text = objective.text ?? "";
             float natural = objective.GetPreferredValues(text).x;
@@ -359,14 +379,15 @@ namespace Skp.UI
                 le.preferredWidth = -1;
                 h = objective.GetPreferredValues(text).y;
             }
-            LaneBottom = _compact ? CompactObjectiveTop + h + 10f : ObjectiveTop + h + 12f;
+            if (_compact) _bannerSize.preferredHeight = h + 10f;
+            LaneBottom = _compact ? CompactObjectiveTop + _bannerSize.preferredHeight : ObjectiveTop + h + 12f;
         }
 
         /// <summary>A number that changes exactly when <see cref="Objective"/> would say something else.</summary>
         public static int ObjectiveKey(LevelSession s)
         {
             var sim = s.Sim;
-            int k = s.Boss != null ? (s.Boss.Dead ? 2 : s.Boss.Active ? 1 : 0) : 0;
+            int k = (int)(s.Boss?.State ?? BossState.Asleep);
             k = k * 8 + (int)sim.Dimension;
             k = k * 2 + (sim.HasClue ? 1 : 0);
             return k * 1024 + Mathf.Clamp(sim.Checkpoint, -1, 1000) + 1;
@@ -377,8 +398,16 @@ namespace Skp.UI
         {
             var sim = s.Sim;
             var L = s.Layout;
-            if (s.Boss != null && s.Boss.Active && !s.Boss.Dead) return Loc.Get("obj.boss");
-            if (s.Boss != null && s.Boss.Dead) return Loc.Get("obj.lastdoor");
+            if (s.Boss != null && s.Boss.Active)
+                return Loc.Get(s.Boss.State switch
+                {
+                    BossState.Intro => "boss.awakens",
+                    BossState.Idle => "boss.howto",
+                    BossState.Toll => "boss.toll",
+                    BossState.Stun => "boss.parry",
+                    BossState.Dead => "obj.lastdoor",
+                    _ => "obj.boss"
+                });
             if (sim.Dimension == Dim.Spirit) return Loc.Get("obj.spirit");
             if (sim.Dimension == Dim.Inverted) return Loc.Get("obj.inverted");
             int cp = Mathf.Max(0, sim.Checkpoint);
@@ -389,10 +418,50 @@ namespace Skp.UI
             return includeRoomProgress ? Loc.Format("obj.climb", Mathf.Min(cp + 1, L.Rooms), L.Rooms) : Loc.Get("obj.climb.short");
         }
 
-        public void SetBoss(bool visible, float fraction)
+        void BuildBossTrack()
         {
+            _bossTrack = UiKit.Fill(bossBar, "Health track", new Color32(33, 10, 26, 255)).rectTransform;
+            bossFill.transform.SetParent(_bossTrack, false);
+            UiKit.Stretch(bossFill.rectTransform);
+            for (int i = 1; i < 10; i++)
+            {
+                var tick = UiKit.Fill(_bossTrack, "Division", new Color32(52, 12, 29, 155)).rectTransform;
+                tick.anchorMin = new Vector2(i / 10f, 0);
+                tick.anchorMax = new Vector2(i / 10f, 1);
+                tick.sizeDelta = new Vector2(1, 0);
+                tick.anchoredPosition = Vector2.zero;
+            }
+            bossName.alignment = TextAlignmentOptions.Center;
+            bossName.enableAutoSizing = true;
+            bossName.fontSizeMin = 11;
+        }
+
+        public void SetBoss(Bellkeeper boss, bool touch = false)
+        {
+            bool visible = boss != null && boss.Active && !boss.Dead;
             if (bossBar.gameObject.activeSelf != visible) bossBar.gameObject.SetActive(visible);
-            if (visible) bossFill.rectTransform.anchorMax = new Vector2(Mathf.Clamp01(fraction), 0);
+            if (!visible) return;
+            var area = ((RectTransform)transform).rect.size;
+            if (_bossTrack == null || _bossArea != area || _bossTouch != touch)
+            {
+                if (_bossTrack == null) BuildBossTrack();
+                _bossArea = area;
+                _bossTouch = touch;
+                // Stay below the arena floor and inside the gap between the thumb controls.
+                float width = touch ? Mathf.Min(area.x * 0.6f, area.x - 344f) : area.x * 0.7f;
+                float height = Mathf.Clamp(area.y * 0.097f, 34, touch ? 37 : 54);
+                UiKit.Place(bossBar, new Vector2(0.5f, 0), new Vector2(0.5f, 0),
+                    new Vector2(0, 3), new Vector2(Mathf.Max(180, width), height));
+                float split = height * 0.46f;
+                UiKit.Stretch(_bossTrack, 14, 6, 14, height - split);
+                UiKit.Stretch(bossName.rectTransform, 12, split, 12, 2);
+                bossName.fontSizeMax = touch ? 16 : 20;
+            }
+            if (_bossHp == boss.Hp && _bossMaxHp == boss.MaxHp) return;
+            _bossHp = boss.Hp;
+            _bossMaxHp = boss.MaxHp;
+            bossName.text = $"{Loc.Get("boss.name")}     {_bossHp} / {_bossMaxHp} HP";
+            bossFill.rectTransform.anchorMax = new Vector2(boss.Fraction, 1);
         }
     }
 }

@@ -52,23 +52,18 @@ public static class SkpLevelSetup
             AssetDatabase.CreateAsset(c, path);
         }
 
-        var art = AssetDatabase.LoadAssetAtPath<LevelArt>(LevelArtPath);
-        bool isNew = art == null;
-        if (isNew) art = ScriptableObject.CreateInstance<LevelArt>();
-        art.wood = S("Tiles/tile_wood_ledge48x16"); art.spirit = S("Tiles/tile_spirit_ledge48x16"); art.inverted = S("Tiles/tile_inv_ledge48x16");
-        art.crumble = S("Tiles/tile_crumble_ledge48x16"); art.moving = S("Tiles/tile_moving_ledge48x16"); art.floorBlock = S("Tiles/tile_floor_block_64x48");
-        art.doorSpirit = S("Props/door_spirit_16x28"); art.doorInvert = S("Props/door_invert_16x28"); art.doorHome = S("Props/door_home_16x28");
-        art.exitLocked = S("Props/door_exit_locked_20x32"); art.exitOpen = S("Props/door_exit_open_20x32");
-        art.spike = S("Props/hazard_spike_24x7"); art.spikeGauntlet = S("Props/hazard_spike_gauntlet_72x7");
-        art.thorns = S("Props/hazard_thorns_16x130"); art.thornsBurnt = S("Props/hazard_thorns_burnt_16x130");
-        art.rootDormant = S("Props/hazard_root_dormant_12x16"); art.rootWarning = S("Props/hazard_root_warning_12x16"); art.rootStrike = S("Props/hazard_root_strike_12x16");
-        art.flame = S("Items/spr_star"); art.shard = S("Items/spr_shard"); art.clue = S("Items/spr_clue");
-        art.anino = new[] { S("Enemies/spr_anino_0"), S("Enemies/spr_anino_1") };
-        art.tikbalang = new[] { S("Enemies/spr_tik_0"), S("Enemies/spr_tik_1") };
-        art.manananggal = new[] { S("Enemies/spr_manan_0"), S("Enemies/spr_manan_1") };
-        art.backdrops = new[] { S("Backgrounds/bg_act1"), S("Backgrounds/bg_act2"), S("Backgrounds/bg_act3") };
-        if (isNew) AssetDatabase.CreateAsset(art, LevelArtPath);
-        SkpLevelArtSetup.Assign(art);
+        if (AssetDatabase.LoadAssetAtPath<LevelArt>(LevelArtPath) == null)
+            throw new System.IO.FileNotFoundException("Restore the authored level art asset", LevelArtPath);
+
+        const string tuningPath = "Assets/Data/SkillObstacleTuning.asset";
+        if (AssetDatabase.LoadAssetAtPath<SkillObstacleTuning>(tuningPath) == null)
+            AssetDatabase.CreateAsset(ScriptableObject.CreateInstance<SkillObstacleTuning>(), tuningPath);
+        var curve = AssetDatabase.LoadAssetAtPath<DifficultyCurve>("Assets/Data/DifficultyCurve.asset");
+        if (curve != null && curve.obstacles == null)
+        {
+            curve.obstacles = AssetDatabase.LoadAssetAtPath<SkillObstacleTuning>(tuningPath);
+            EditorUtility.SetDirty(curve);
+        }
         AssetDatabase.SaveAssets();
     }
 
@@ -82,7 +77,7 @@ public static class SkpLevelSetup
         follow.cam = cam;
 
         var bg = new GameObject("Backdrop").AddComponent<SpriteRenderer>();
-        bg.sprite = S("Backgrounds/bg_act1");
+        bg.sprite = S("Recovered/Environments/HouseWall");
         bg.sortingOrder = -100;
         bg.transform.SetParent(cam.transform, false);
         bg.transform.localPosition = new Vector3(0, 0, 10);

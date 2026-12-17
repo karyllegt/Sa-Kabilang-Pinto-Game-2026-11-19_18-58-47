@@ -49,9 +49,185 @@ namespace Skp.Tests
             Assert.AreEqual(15f, s.Sim.Center.x, 1e-4f);
             Assert.AreEqual(0f, s.Sim.Position.y, 1e-4f);
             Assert.AreEqual(60, s.Sim.Invulnerable, "60 ticks of grace at level start");
-            Assert.AreEqual(Mathf.RoundToInt(180 * (1 - 0.035f * 2)), s.Sim.Shadow.Delay, "shadow lag shortened for level 3");
+            Assert.IsTrue(s.Sim.Shadow.Resident, "stage 3 has no shadow spawn delay");
+            Assert.AreEqual(1.2f * 1.2f, s.Sim.Hunt.SpeedMultiplier, 1e-5f);
             Assert.AreEqual(1.25f * 1.04f, s.Sim.EnemySpeedMult, 1e-5f);
             Assert.AreEqual(3, s.Sim.MaxVitality);
+        }
+
+        [Test]
+        public void Tikbalang_PatrolsBothEdgesOfTheCurrentPlatform()
+        {
+            foreach (int width in new[] { 6, 32 })
+            {
+                var layout = new LevelLayout { W = 512, H = 400, Y0 = 352 };
+                int x = width == 32 ? 0 : 12;
+                layout.Plats.Add(new LPlat { x = 16 * x, y = 352, w = 16 * width, h = 8, m = 1, kind = width == 32 ? "floor" : "wood" });
+                layout.Enemies.Add(new LEnemy { t = "tik", x = 240, y = 329, w = 14, h = 24, m = 1, min = 200, max = 260, spd = 0.5 });
+                var world = LevelWorldFactory.Build(layout);
+                var horse = world.Enemies.Single();
+                Assert.AreEqual(x, horse.MinX);
+                Assert.AreEqual(x + width, horse.MaxX);
+                Assert.AreEqual(0, horse.Position.y);
+                var sim = new PlayerSim(_t, _table.Get("standard"), world);
+                bool left = false, right = false;
+                sim.Invulnerable = 5000;
+                for (int i = 0; i < 2000; i++)
+                {
+                    sim.Position = new Vector2(5, 10);
+                    sim.Velocity = Vector2.zero;
+                    sim.Step(default);
+                    Assert.GreaterOrEqual(horse.Position.x, x);
+                    Assert.LessOrEqual(horse.Position.x + horse.Size.x, x + width);
+                    left |= horse.Position.x == x;
+                    right |= horse.Position.x + horse.Size.x == x + width;
+                }
+                Assert.IsTrue(left && right);
+            }
+        }
+
+        PlayerSim SpiritRoom(int stage, string difficulty = "standard")
+        {
+            var world = new PlayerWorld(new Rect(0, -3, 32, 70));
+            for (int floor = 0; floor < 66; floor += LevelLayout.RoomTiles)
+            {
+                world.Ledges.Add(new Ledge(new Rect(0, floor - 1, 32, 1), Dim.All, LedgeKind.Floor));
+                for (int y = 4; y < LevelLayout.RoomTiles; y += 4)
+                    world.Ledges.Add(new Ledge(new Rect(9, floor + y - 1, 14, 1), Dim.Spirit, LedgeKind.Spirit));
+            }
+            var sim = new PlayerSim(_t, _table.Get(difficulty), world, stage, 3);
+            sim.Position = new Vector2(10, 4);
+            sim.SetDimension(Dim.Spirit);
+            return sim;
+        }
+
+        [Test]
+        public void Anino_SpeedCompoundsAndResidentsStartImmediately()
+        {
+            foreach (var (mode, rate) in new[] { ("story", 1.10f), ("standard", 1.15f), ("nightmare", 1.20f) })
+            {
+                var early = SpiritRoom(2, mode);
+                Assert.IsFalse(early.Shadow.Active);
+                Assert.AreEqual(rate, early.Hunt.SpeedMultiplier, 1e-5f);
+                float prev = 0;
+                for (int stage = 3; stage <= 9; stage++)
+                {
+                    var sim = SpiritRoom(stage, mode);
+                    Assert.IsTrue(sim.Shadow.Pursuing);
+                    var start = sim.Shadow.Current.Position;
+                    sim.Step(default);
+                    float moved = (sim.Shadow.Current.Position - start).magnitude;
+                    Assert.Greater(moved, 0);
+                    if (prev > 0) Assert.AreEqual(prev * rate, moved, 0.00001f);
+                    prev = moved;
+                }
+            }
+        }
+
+        [Test]
+        public void Anino_RunsToEdgeJumpsUnderGravityAndDropsThroughOneWayPlatforms()
+        {
+            var world = new PlayerWorld(new Rect(0, -3, 32, 30));
+            var floor = new Ledge(new Rect(0, -1, 32, 1), Dim.All, LedgeKind.Floor);
+            var first = new Ledge(new Rect(4, 3, 5, 1), Dim.Spirit, LedgeKind.Spirit);
+            var second = new Ledge(new Rect(11, 6, 4, 1), Dim.Spirit, LedgeKind.Spirit);
+            world.Ledges.AddRange(new[] { floor, first, second });
+            var sim = new PlayerSim(_t, _table.Get("standard"), world, 3);
+            sim.Invulnerable = 1000;
+            sim.Position = new Vector2(13, 7);
+            sim.SetDimension(Dim.Spirit);
+            var shadow = sim.Shadow;
+            sim.Step(default);
+            Assert.AreSame(first, shadow.Standing);
+            Assert.AreEqual(first.Rect.yMax, shadow.Current.Position.y);
+            bool rose = false, fell = false;
+            for (int i = 0; i < 150 && shadow.Standing != second; i++)
+            {
+                float vy = shadow.VerticalSpeed;
+                bool airborne = shadow.Standing == null;
+                sim.Step(default);
+                if (shadow.Standing != null) continue;
+                if (airborne) Assert.Less(shadow.VerticalSpeed, vy, "gravity applies every airborne tick");
+                rose |= shadow.VerticalSpeed > 0;
+                fell |= shadow.VerticalSpeed < 0;
+            }
+            Assert.IsTrue(rose && fell);
+            Assert.AreSame(second, shadow.Standing);
+            Assert.AreEqual(7, shadow.Current.Position.y);
+            sim.Position = new Vector2(12, 0);
+            sim.Step(default);
+            Assert.Less(shadow.VerticalSpeed, 0);
+            Assert.IsTrue(sim.StunShadow(90));
+            for (int i = 0; i < 40; i++) sim.Step(default);
+            Assert.AreSame(floor, shadow.Standing, "a stunned shadow must fall and land");
+            Assert.AreEqual(0, shadow.Current.Position.y);
+        }
+
+        [Test]
+        public void Anino_ResidentsAccumulateOnlyInSpiritAndResetOnDeath()
+        {
+            var sim = SpiritRoom(5);
+            Assert.AreEqual(3, sim.Shadows.Length);
+            sim.Position = new Vector2(16, 21);
+            sim.Step(default);
+            Assert.IsFalse(sim.Shadows[1].Pursuing, "stage 5 requires entry");
+            sim.Position = new Vector2(16, 22);
+            sim.Step(default);
+            Assert.AreEqual(2, sim.Shadows.Count(s => s.Pursuing));
+            var paused = sim.Shadow.Current.Position;
+            sim.SetDimension(Dim.Ordinary);
+            sim.Step(default);
+            Assert.AreEqual(paused, sim.Shadow.Current.Position);
+            sim.SetDimension(Dim.Spirit);
+            sim.Step(default);
+            Assert.AreNotEqual(paused, sim.Shadow.Current.Position);
+            Assert.AreEqual(2, sim.Shadows.Count(s => s.Pursuing));
+            sim.World.Lanterns.Add(Vector2.zero);
+            sim.Die();
+            sim.Respawn();
+            Assert.IsFalse(sim.Shadows.Any(s => s.Pursuing));
+        }
+
+        [Test]
+        public void Anino_ResidentWaitsAtUpperCheckpointAndBoltOnlyStunsTheShadowHit()
+        {
+            var single = SpiritRoom(3);
+            single.SetDimension(Dim.Ordinary);
+            single.Position = new Vector2(13, 22);
+            single.SetDimension(Dim.Spirit);
+            Assert.Greater(single.Shadow.Current.Position.y, 22);
+
+            var sim = SpiritRoom(5);
+            var second = sim.Shadows[1];
+            sim.Position = second.Current.Position;
+            sim.Step(default);
+            Assert.AreEqual(DamageSource.Shadow, sim.LastDamageSource);
+            Assert.AreEqual(sim.MaxVitality - 1, sim.Vitality);
+            sim.Bolts.Add(new Bolt { Position = second.Current.Position + sim.Size * 0.5f, Life = 10 });
+            sim.Step(default);
+            Assert.Greater(second.StunTicks, 0);
+            Assert.AreEqual(0, sim.Shadow.StunTicks);
+            Assert.AreEqual(0, sim.Bolts.Count);
+        }
+
+        [Test]
+        public void Anino_StageSevenCanWakeTheRoomAboveAndWardStunsBoth()
+        {
+            var sim = SpiritRoom(7);
+            sim.Position = new Vector2(2, 20);
+            sim.Step(default);
+            Assert.IsFalse(sim.Shadows[1].Pursuing);
+            sim.Invulnerable = 1000;
+            for (int i = 0; i < 165; i++)
+            {
+                sim.Position = new Vector2(16, 20);
+                sim.Velocity = Vector2.zero;
+                sim.Step(default);
+            }
+            Assert.AreEqual(2, sim.Shadows.Count(s => s.Pursuing));
+            sim.Step(new PlayerInputFrame { WardPressed = true });
+            Assert.AreEqual(2, sim.Shadows.Count(s => s.StunTicks > 0));
+            Assert.IsFalse(sim.Shadows.Any(s => s.CanHurt));
         }
 
         [Test]

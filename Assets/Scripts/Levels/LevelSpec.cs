@@ -24,6 +24,7 @@ namespace Skp.Levels
         public bool endless;
         public string skill = "";
         public string intro = "", clue = "", hint = "";
+        [UnityEngine.HideInInspector] public RoomLayout[] editedRooms = Array.Empty<RoomLayout>();
 
         public bool HasEnemy(string t) => Array.IndexOf(enemies ?? new string[0], t) >= 0;
     }
@@ -40,38 +41,38 @@ namespace Skp.Levels
             new LevelSpec { name = "Fiesta Night", skill = "dj", act = 1, rooms = 4, inverted = false, enemies = new[] { "anino" }, spike = .3,
                 intro = "The fiesta should be loud. Tonight the house is silent, and a bell keeps calling from above. Take your parol. Climb.",
                 clue = "A scrap of invitation: \"Come home before the midnight bell, anak.\"",
-                hint = "Reach the lantern above. Enter the TEAL door to change worlds." },
+                hint = "Tap the DOOR button at a green door to enter the Spirit Realm." },
             new LevelSpec { name = "Behind the Wall", skill = "veil", act = 1, rooms = 5, inverted = false, enemies = new[] { "anino" }, spike = .4,
-                intro = "Voices whisper inside the walls. Something has borrowed your shadow, and it walks four seconds behind you.",
+                intro = "Voices whisper inside the walls. Something has borrowed your shadow, and it is catching up.",
                 clue = "In your own handwriting, reversed: \"I only wanted to stay at the fiesta.\"",
-                hint = "Your shadow follows 4 seconds behind in the Spirit world. Any door is refuge." },
+                hint = "Outrun your shadow. Tap the DOOR button at the exit to escape." },
             new LevelSpec { name = "The Missing Staircase", skill = "bolt", act = 1, rooms = 5, inverted = true, enemies = new[] { "anino" }, spike = .4,
                 intro = "The stairs are gone. The house is folding over itself. Some doors lead down. Others lead up.",
                 clue = "A torn page: \"We rang the bell for the dead every year. Then one year, we forgot.\"",
-                hint = "VIOLET doors flip gravity. Walk off a ledge to rise." },
+                hint = "Tap the DOOR button at a violet door. Walk off a ledge to rise." },
             new LevelSpec { name = "Roots That Remember", skill = "swift", act = 2, rooms = 6, inverted = true, enemies = new[] { "anino" }, spike = .2, root = .5, crumble = .3,
                 intro = "A balete tree has grown through every floor. Its roots remember everyone who promised to come home.",
                 clue = "Carved into a root: \"The promise was never broken. It was only waiting.\"",
-                hint = "Dark roots flash before they strike." },
+                hint = "Face the roots and tap the BOLT button before they strike." },
             new LevelSpec { name = "The Blackwater Well", skill = "heart", act = 2, rooms = 6, inverted = true, enemies = new[] { "anino" }, spike = .2, root = .3, crumble = .4, flood = true, floodSpeed = .1,
                 intro = "The old well is overflowing. Black water follows every step you take. Climb faster than the water.",
                 clue = "At the bottom of the well, a small bell, still warm. A note: \"Answer it.\"",
-                hint = "The water is rising. Climb faster than it." },
+                hint = "The water is rising. Tap the JUMP button to climb." },
             new LevelSpec { name = "The Horseman Trail", skill = "spread", act = 2, rooms = 7, inverted = true, enemies = new[] { "tik", "anino" }, spike = .2, root = .3, crumble = .3,
                 intro = "A tikbalang walks the trail between the rooms. Do not follow its laughter. Ward it, then slip past.",
                 clue = "A horseshoe nailed to the beam: \"It guards the path home, not the way out.\"",
-                hint = "WARD stuns the tikbalang. Slip past it." },
+                hint = "Tap the WARD button near a tikbalang to stun it and slip past." },
             new LevelSpec { name = "Bells Without Hands", skill = "veil2", act = 3, rooms = 7, inverted = true, enemies = new[] { "tik", "anino" }, spike = .3, root = .2, crumble = .4,
                 intro = "Bells ring on their own now. Each toll bends the rooms further out of shape.",
                 clue = "A rope tied to nothing: \"Ring it three times and the house will listen.\"",
-                hint = "Parry nothing yet. Keep climbing." },
+                hint = "Watch for red lines. Hold LEFT or RIGHT to dodge falling bells." },
             new LevelSpec { name = "The Wingbeat Corridor", skill = "glide", act = 3, rooms = 8, inverted = true, enemies = new[] { "tik", "anino", "manan" }, spike = .2, root = .2, crumble = .3,
                 intro = "Something with wings hunts above the corridor. Keep your flame close and your eyes up.",
                 clue = "A black feather and a note: \"Hunger is only loneliness with wings.\"",
-                hint = "Manananggal strike from above. WARD to repel." },
+                hint = "Tap the WARD button to repel a diving manananggal." },
             new LevelSpec { name = "The Last Bell", act = 3, rooms = 4, inverted = true, enemies = new[] { "tik", "anino", "manan" }, spike = .2, root = .2, crumble = .3, boss = true,
                 intro = "One bell. One door. The Bellkeeper has rung it alone since the night nobody answered.",
-                clue = "", hint = "Defeat the Bellkeeper. WARD when its ring closes." },
+                clue = "", hint = "Tap the BOLT button to attack. Tap WARD up close when the ring appears." },
         };
 
         /// <summary>The prototype's endlessCfg(n).</summary>

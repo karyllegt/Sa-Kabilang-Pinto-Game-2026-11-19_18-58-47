@@ -10,9 +10,9 @@ namespace Skp.Enemies
 
     /// <summary>
     /// The Bellkeeper (prototype activateBoss, updBoss, bossDie, updBossDead), in Unity units with y up. It hovers over
-    /// the arena and cycles wave, bells, toll. The toll is a closing golden ring: WARD as it closes (within 230 px)
-    /// to parry it for 4 damage and a stun; otherwise it hurts. While stunned, a fresh WARD within 64 px or a Liwanag
-    /// Bolt deals 1. Every hit on Tala goes through <see cref="PlayerSim.TryHurt"/>, so the veil blocks the shockwave,
+    /// the arena and cycles wave, bells, toll. WARD during the closing ring parries for 4 damage and a stun.
+    /// A close WARD or a direct Bolt can also damage it. Every hit on Tala goes through
+    /// <see cref="PlayerSim.TryHurt"/>, so the veil blocks the shockwave,
     /// the bells, the toll and contact. Two seconds after it falls, the last door opens.
     /// </summary>
     public class Bellkeeper : IBossFight
@@ -49,13 +49,25 @@ namespace Skp.Enemies
 
         readonly System.Random _rng = new System.Random(9);
         readonly float _levelWidth;
+        readonly float _cooldown;
+        readonly int _firstWave, _secondWave, _waveEnd, _firstBell, _bellSpacing, _bellsEnd;
         bool _wardHit;
 
-        public Bellkeeper(BossArena arena, int hp, float levelWidth)
+        public Bellkeeper(BossArena arena, int hp, float levelWidth, float cooldown = 1f)
         {
             FloorY = arena.FloorY;
             MaxHp = Hp = Mathf.Max(1, hp);
             _levelWidth = levelWidth;
+            // Fix volley times at spawn so an HP change cannot skip a scheduled attack.
+            // Keep the full Ward reaction window and stun reward on every difficulty.
+            _cooldown = Mathf.Clamp(cooldown, 0.5f, 1.5f);
+            int Delay(int ticks) => Mathf.RoundToInt(ticks * _cooldown);
+            _firstWave = Delay(40);
+            _secondWave = _firstWave + Delay(60);
+            _waveEnd = _secondWave + Delay(50);
+            _firstBell = Delay(50);
+            _bellSpacing = Delay(18);
+            _bellsEnd = Delay(180);
         }
 
         public Vector2 Core => new Vector2(X, TopY - 25 * Px);
@@ -84,6 +96,15 @@ namespace Skp.Enemies
             if (FlashTicks > 0) FlashTicks--;
             float ph = Phase;
             var p = sim.Center;
+            int wardDuration = PlayerTuning.Ticks(sim.Tuning.wardDuration);
+            if (sim.WardTicks == wardDuration) _wardHit = false;
+            if (State != BossState.Intro && State != BossState.Toll && !_wardHit &&
+                sim.WardTicks > 0 && sim.WardTicks > wardDuration - 4 && Vector2.Distance(p, Core) < 64 * Px)
+            {
+                _wardHit = true;
+                Hit(sim, 1, 50);
+                if (Dead) return;
+            }
             switch (State)
             {
                 case BossState.Intro:
@@ -94,7 +115,7 @@ namespace Skp.Enemies
                 case BossState.Idle:
                     X += Mathf.Clamp((p.x - X) * 0.01f, -0.8f * Px, 0.8f * Px);
                     TopY = Mathf.Lerp(TopY, HoverTop(sim.Tick), 0.06f);
-                    if (T > Mathf.Max(40f, 90f / ph))
+                    if (T > Mathf.Max(40f, 90f / ph) * _cooldown)
                     {
                         T = 0;
                         State = (Cycle % 3) switch { 0 => BossState.Wave, 1 => BossState.Bells, _ => BossState.Toll };
@@ -104,52 +125,43 @@ namespace Skp.Enemies
                     break;
                 case BossState.Wave:
                     TopY = Mathf.Lerp(TopY, HoverTop(sim.Tick) - 14 * Px, 0.08f);
-                    if (T == 40 || T == 100) { Waves.Add(X); WaveDirs.Add(-1); Waves.Add(X); WaveDirs.Add(1); ShockwaveLaunched?.Invoke(); }
-                    if (T > 150) { State = BossState.Idle; T = 0; }
+                    if (T == _firstWave || T == _secondWave) { Waves.Add(X); WaveDirs.Add(-1); Waves.Add(X); WaveDirs.Add(1); ShockwaveLaunched?.Invoke(); }
+                    if (T > _waveEnd) { State = BossState.Idle; T = 0; }
                     break;
                 case BossState.Bells:
                     if (T == 1)
                         for (int i = 0; i < 5; i++)
                         {
                             float off = (i - 2) * (30f + (float)_rng.NextDouble() * 30f) * Px;
-                            Marks.Add((Mathf.Clamp(sim.Position.x + off, 24 * Px, _levelWidth - 24 * Px), 50 + i * 18));
+                            Marks.Add((Mathf.Clamp(sim.Position.x + off, 24 * Px, _levelWidth - 24 * Px), _firstBell + i * _bellSpacing));
                         }
-                    if (T > 180 && Bells.Count == 0 && Marks.Count == 0) { State = BossState.Idle; T = 0; }
+                    if (T > _bellsEnd && Bells.Count == 0 && Marks.Count == 0) { State = BossState.Idle; T = 0; }
                     break;
                 case BossState.Toll:
                     TollTicks++;
                     if (TollTicks == 1) Message?.Invoke("boss.toll");
-                    if (TollTicks >= TollTicksToClose)
+                    // The prompt appears at the start of the ring, which lasts longer than one Ward.
+                    if (sim.WardTicks > 0 && !_wardHit && Vector2.Distance(p, Core) < 230 * Px)
                     {
-                        float d = Vector2.Distance(p, Core);
-                        if (sim.WardTicks > 0 && d < 230 * Px)
-                        {
-                            Hp -= ParryDamage;
-                            State = BossState.Stun; StunTicks = StunTime; T = 0;
-                            sim.Score += 150;
-                            Parried?.Invoke();
-                            if (Hp <= 0) { Die(sim); return; }
-                            Message?.Invoke("boss.parry");
-                        }
-                        else
-                        {
-                            State = BossState.Idle; T = 0;
-                            TollHit?.Invoke();
-                            sim.TryHurt(1, null, DamageSource.Boss);
-                        }
+                        _wardHit = true;
+                        Hp -= ParryDamage;
+                        FlashTicks = 10;
+                        State = BossState.Stun; StunTicks = StunTime; T = 0;
+                        sim.Score += 150;
+                        Parried?.Invoke();
+                        if (Hp <= 0) { Die(sim); return; }
+                        Message?.Invoke("boss.parry");
+                    }
+                    else if (TollTicks >= TollTicksToClose)
+                    {
+                        State = BossState.Idle; T = 0;
+                        TollHit?.Invoke();
+                        sim.TryHurt(1, null, DamageSource.Boss);
                     }
                     break;
                 case BossState.Stun:
                     StunTicks--;
                     TopY = Mathf.Lerp(TopY, FloorY + 62 * Px, 0.08f);
-                    int full = PlayerTuning.Ticks(sim.Tuning.wardDuration);
-                    if (sim.WardTicks == full) _wardHit = false; // a fresh ward this tick
-                    if (sim.WardTicks > full - 4 && !_wardHit && Vector2.Distance(p, Core) < 64 * Px)
-                    {
-                        _wardHit = true;
-                        Hit(sim, 1, 50);
-                        if (Dead) return;
-                    }
                     if (StunTicks <= 0) { State = BossState.Idle; T = 0; }
                     break;
             }
@@ -182,16 +194,13 @@ namespace Skp.Enemies
 
         public static Rect BellRect(Vector3 q) => new Rect(q.x - 7 * Px, q.y - 16 * Px, 14 * Px, 16 * Px);
 
-        /// <summary>A bolt within 30 px of its core stops there; it hurts only while the Bellkeeper is stunned.</summary>
+        /// <summary>A direct hit damages the Bellkeeper throughout the fight, including during a stun.</summary>
         public bool BoltStrikes(PlayerSim sim, Vector2 point)
         {
             if (!Active || Dead || State == BossState.Intro) return false;
             if (Vector2.Distance(point, Core) >= 30 * Px) return false;
-            if (State == BossState.Stun)
-            {
-                var st = sim.SkillTuning ?? SkillTuning.Default;
-                Hit(sim, st.bossBoltDamage, 40);
-            }
+            var st = sim.SkillTuning ?? SkillTuning.Default;
+            Hit(sim, st.bossBoltDamage, 40);
             return true;
         }
 

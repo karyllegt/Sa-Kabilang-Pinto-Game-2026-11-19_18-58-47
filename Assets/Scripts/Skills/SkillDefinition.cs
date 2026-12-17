@@ -13,13 +13,13 @@ namespace Skp.Skills
         public string displayName;
         public string filipinoName;
         [TextArea] public string description;
-        [Tooltip("Short control or type label shown on the skill card, e.g. \"C / L / VEIL\".")]
+        [Tooltip("Short control or type label shown on the skill card, e.g. \"VEIL\".")]
         public string tag;
         public Color color = Color.white;
         public SkillType type;
         [Tooltip("HUD chip or badge label, e.g. VEIL, BOLT, 2J.")]
         public string shortLabel;
-        [Tooltip("Keyboard key shown on an active skill's chip (C, X).")]
+        [Tooltip("Mobile action name shown on an active skill's chip.")]
         public string keyHint;
         [Tooltip("16x16 icon for the HUD badge, the skill card and the skill list.")]
         public Sprite icon;

@@ -15,7 +15,7 @@ MonoBehaviour:
   id: dj
   displayName: DOUBLE JUMP
   filipinoName: Hakbang ng Hangin
-  description: Press JUMP again in mid-air for a second jump.
+  description: Tap the JUMP button again in mid-air to jump a second time.
   tag: PASSIVE
   color: {r: 0.56078434, g: 0.827451, b: 1, a: 1}
   type: 0

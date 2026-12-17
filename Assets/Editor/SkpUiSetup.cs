@@ -21,7 +21,7 @@ public static class SkpUiSetup
     public const string WipeMaterialPath = "Assets/Resources/UI/CircleWipe.mat";
     public const string WhitePath = "Assets/Art/UI/ui_white.png";
     public const string BellPath = "Assets/Art/UI/map_node_bell.png";
-    public const string MapBlendedPath = "Assets/Art/Backgrounds/bg_map_overworld_blended.png";
+    public const string MapBackdropPath = "Assets/Art/Recovered/Map/ThreeActs.png";
     public const string ScreensDir = "Assets/Prefabs/UI/Screens";
 
     [MenuItem("Sa Kabilang Pinto/Setup/Run M5 UI Setup")]
@@ -39,7 +39,6 @@ public static class SkpUiSetup
         SkpProjectSetup.EnsureFolder(ScreensDir);
         WritePng(WhitePath, 1, 1, (x, y) => Color.white);
         WriteBell();
-        WriteBlendedMap();
 
         var shader = Shader.Find("Skp/UI/CircleWipe");
         var mat = AssetDatabase.LoadAssetAtPath<Material>(WipeMaterialPath);
@@ -47,23 +46,11 @@ public static class SkpUiSetup
         if (mat != null) { mat.shader = shader; mat.SetColor("_Color", SkpProjectSetup.Shadow); EditorUtility.SetDirty(mat); }
 
         var th = AssetDatabase.LoadAssetAtPath<UiTheme>(ThemePath);
-        if (th == null) { th = ScriptableObject.CreateInstance<UiTheme>(); AssetDatabase.CreateAsset(th, ThemePath); }
+        if (th == null) throw new FileNotFoundException("Restore the authored UI theme", ThemePath);
         th.font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(SkpProjectSetup.FontAssetPath);
         th.fontOutline = OutlineMaterial(th.font);
         th.pixelBox = S(SkpProjectSetup.PixelBoxSprite);
-        th.heartFull = S("Assets/Art/UI/ui_heart_full.png");
-        th.heartEmpty = S("Assets/Art/UI/ui_heart_empty.png");
         th.white = S(WhitePath);
-        th.portraitLola = S("Assets/Art/UI/Portraits/portrait_lola.png");
-        th.portraitBoy = S("Assets/Art/UI/Portraits/portrait_player_boy.png");
-        th.portraitGirl = S("Assets/Art/UI/Portraits/portrait_player_girl.png");
-        th.portraitClue = S("Assets/Art/UI/Portraits/portrait_clue.png");
-        th.portraitAnino = S("Assets/Art/UI/Portraits/portrait_anino.png");
-        th.portraitBoss = S("Assets/Art/UI/Portraits/portrait_boss.png");
-        th.titleArt = S("Assets/Art/UI/title_art.png");
-        th.cardBoy = S("Assets/Art/UI/char_card_boy.png");
-        th.cardGirl = S("Assets/Art/UI/char_card_girl.png");
-        th.menuBackdrop = S("Assets/Art/Backgrounds/spr_menubg.png");
         EditorUtility.SetDirty(th);
 
         // Strings: add any missing keys; never overwrite text someone edited in the asset.
@@ -160,59 +147,6 @@ public static class SkpUiSetup
         });
     }
 
-    /// <summary>
-    /// The provided 1440x270 map has hard color steps where the acts meet (docs/04 known issue 4). This writes
-    /// a blended copy: within 64 px of each seam every row is shifted toward the midpoint of the two acts'
-    /// colors at the seam (details are kept, only the base color slides), with a 2x2 ordered dither so the
-    /// gradient stays pixel art.
-    /// </summary>
-    static void WriteBlendedMap()
-    {
-        const string src = "Assets/Art/Backgrounds/bg_map_overworld.png";
-        var tex = new Texture2D(2, 2, TextureFormat.RGBA32, false);
-        tex.LoadImage(File.ReadAllBytes(src));
-        int w = tex.width, h = tex.height;
-        var px = tex.GetPixels32();
-        const int R = 64;
-        float[] dither = { 0f, 0.5f, 0.75f, 0.25f };
-        foreach (int seam in new[] { w / 3, 2 * w / 3 })
-        {
-            for (int y = 0; y < h; y++)
-            {
-                // average a few columns on each side for a stable base color
-                Color left = Color.clear, right = Color.clear;
-                for (int k = 1; k <= 4; k++) { left += (Color)px[y * w + seam - k]; right += (Color)px[y * w + seam + k - 1]; }
-                left /= 4; right /= 4;
-                var mid = (left + right) / 2;
-                for (int dx = -R; dx < R; dx++)
-                {
-                    int x = seam + dx;
-                    float t = 1f - Mathf.Abs(dx + 0.5f) / R; // 1 at the seam, 0 at R
-                    t = t * t * (3 - 2 * t);
-                    var baseC = dx < 0 ? left : right;
-                    Color c = px[y * w + x];
-                    var shifted = c + (mid - baseC) * t;
-                    // quantize the shift to the dither pattern
-                    float dz = dither[(x & 1) + 2 * (y & 1)] / 255f;
-                    shifted.r = Mathf.Floor(Mathf.Clamp01(shifted.r) * 255f + dz * 255f) / 255f;
-                    shifted.g = Mathf.Floor(Mathf.Clamp01(shifted.g) * 255f + dz * 255f) / 255f;
-                    shifted.b = Mathf.Floor(Mathf.Clamp01(shifted.b) * 255f + dz * 255f) / 255f;
-                    shifted.a = c.a;
-                    px[y * w + x] = shifted;
-                }
-            }
-        }
-        var outTex = new Texture2D(w, h, TextureFormat.RGBA32, false);
-        outTex.SetPixels32(px);
-        outTex.Apply();
-        var bytes = outTex.EncodeToPNG();
-        Object.DestroyImmediate(tex);
-        Object.DestroyImmediate(outTex);
-        if (File.Exists(MapBlendedPath) && Same(File.ReadAllBytes(MapBlendedPath), bytes)) return;
-        File.WriteAllBytes(MapBlendedPath, bytes);
-        AssetDatabase.ImportAsset(MapBlendedPath, ImportAssetOptions.ForceUpdate);
-    }
-
     // ------------------------------------------------------------------ helpers
 
     /// <summary>A screen canvas (960x540 reference, match 0.5) with a safe-area child for content.</summary>
@@ -275,7 +209,7 @@ public static class SkpUiSetup
         var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         var cam = SkpProjectSetup.CreatePixelCamera();
         // dimmed so text placed straight on the backdrop (headings, descriptions, footer) keeps its contrast
-        var menuBackground = Backdrop("Assets/Art/Backgrounds/spr_menubg.png", Vector3.zero);
+        var menuBackground = Backdrop("Assets/Art/Recovered/Environments/HouseWall.png", Vector3.zero);
         var theme = UiTheme.Load();
         if (theme.menuBackdrop != null)
         {
@@ -311,7 +245,7 @@ public static class SkpUiSetup
         var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         var cam = SkpProjectSetup.CreatePixelCamera();
         // map pixels (0..1440, 0..270) map to world (0..90, 0..16.875); the sprite pivot is its center
-        var bg = Backdrop(MapBlendedPath, new Vector3(1440f / 32f, 270f / 32f, 0));
+        var bg = Backdrop(MapBackdropPath, new Vector3(1440f / 32f, 270f / 32f, 0));
         var (canvas, safe) = UiCanvas("MapCanvas", 0);
         var mc = new GameObject("Map").AddComponent<MapController>();
         mc.cam = cam;
@@ -323,7 +257,7 @@ public static class SkpUiSetup
         mc.white = S(WhitePath);
         mc.star = S("Assets/Art/Items/spr_star.png");
         mc.bell = S(BellPath);
-        mc.lola = S("Assets/Art/Npc/spr_lola.png");
+        mc.lola = S("Assets/Art/Recovered/Lola/Lola0.asset");
         for (int i = 0; i < 4; i++)
         {
             mc.boyFrames[i] = S($"Assets/Art/Characters/spr_pl_boy_{i}.png");

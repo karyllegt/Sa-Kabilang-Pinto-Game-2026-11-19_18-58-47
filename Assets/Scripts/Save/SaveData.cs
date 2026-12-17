@@ -23,6 +23,7 @@ namespace Skp.Save
         /// <summary>True only after finishing the final level.</summary>
         public bool cleared;
         public bool metLola;
+        public bool seenSpiritGuide, seenInvertedGuide;
         /// <summary>The <see cref="unlocked"/> value when Lola last spoke (drives her "!" marker).</summary>
         public int lolaSeen;
         /// <summary>Learned skill ids, no duplicates, never removed.</summary>

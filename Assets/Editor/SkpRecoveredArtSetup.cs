@@ -47,10 +47,8 @@ public static class SkpRecoveredArtSetup
 
     static Sprite[] Creature(LevelPiece prefab, string name)
     {
-        // Read the original reference canvas on every run: repeated setup cannot compound scale changes.
-        string originalPath = name == "Tikbalang" ? "Assets/Art/Enemies/spr_tik_0.png" : "Assets/Art/Enemies/spr_manan_0.png";
-        var original = AssetDatabase.LoadAssetAtPath<Sprite>(originalPath);
-        float height = original != null ? original.bounds.size.y : (name == "Tikbalang" ? 26f / 16 : 20f / 16);
+        // Keep the original gameplay height independent of the imported texture resolution.
+        float height = name == "Tikbalang" ? 26f / 16 : 20f / 16;
         var frames = new Sprite[4];
         for (int i = 0; i < frames.Length; i++)
         {

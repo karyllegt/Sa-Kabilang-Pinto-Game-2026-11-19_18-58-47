@@ -73,7 +73,7 @@ namespace Skp.UI
             Wire();
             hud.SetLevel(session);
             hud.Show(session);
-            hud.SetBoss(false, 1);
+            hud.SetBoss(null);
 
             session.Message += m => toast.Show(m);
             session.LevelCompleted += ShowCompleted;
@@ -84,11 +84,11 @@ namespace Skp.UI
             session.Sim.ItemCollected += it => { if (it.Kind == ItemKind.Shard) toast.Show(Loc.Get("toast.fragment"), 2f); };
             session.Sim.NotEnoughFlame += () => toast.Show(Loc.Get("toast.noflame"), 1.5f);
             session.Sim.WaterTouched += () => { if (_hinted.Add("hint.water")) toast.Show(Loc.Get("hint.water"), 2.2f); };
-            session.Sim.BellLanded += _ => Skp.Audio.Sfx.Cue("bell");
             var boss = session.Boss;
             if (boss != null)
             {
-                boss.Message += k => toast.Show(Loc.Get(k), k == "boss.howto" ? 3.6f : 2.4f);
+                // Combat prompts use the objective line so a toast never hides the ring.
+                boss.Message += k => { if (k == "boss.lastdoor") toast.Show(Loc.Get(k), 2.4f); };
                 boss.TollStarted += () => Skp.Audio.Sfx.Cue("bell");
                 boss.ShockwaveLaunched += () => Skp.Audio.Sfx.Cue("crumble");
                 boss.Parried += () => Skp.Audio.Sfx.Cue("parry");
@@ -172,14 +172,7 @@ namespace Skp.UI
         public void SyncLanes()
         {
             hud.FitLanes();
-            toast.SetLane(hud.LaneBottom + 22f, hud.LaneWidth);
-            if (hud.bossBar.gameObject.activeSelf)
-            {
-                var area = ((RectTransform)hud.transform).rect;
-                // On short, wide screens the center gap between the touch buttons is wide enough for the bar.
-                float y = area.width >= 1008f ? Mathf.Min(222f, area.height * 0.41f) : 222f;
-                hud.bossBar.anchoredPosition = new Vector2(0, y);
-            }
+            toast.SetLane(hud.LaneBottom + 2f, hud.LaneWidth);
         }
 
         void Load(LevelRequest req, string scene)
@@ -205,7 +198,25 @@ namespace Skp.UI
                 Text = spec.endless ? Loc.Get("level.endless.intro") : spec.intro,
                 Button = Loc.Get("common.begin"),
             };
-            dialog.ShowChapterIntro(line, () => BeginPlay(true), PlayerIsBoy);
+            dialog.ShowChapterIntro(line, ShowRealmOrBegin, PlayerIsBoy);
+        }
+
+        void ShowRealmOrBegin()
+        {
+            var save = Root?.Save;
+            int level = _session.Level;
+            if (save == null || !RealmTutorial.ShouldShow(save.Data, level, _session.Sim.Checkpoint))
+            {
+                BeginPlay(true);
+                return;
+            }
+            dialog.Show(RealmTutorial.Pages(level), () =>
+            {
+                if (level == 0) save.Data.seenSpiritGuide = true;
+                else save.Data.seenInvertedGuide = true;
+                save.Save();
+                BeginPlay(true);
+            }, PlayerIsBoy);
         }
 
         void BeginPlay(bool wipe)
@@ -214,7 +225,8 @@ namespace Skp.UI
             {
                 _playing = true;
                 hud.gameObject.SetActive(true);
-                if (_session.Sim.Checkpoint == 0 && !string.IsNullOrEmpty(_session.Spec.hint)) toast.Show(_session.Spec.hint, 4.2f);
+                if (_session.Level != 0 && _session.Level != 2 && _session.Sim.Checkpoint == 0 &&
+                    !string.IsNullOrEmpty(_session.Spec.hint)) toast.Show(_session.Spec.hint, 4.2f);
             }
             var w = Root != null ? Root.Wipe : null;
             if (wipe && w != null && Application.isPlaying)
@@ -235,8 +247,7 @@ namespace Skp.UI
         public const float SkillHoldSeconds = 0.6f;
 
         /// <summary>
-        /// The letter pickup: box 1 is the letter, box 2 is NEW SKILL (or SKILL KNOWN on a replay) with the skill's
-        /// name, Filipino name, description and controls. Play stays frozen through both.
+        /// The letter and skill banner share a single modal with the first-time tutorial.
         /// </summary>
         public void ShowLetter()
         {
@@ -266,6 +277,7 @@ namespace Skp.UI
                 lines.Add(new DialogLine
                 {
                     Who = Speaker.Skill,
+                    Illustration = skillId,
                     Sub = Loc.Format(fresh ? "skill.new.sub" : "skill.known.sub", def.tag),
                     Name = def.displayName,
                     SkillAlias = def.filipinoName,
@@ -274,6 +286,7 @@ namespace Skp.UI
                     Button = Loc.Get("skill.banner.continue"),
                     HoldSeconds = SkillHoldSeconds,
                 });
+                if (fresh) lines.AddRange(SkillTutorial.Pages(def));
             }
             return lines;
         }
@@ -349,12 +362,12 @@ namespace Skp.UI
             SyncLanes();
             var sim = _session.Sim;
             var b = _session.Boss;
-            hud.SetBoss(b != null && b.Active && !b.Dead, b != null ? b.Fraction : 1f);
+            hud.SetBoss(b, touch != null && touch.Wanted);
             var follow = _runner.player.cameraFollow;
             if (follow != null) follow.LockTopY = b != null && b.Active && !b.Dead ? b.FloorY + 240f / 16f : (float?)null;
             if (touch != null)
             {
-                touch.SetSkills(sim.Has(SkillIds.Veil), sim.Has(SkillIds.Bolt), sim.Has(SkillIds.Swift));
+                touch.SetSkills(sim.Has(SkillIds.Veil), sim.Has(SkillIds.Bolt));
                 touch.SetPlaying(!frozen, sim.NearDoor >= 0);
                 var root = Root;
                 if (!frozen && touch.Wanted && root != null)
@@ -365,11 +378,13 @@ namespace Skp.UI
                         touch.ShowStartupGuide();
                     }
                     touch.AdvanceStartupGuide(Time.unscaledDeltaTime, root.Settings.Data.reducedFlash);
+                    touch.HighlightInstruction(toast.Current ?? hud.objective.text);
                 }
                 touch.PaintLanternAvailability(sim);
             }
             PaintLanternHud();
-            if (!frozen) Hints(sim);
+            // Resuming at the arena resets the hint timer, but the climb is already over.
+            if (!frozen && (b == null || !b.Active)) Hints(sim);
         }
 
         /// <summary>Prototype contextual hints: the first time a level holds an obstacle built for an owned skill.</summary>

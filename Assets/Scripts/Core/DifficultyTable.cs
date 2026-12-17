@@ -17,6 +17,8 @@ namespace Skp.Core
         [Tooltip("Shadow chase delay in 60 Hz frames")] public int chaseFrames;
         public float floodMult;
         public int bossHp;
+        [Tooltip("Multiplier for Bellkeeper cooldowns and time between projectiles. Lower is faster.")]
+        [Range(0.5f, 1.5f)] public float bossCooldown = 1f;
         public float hazardMult;
         public float enemyMult;
 
@@ -44,10 +46,10 @@ namespace Skp.Core
 
         public static DifficultyMode[] Defaults() => new[]
         {
-            new DifficultyMode { id = DifficultyId.Story,     displayName = "Story",             vitality = 6, lives = -1, speedMult = 0.8f,  chaseFrames = 300, floodMult = 0.7f, bossHp = 8,  hazardMult = 0.6f, enemyMult = 0.6f },
-            new DifficultyMode { id = DifficultyId.Standard,  displayName = "Standard",          vitality = 4, lives = 5,  speedMult = 1f,    chaseFrames = 240, floodMult = 1f,   bossHp = 12, hazardMult = 1f,   enemyMult = 1f },
-            new DifficultyMode { id = DifficultyId.Nightmare, displayName = "Nightmare",         vitality = 3, lives = 3,  speedMult = 1.25f, chaseFrames = 180, floodMult = 1.4f, bossHp = 16, hazardMult = 1.4f, enemyMult = 1.4f },
-            new DifficultyMode { id = DifficultyId.Endless,   displayName = "Endless Nightmare", vitality = 4, lives = 3,  speedMult = 1.15f, chaseFrames = 200, floodMult = 1.2f, bossHp = 12, hazardMult = 1.3f, enemyMult = 1.3f },
+            new DifficultyMode { id = DifficultyId.Story,     displayName = "Story",             vitality = 6, lives = -1, speedMult = 0.8f,  chaseFrames = 300, floodMult = 0.7f, bossHp = 20,   bossCooldown = 1f,    hazardMult = 0.6f, enemyMult = 0.6f },
+            new DifficultyMode { id = DifficultyId.Standard,  displayName = "Standard",          vitality = 4, lives = 5,  speedMult = 1f,    chaseFrames = 240, floodMult = 1f,   bossHp = 100,  bossCooldown = 0.85f, hazardMult = 1f,   enemyMult = 1f },
+            new DifficultyMode { id = DifficultyId.Nightmare, displayName = "Nightmare",         vitality = 3, lives = 3,  speedMult = 1.25f, chaseFrames = 180, floodMult = 1.4f, bossHp = 500,  bossCooldown = 0.7f,  hazardMult = 1.4f, enemyMult = 1.4f },
+            new DifficultyMode { id = DifficultyId.Endless,   displayName = "Endless Nightmare", vitality = 4, lives = 3,  speedMult = 1.15f, chaseFrames = 200, floodMult = 1.2f, bossHp = 2500, bossCooldown = 0.6f,  hazardMult = 1.3f, enemyMult = 1.3f },
         };
     }
 }

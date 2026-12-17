@@ -220,30 +220,33 @@ public static class SkpPresentationUpgrade
 
     static PlayerAnimSet PlayerSet(string id, string folder)
     {
-        var source = new Sprite[16];
+        var source = new Sprite[12];
         for (int i = 0; i < source.Length; i++) source[i] = Fit($"{Recovered}/{folder}/{i:00}.png", 18f / 16, true);
         var actions = ActionKeys(folder);
-        int[][] indices = {
-            new[] {0,1,2,3}, new[] {4,5,6,7,8,9}, new[] {10,10}, new[] {10}, new[] {11,11},
-            new[] {15,0}, new[] {7,8,9}, new[] {12,13,12}, new[] {14,15},
-            new[] {14,14,15,15,15}, new[] {0,1,2,3}, new[] {10,11}, new[] {12,13}
-        };
-        string path = $"Assets/Data/Player/TalaRecovered_{id}.asset";
+        string path = SkpTalaAnimSetup.SetPath(id);
         var set = AssetDatabase.LoadAssetAtPath<PlayerAnimSet>(path);
         if (set == null) { set = ScriptableObject.CreateInstance<PlayerAnimSet>(); AssetDatabase.CreateAsset(set, path); }
         set.clips = new PlayerAnimSet.Clip[SkpTalaAnimSetup.Table.Length];
         for (int i = 0; i < set.clips.Length; i++)
         {
             var spec = SkpTalaAnimSetup.Table[i];
-            var frames = new Sprite[indices[i].Length];
-            for (int f = 0; f < frames.Length; f++) frames[f] = source[indices[i][f]];
-            int key = spec.anim switch {
-                TalaAnim.Dash => 0, TalaAnim.Ward => 1, TalaAnim.Glide => 2, TalaAnim.Bolt => 3,
-                TalaAnim.Land => 4, TalaAnim.Hurt => 5, TalaAnim.Death => 6, TalaAnim.Door => 7, _ => -1
+            var frames = spec.anim switch
+            {
+                TalaAnim.Idle => new[] { source[0], source[1], source[2], source[3] },
+                TalaAnim.Run => new[] { source[4], source[5], source[6], source[7], source[8], source[9] },
+                TalaAnim.JumpRise => new[] { source[10], source[10] },
+                TalaAnim.Apex => new[] { source[10] },
+                TalaAnim.Fall => new[] { source[11], source[11] },
+                TalaAnim.Land => new[] { actions[4], source[0] },
+                TalaAnim.Dash => new[] { actions[0], actions[0], actions[0] },
+                TalaAnim.Ward => new[] { actions[1], actions[1], actions[1] },
+                TalaAnim.Hurt => new[] { actions[5], actions[5] },
+                TalaAnim.Death => new[] { actions[5], actions[6], actions[6], actions[6], actions[6] },
+                TalaAnim.Door => new[] { actions[7], actions[7], actions[7], actions[7] },
+                TalaAnim.Glide => new[] { actions[2], actions[2] },
+                TalaAnim.Bolt => new[] { actions[3], actions[3] },
+                _ => throw new System.ArgumentOutOfRangeException(nameof(spec.anim))
             };
-            if (key >= 0) for (int f = 0; f < frames.Length; f++) frames[f] = actions[key];
-            if (spec.anim == TalaAnim.Land) frames[frames.Length - 1] = source[0];
-            if (spec.anim == TalaAnim.Death) frames[0] = actions[5];
             set.clips[i] = new PlayerAnimSet.Clip { anim = spec.anim, frames = frames, ticksPerFrame = spec.ticks, loop = spec.loop };
         }
         set.InvalidateCache();
@@ -418,7 +421,7 @@ public static class SkpPresentationUpgrade
         analysis.LoadImage(File.ReadAllBytes(path));
         var pixels = analysis.GetPixels32();
         int cw = analysis.width / 3, ch = analysis.height / 3;
-        var sprites = new Sprite[9];
+        var sprites = new Sprite[8];
         for (int i = 0; i < sprites.Length; i++)
         {
             int ox = (i % 3) * cw, oy = (2 - i / 3) * ch;
@@ -557,8 +560,7 @@ public static class SkpPresentationUpgrade
         art.shockwave = sprites[2];
         Patch(catalog.shockwave, p =>
         {
-            var original = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Generated/fx_shockwave_12x12.png");
-            var canvas = original.bounds.size;
+            var canvas = Vector2.one * (12f / 16f);
             p.main.sprite = sprites[2]; p.main.color = theme.danger;
             p.main.transform.localScale = new Vector3(canvas.x / sprites[2].bounds.size.x, canvas.y / sprites[2].bounds.size.y, 1);
         });

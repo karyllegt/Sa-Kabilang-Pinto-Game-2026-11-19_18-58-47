@@ -139,6 +139,10 @@ public static class SkpPixelText
         {
             var g = Parse(File.ReadAllText(file), palette, errors, file.Replace('\\', '/'));
             if (g == null) continue;
+            // The animation setup prefers the 48 PPU set. Only build fallback frames when needed.
+            if (g.Out == "Characters" && g.Name.StartsWith("spr_tala_") &&
+                File.Exists(SkpAssetImportSettings.HiDetailDir + g.Name.Replace("spr_tala_", "spr_tala48_") + "_0.png"))
+                continue;
             var paths = OutputPaths(g);
             for (int f = 0; f < paths.Count; f++)
             {

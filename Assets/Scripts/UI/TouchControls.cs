@@ -10,14 +10,15 @@ using UnityEngine.UI;
 namespace Skp.UI
 {
     /// <summary>
-    /// Touch-only drag and swipe pads with virtual-gamepad action buttons.
+    /// One virtual-gamepad button per visible control, with a separate swipe shortcut for Dash.
     /// </summary>
     public class TouchControls : MonoBehaviour, ICanvasRaycastFilter
     {
         const float GuideSeconds = 4f;
         const float GuideFadeSeconds = 0.5f;
-        static readonly Vector2Int StartupNoteSize = new Vector2Int(310, 66);
+        static readonly Vector2Int StartupNoteSize = new Vector2Int(430, 104);
         static Sprite _startupNoteBorder;
+        static Sprite[] _art;
 
         [Serializable]
         public struct Slot
@@ -35,14 +36,13 @@ namespace Skp.UI
         public GameObject veil, bolt;
         public bool forceShow;
 
-        TouchGesturePad _movePad, _dashPad;
+        TouchGesturePad _dashPad;
         GameObject _dashButton;
         CanvasGroup _startupNote;
         TMP_Text _startupHint;
         float _guideRemaining;
-        LanternTouchFace _dashFace, _wardFace, _veilFace, _boltFace;
+        LanternTouchFace _doorFace, _dashFace, _wardFace, _veilFace, _boltFace;
 
-        internal int MoveDirection => _movePad != null ? _movePad.MoveDirection : 0;
         internal int TakeDashDirection() => _dashPad != null ? _dashPad.TakeDashDirection() : 0;
         internal RectTransform PauseTarget { get; set; }
 
@@ -51,11 +51,11 @@ namespace Skp.UI
             PauseTarget == null || !PauseTarget.gameObject.activeInHierarchy ||
             !RectTransformUtility.RectangleContainsScreenPoint(PauseTarget, screenPoint, eventCamera);
 
-        internal void UseActionIcons(Sprite veilIcon, Sprite boltIcon)
+        internal static Sprite HudSprite(string name)
         {
-            Layout();
-            _veilFace?.UseIcon(veilIcon);
-            _boltFace?.UseIcon(boltIcon);
+            if (_art == null || _art.Length == 0 || _art[0] == null)
+                _art = Resources.LoadAll<Sprite>("UI/ObsidianHud");
+            return Array.Find(_art, sprite => sprite.name == name);
         }
 
         internal void PaintLanternAvailability(PlayerSim sim)
@@ -64,6 +64,10 @@ namespace Skp.UI
             int dashCost = sim.Has(SkillIds.Swift) ? tuning.swiftDashFlameCost : sim.Tuning.dashFlameCost;
             int boltCost = sim.Has(SkillIds.TripleBolt) ? tuning.tripleBoltFlameCost : tuning.boltFlameCost;
             bool canDash = sim.DashTicks == 0 && sim.DashCooldown == 0 && sim.Flame >= dashCost;
+            _dashFace?.SetCooldown(sim.DashCooldown, sim.DashCooldownDuration);
+            _wardFace?.SetCooldown(sim.WardCooldown, PlayerTuning.Ticks(sim.Tuning.wardCooldown));
+            _veilFace?.SetCooldown(sim.VeilCooldown, sim.VeilCooldownDuration);
+            _boltFace?.SetCooldown(sim.BoltCooldown, sim.BoltCooldownDuration);
             _dashFace?.SetAvailable(canDash);
             _wardFace?.SetAvailable(sim.WardCooldown == 0);
             _veilFace?.SetAvailable(sim.VeilCooldown == 0);
@@ -72,11 +76,13 @@ namespace Skp.UI
 
         TouchMode _mode = TouchMode.Auto;
         bool _left;
-        bool _useDashButton, _hasSwift;
+        bool _useDashButton = true;
         bool _playing = true;
+        string _lastHint;
+        Image[] _hintRings;
         TouchHudLayout _layout;
 
-        public static bool TouchAvailable => UnityEngine.Device.Application.isMobilePlatform || Touchscreen.current != null;
+        public static bool TouchAvailable => Application.isEditor || UnityEngine.Device.Application.isMobilePlatform || Touchscreen.current != null;
 
         public bool Wanted => forceShow || _mode == TouchMode.On || (_mode == TouchMode.Auto && TouchAvailable);
         public bool LeftHanded => _left;
@@ -86,11 +92,10 @@ namespace Skp.UI
         public void Apply(GameSettings s)
         {
             _mode = s.touch;
-            _layout = s.touchHud;
+            _layout = s.obsidianHud;
             _useDashButton = s.dashButton;
             if (_left != s.leftHanded)
             {
-                _movePad?.ResetGesture();
                 _dashPad?.ResetGesture();
                 _left = s.leftHanded;
             }
@@ -101,44 +106,26 @@ namespace Skp.UI
         public void Layout()
         {
             if (buttons == null) return;
-            if (_movePad == null)
+            if (_dashPad == null)
             {
-                _movePad = CreatePad("Move Gesture", false);
-                _dashPad = CreatePad("Dash Gesture", true);
+                _dashPad = CreateSwipePad();
                 _startupNote = CreateStartupNote();
-                // An action placed over either gesture zone receives taps before that zone.
-                _movePad.transform.SetAsFirstSibling();
                 _dashPad.transform.SetAsFirstSibling();
                 foreach (var slot in slots)
                 {
-                    if (slot.rect == null || !Enum.TryParse(slot.rect.name, out LanternMark mark) || mark > LanternMark.Door) continue;
-                    if (mark == LanternMark.Left || mark == LanternMark.Right)
-                        slot.rect.gameObject.SetActive(false);
-                    else StyleAction(slot.rect, mark);
+                    if (slot.rect == null || !Enum.TryParse(slot.rect.name, out TouchHudButton action)) continue;
+                    StyleAction(slot.rect, action);
+                    if (IsDirection(action)) slot.rect.gameObject.SetActive(true);
                 }
             }
 
-            Place((RectTransform)_movePad.transform, false, new Vector2(162f, 118f), new Vector2(260f, 152f));
-            Place((RectTransform)_dashPad.transform, true, new Vector2(-165f, 252f), new Vector2(232f, 58f));
+            var swipe = (RectTransform)_dashPad.transform;
+            UiKit.Place(swipe, _left ? Vector2.zero : Vector2.right, Vector2.one * 0.5f,
+                new Vector2(_left ? 165f : -165f, 284f), new Vector2(232f, 58f));
             foreach (var slot in slots)
-            {
-                if (slot.rect == null) continue;
-                if (Enum.TryParse(slot.rect.name, out TouchHudButton action))
-                {
+                if (slot.rect != null && Enum.TryParse(slot.rect.name, out TouchHudButton action))
                     PlaceAction(slot.rect, action, _layout, _left);
-                    continue;
-                }
-                switch (slot.rect.name)
-                {
-                    case "Left": case "Right": break;
-                    default:
-                        var anchor = _left ? new Vector2(1f - slot.anchor.x, slot.anchor.y) : slot.anchor;
-                        var position = _left ? new Vector2(-slot.position.x, slot.position.y) : slot.position;
-                        UiKit.Place(slot.rect, anchor, Vector2.one * 0.5f, position, slot.rect.sizeDelta);
-                        break;
-                }
-            }
-            RefreshDashControl();
+            if (_dashButton != null) _dashButton.SetActive(_useDashButton);
             UpdateStartupNote();
         }
 
@@ -148,9 +135,9 @@ namespace Skp.UI
             float scale = custom.SizePercent / 100f;
             var size = Vector2.one * scale * (action switch
             {
-                TouchHudButton.Jump => 112f,
-                TouchHudButton.Door => 68f,
-                _ => 76f,
+                TouchHudButton.Jump => 156f,
+                TouchHudButton.Left or TouchHudButton.Right or TouchHudButton.Door or TouchHudButton.Down => 76f,
+                _ => 72f,
             });
             if (!rect.TryGetComponent(out CanvasGroup opacity))
                 opacity = rect.gameObject.AddComponent<CanvasGroup>();
@@ -168,35 +155,34 @@ namespace Skp.UI
                 return;
             }
 
+            // Measured from the bottom corners of the reference safe area at 540 units high.
+            // Keep each thumb cluster together when the screen gets wider.
             var offset = action switch
             {
-                TouchHudButton.Jump => new Vector2(-107f, 87f),
-                TouchHudButton.Ward => new Vector2(-237f, 96f),
-                TouchHudButton.Veil => new Vector2(-207f, 182f),
-                TouchHudButton.Door => new Vector2(-323f, 96f),
-                TouchHudButton.Dash => new Vector2(-321f, 183f),
-                _ => new Vector2(-93f, 183f),
+                TouchHudButton.Left => new Vector2(leftHanded ? 198 : 72, 139),
+                TouchHudButton.Right => new Vector2(leftHanded ? 72 : 198, 139),
+                TouchHudButton.Door => new Vector2(135, 207),
+                TouchHudButton.Down => new Vector2(135, 71),
+                TouchHudButton.Jump => new Vector2(-135, 94),
+                TouchHudButton.Dash => new Vector2(-258, 84),
+                TouchHudButton.Ward => new Vector2(-241, 164),
+                TouchHudButton.Veil => new Vector2(-174, 213),
+                TouchHudButton.Bolt => new Vector2(-93, 213),
+                _ => throw new ArgumentOutOfRangeException(nameof(action)),
             };
+            // Enlarging Jump in the editor must keep its lower rim above the safe edge.
+            offset.y = Mathf.Max(offset.y, size.y * 0.5f);
             if (leftHanded) offset.x = -offset.x;
-            UiKit.Place(rect, leftHanded ? Vector2.zero : Vector2.right, Vector2.one * 0.5f, offset, size);
+            UiKit.Place(rect, offset.x > 0 ? Vector2.zero : Vector2.right, Vector2.one * 0.5f, offset, size);
         }
 
-        void Place(RectTransform rect, bool actionSide, Vector2 position, Vector2 size)
+        TouchGesturePad CreateSwipePad()
         {
-            var anchor = new Vector2(actionSide != _left ? 1f : 0f, 0f);
-            if (_left) position.x = -position.x;
-            UiKit.Place(rect, anchor, Vector2.one * 0.5f, position, size);
-        }
-
-        TouchGesturePad CreatePad(string name, bool swipe)
-        {
-            var rect = UiKit.Rect(buttons.transform, name);
+            var rect = UiKit.Rect(buttons.transform, "Dash Gesture");
             var hitArea = rect.gameObject.AddComponent<Image>();
             hitArea.color = Color.clear;
             hitArea.canvasRenderer.cullTransparentMesh = false;
-            var pad = rect.gameObject.AddComponent<TouchGesturePad>();
-            pad.Swipe = swipe;
-            return pad;
+            return rect.gameObject.AddComponent<TouchGesturePad>();
         }
 
         CanvasGroup CreateStartupNote()
@@ -257,69 +243,68 @@ namespace Skp.UI
             _startupNote.alpha = pulse * fade;
         }
 
-        void StyleAction(RectTransform rect, LanternMark mark)
+        void StyleAction(RectTransform rect, TouchHudButton mark)
         {
             if (rect.TryGetComponent(out Image rectangularFace)) rectangularFace.enabled = false;
-            var face = CreateActionFace(rect, mark, rect.GetComponentInChildren<TMP_Text>(true));
+            var oldLabel = rect.GetComponentInChildren<TMP_Text>(true);
+            if (oldLabel != null) oldLabel.gameObject.SetActive(false);
+            var face = CreateActionFace(rect, mark);
             switch (mark)
             {
-                case LanternMark.Dash: _dashButton = rect.gameObject; _dashFace = face; break;
-                case LanternMark.Ward: _wardFace = face; break;
-                case LanternMark.Veil: _veilFace = face; break;
-                case LanternMark.Bolt: _boltFace = face; break;
+                case TouchHudButton.Door: _doorFace = face; break;
+                case TouchHudButton.Dash: _dashButton = rect.gameObject; _dashFace = face; break;
+                case TouchHudButton.Ward: _wardFace = face; break;
+                case TouchHudButton.Veil: _veilFace = face; break;
+                case TouchHudButton.Bolt: _boltFace = face; break;
             }
         }
 
-        internal static LanternTouchFace CreateActionFace(RectTransform rect, LanternMark mark, TMP_Text label)
-        {
-            var th = UiKit.Theme;
-            var shapeRect = UiKit.Rect(rect, "Round face");
-            shapeRect.SetAsFirstSibling();
-            UiKit.Stretch(shapeRect);
-            var shape = new TouchControlShape(shapeRect);
+        internal static bool IsDirection(TouchHudButton action) => action is
+            TouchHudButton.Left or TouchHudButton.Right or TouchHudButton.Door or TouchHudButton.Down;
 
-            var sprite = mark == LanternMark.Door ? null : th.Mark(mark);
-            if (label != null)
-            {
-                label.enabled = sprite == null;
-                label.fontSize = 16f;
-                label.alignment = TextAlignmentOptions.Center;
-                UiKit.Stretch(label.rectTransform);
-            }
-            float iconSize = mark == LanternMark.Jump ? 59f : 43f;
-            var icon = UiKit.Picture(rect, "Touch symbol", sprite, Vector2.one * iconSize);
-            UiKit.Place(icon.rectTransform, Vector2.one * 0.5f, Vector2.one * 0.5f, Vector2.zero, Vector2.one * iconSize);
-            icon.enabled = sprite != null;
-            var accent = mark == LanternMark.Ward ? th.teal : mark == LanternMark.Veil ? th.violet : th.goldBright;
+        internal static LanternTouchFace CreateActionFace(RectTransform rect, TouchHudButton action)
+        {
+            var art = UiKit.Picture(rect, "Round face", HudSprite(action.ToString()), Vector2.zero);
+            UiKit.Stretch(art.rectTransform);
+            art.raycastTarget = true;
             var face = rect.gameObject.AddComponent<LanternTouchFace>();
-            face.Initialize(shape, icon, label, th, accent);
+            face.Initialize(art, action == TouchHudButton.Door);
+            if (action is TouchHudButton.Dash or TouchHudButton.Ward or TouchHudButton.Veil or TouchHudButton.Bolt)
+                face.AddCooldown();
             return face;
         }
 
-        void RefreshDashControl()
-        {
-            if (_dashButton == null || _dashPad == null) return;
-            bool showButton = _useDashButton && _hasSwift;
-            if (_dashButton.activeSelf != showButton) _dashButton.SetActive(showButton);
-            bool useSwipe = !showButton;
-            if (_dashPad.gameObject.activeSelf == useSwipe) return;
-            _dashPad.gameObject.SetActive(useSwipe);
-        }
-
         /// <summary>Shows skill buttons only once the corresponding skill is learned.</summary>
-        public void SetSkills(bool hasVeil, bool hasBolt, bool hasSwift)
+        public void SetSkills(bool hasVeil, bool hasBolt)
         {
             if (veil != null && veil.activeSelf != hasVeil) veil.SetActive(hasVeil);
             if (bolt != null && bolt.activeSelf != hasBolt) bolt.SetActive(hasBolt);
-            if (_hasSwift == hasSwift) return;
-            _hasSwift = hasSwift;
-            RefreshDashControl();
-            UpdateStartupNote();
+        }
+
+        // Highlight the real controls at their saved positions. The rings never receive input.
+        internal void HighlightInstruction(string text)
+        {
+            if (_lastHint == text) return;
+            _lastHint = text;
+            _hintRings ??= new Image[slots.Length];
+            for (int i = 0; i < slots.Length; i++)
+            {
+                var rect = slots[i].rect;
+                if (rect == null) continue;
+                bool show = !string.IsNullOrEmpty(text) && text.Contains(rect.name.ToUpperInvariant());
+                if (show && _hintRings[i] == null)
+                {
+                    var ring = _hintRings[i] = UiKit.Picture(rect, "Hint ring", TouchControlShape.StrokeSprite, Vector2.zero);
+                    ring.color = new Color32(255, 226, 131, 255);
+                    UiKit.Stretch(ring.rectTransform, -5, -5, -5, -5);
+                }
+                if (_hintRings[i] != null) _hintRings[i].enabled = show;
+            }
         }
 
         public void SetPlaying(bool playing, bool nearDoor)
         {
-            if (door != null && door.activeSelf != nearDoor) door.SetActive(nearDoor);
+            _doorFace?.SetAvailable(nearDoor);
             _playing = playing;
             Refresh();
         }

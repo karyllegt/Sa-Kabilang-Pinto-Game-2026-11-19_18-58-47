@@ -15,8 +15,11 @@ namespace Skp.Skills
         /// <summary>0 based level whose letter teaches <paramref name="id"/>, or -1.</summary>
         public static int LevelOf(string id) => Array.IndexOf(All, id);
 
-        /// <summary>Skills with a button and a cooldown chip; the rest are passive or upgrades.</summary>
+        /// <summary>Skills that unlock their own action button.</summary>
         public static bool IsActive(string id) => id == Veil || id == Bolt;
+
+        /// <summary>HUD badges for skills that have a timed recharge.</summary>
+        public static bool HasCooldown(string id) => id is Veil or GreaterVeil or Bolt or TripleBolt or Swift;
     }
 
     /// <summary>Read-only view of the learned skills (what the simulation and the generator ask).</summary>

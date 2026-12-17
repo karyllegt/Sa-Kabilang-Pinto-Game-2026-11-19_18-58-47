@@ -15,12 +15,12 @@ MonoBehaviour:
   id: bolt
   displayName: LIWANAG BOLT
   filipinoName: Sinag
-  description: Throw a bolt of lantern light. It stuns creatures and burns roots. Costs flame.
-  tag: X / I / BOLT
+  description: Tap the fiery BOLT button to fire straight ahead. Spend flame to stun creatures and burn roots.
+  tag: BOLT
   color: {r: 1, g: 0.827451, b: 0.41568628, a: 1}
   type: 1
   shortLabel: BOLT
-  keyHint: X
+  keyHint: BOLT
   icon: {fileID: 21300000, guid: b485813d88d617345ff14c6e4d1c2bad, type: 3}
   level: 2
   cue: skill_bolt

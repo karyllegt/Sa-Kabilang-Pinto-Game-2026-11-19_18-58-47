@@ -7,12 +7,8 @@ namespace Skp.UI
     public sealed class TouchGesturePad : MonoBehaviour, IPointerDownHandler, IPointerUpHandler,
         IInitializePotentialDragHandler, IDragHandler
     {
-        const float MoveDeadZone = 14f;
         const float SwipeDistance = 34f;
         const float SwipeSeconds = 0.5f;
-
-        internal bool Swipe { get; set; }
-        public int MoveDirection { get; private set; }
 
         int? _pointer;
         int _queuedDash;
@@ -34,9 +30,7 @@ namespace Skp.UI
         {
             if (_pointer != e.pointerId || !TryLocal(e, out var point)) return;
             var delta = point - _origin;
-            if (!Swipe)
-                MoveDirection = Mathf.Abs(delta.x) < MoveDeadZone ? 0 : delta.x > 0f ? 1 : -1;
-            else if (!_swiped && Time.unscaledTime - _began <= SwipeSeconds &&
+            if (!_swiped && Time.unscaledTime - _began <= SwipeSeconds &&
                 Mathf.Abs(delta.x) >= SwipeDistance && Mathf.Abs(delta.x) > Mathf.Abs(delta.y))
             {
                 _queuedDash = delta.x > 0f ? 1 : -1;
@@ -47,9 +41,8 @@ namespace Skp.UI
         public void OnPointerUp(PointerEventData e)
         {
             if (_pointer != e.pointerId) return;
-            if (Swipe) OnDrag(e);
+            OnDrag(e);
             _pointer = null;
-            MoveDirection = 0;
         }
 
         public int TakeDashDirection()
@@ -62,7 +55,7 @@ namespace Skp.UI
         internal void ResetGesture()
         {
             _pointer = null;
-            _queuedDash = MoveDirection = 0;
+            _queuedDash = 0;
         }
 
         void OnDisable() => ResetGesture();

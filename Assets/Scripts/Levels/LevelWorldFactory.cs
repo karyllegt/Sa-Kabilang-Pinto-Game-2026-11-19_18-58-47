@@ -44,7 +44,9 @@ namespace Skp.Levels
                     Mask = (Dim)d.m,
                     Target = (Dim)d.dim,
                     Kind = d.kind == "exit" ? DoorKind.Exit : d.kind == "home" ? DoorKind.Home : DoorKind.Enter,
-                    To = d.toX.HasValue ? new Vector2((float)(d.toX.Value / T), Y(L, d.toY.Value)) : (Vector2?)null,
+                    To = d.up && d.kind == "home" && d.room + 1 < L.Lanterns.Count
+                        ? new Vector2((float)(L.Lanterns[d.room + 1].x / T), Y(L, L.Lanterns[d.room + 1].y))
+                        : d.toX.HasValue ? new Vector2((float)(d.toX.Value / T), Y(L, d.toY.Value)) : (Vector2?)null,
                     Hanging = d.up,
                     Room = d.room,
                 });
@@ -62,7 +64,7 @@ namespace Skp.Levels
             foreach (var e in L.Enemies)
             {
                 var r = R(L, e.x, e.y, e.w, e.h);
-                w.Enemies.Add(new Enemy
+                var enemy = new Enemy
                 {
                     Kind = e.t == "tik" ? EnemyKind.Tikbalang : e.t == "manan" ? EnemyKind.Manananggal : EnemyKind.Anino,
                     Position = r.position,
@@ -75,7 +77,9 @@ namespace Skp.Levels
                     MaxX = (float)(e.max / T),
                     Home = new Vector2((float)(e.cx / T), Y(L, e.cy)),
                     Phase = (float)e.ph,
-                });
+                };
+                if (enemy.Kind == EnemyKind.Tikbalang) BindPatrol(w, enemy);
+                w.Enemies.Add(enemy);
             }
             foreach (var l in L.Lanterns) w.Lanterns.Add(new Vector2((float)(l.x / T), Y(L, l.y)));
             if (L.Water != null) w.Flood = new Flood { Y = Y(L, L.Water.y), Speed = (float)(L.Water.sp / T) };
@@ -83,6 +87,25 @@ namespace Skp.Levels
             foreach (var b in L.Bells)
                 w.Bells.Add(new BellDrop { X = (float)(b.x / T), TopY = Y(L, b.top), GroundY = Y(L, b.ground), Period = b.period, Phase = b.phase, Mask = Dim.Ordinary });
             return w;
+        }
+
+        // Scene edits move or resize the ledge independently of the original patrol coordinates.
+        static void BindPatrol(PlayerWorld world, Enemy horse)
+        {
+            float best = 0.5f; // tolerate small placement offsets in the scene editor
+            foreach (var ledge in world.Ledges)
+            {
+                var rect = ledge.Rect;
+                if ((ledge.Mask & horse.Mask) == 0 || rect.width < horse.Size.x ||
+                    horse.Center.x < rect.xMin || horse.Center.x > rect.xMax) continue;
+                float gap = Mathf.Abs(horse.Position.y - rect.yMax);
+                if (gap > best) continue;
+                best = gap;
+                horse.PatrolLedge = ledge;
+            }
+            if (horse.PatrolLedge == null) return;
+            horse.MinX = horse.PatrolLedge.Rect.xMin;
+            horse.FollowPatrolLedge();
         }
 
         /// <summary>Prototype y (px, down) to Unity y (units, up), ground floor top = 0.</summary>

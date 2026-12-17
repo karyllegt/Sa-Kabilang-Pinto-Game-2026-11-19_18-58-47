@@ -30,5 +30,2232 @@ MonoBehaviour:
     skill: bolt
     intro: The stairs are gone. The house is folding over itself. Some doors lead down. Others lead up.
     clue: 'A torn page: "We rang the bell for the dead every year. Then one year, we forgot."'
-    hint: VIOLET doors flip gravity. Walk off a ledge to rise.
+    hint: Tap the DOOR button at a violet door. Walk off a ledge to rise.
+    editedRooms:
+    - index: 0
+      platforms:
+      - x: 0
+        y: 1792
+        w: 512
+        h: 48
+        m: 7
+        kind: floor
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 0
+        y: 1440
+        w: 512
+        h: 8
+        m: 7
+        kind: floor
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 301.760009765625
+        y: 1738.8800010681152
+        w: 64
+        h: 8
+        m: 1
+        kind: wood
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 240
+        y: 1696
+        w: 96
+        h: 8
+        m: 1
+        kind: wood
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 80
+        y: 1664
+        w: 144
+        h: 8
+        m: 1
+        kind: wood
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 32
+        y: 1616
+        w: 64
+        h: 8
+        m: 1
+        kind: wood
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 96
+        y: 1584
+        w: 112
+        h: 8
+        m: 1
+        kind: wood
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 180.47999572753906
+        y: 1543.5599975585938
+        w: 80
+        h: 8
+        m: 1
+        kind: wood
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 260.9599914550781
+        y: 1502.0599975585938
+        w: 112
+        h: 8
+        m: 1
+        kind: wood
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 160
+        y: 1744
+        w: 80
+        h: 8
+        m: 2
+        kind: spirit
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 128
+        y: 1712
+        w: 64
+        h: 8
+        m: 2
+        kind: spirit
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 48
+        y: 1696
+        w: 64
+        h: 8
+        m: 2
+        kind: spirit
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 80
+        y: 1680
+        w: 80
+        h: 8
+        m: 2
+        kind: spirit
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 64
+        y: 1664
+        w: 48
+        h: 8
+        m: 2
+        kind: spirit
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 160
+        y: 1648
+        w: 80
+        h: 8
+        m: 2
+        kind: spirit
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 256
+        y: 1616
+        w: 64
+        h: 8
+        m: 2
+        kind: spirit
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 320
+        y: 1584
+        w: 64
+        h: 8
+        m: 2
+        kind: spirit
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 240
+        y: 1568
+        w: 64
+        h: 8
+        m: 2
+        kind: spirit
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 192
+        y: 1552
+        w: 80
+        h: 8
+        m: 2
+        kind: spirit
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 272
+        y: 1536
+        w: 80
+        h: 8
+        m: 2
+        kind: spirit
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 368
+        y: 1504
+        w: 48
+        h: 8
+        m: 2
+        kind: spirit
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 400
+        y: 1472
+        w: 80
+        h: 8
+        m: 2
+        kind: spirit
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 320
+        y: 1696
+        w: 144
+        h: 8
+        m: 4
+        kind: inv
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 240
+        y: 1600
+        w: 96
+        h: 8
+        m: 4
+        kind: inv
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 160
+        y: 1504
+        w: 96
+        h: 8
+        m: 4
+        kind: inv
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      hazards:
+      - x: 304.9599914550781
+        y: 1495.0599975585938
+        w: 24
+        h: 7
+        m: 1
+        kind: spike
+        up: 0
+        gaunt: 0
+        ph: 0
+      - x: 196
+        y: 1512
+        w: 24
+        h: 7
+        m: 4
+        kind: spike
+        up: 1
+        gaunt: 0
+        ph: 0
+      doors:
+      - x: 96
+        y: 1764
+        w: 16
+        h: 28
+        m: 1
+        dim: 2
+        room: 0
+        kind: enter
+        up: 0
+      - x: 96
+        y: 1764
+        w: 16
+        h: 28
+        m: 2
+        dim: 1
+        room: 0
+        kind: home
+        up: 0
+      - x: 384
+        y: 1764
+        w: 16
+        h: 28
+        m: 1
+        dim: 4
+        room: 0
+        kind: enter
+        up: 0
+      - x: 288
+        y: 1448
+        w: 16
+        h: 28
+        m: 4
+        dim: 1
+        room: 0
+        kind: home
+        up: 1
+      items:
+      - x: 283
+        y: 1682
+        m: 1
+        kind: flame
+      - x: 215.47999572753906
+        y: 1529.5599975585938
+        m: 1
+        kind: flame
+      - x: 291.9599914550781
+        y: 1488.0599975585938
+        m: 1
+        kind: flame
+      - x: 195
+        y: 1730
+        m: 2
+        kind: flame
+      - x: 155
+        y: 1698
+        m: 2
+        kind: flame
+      - x: 115
+        y: 1666
+        m: 2
+        kind: flame
+      - x: 347
+        y: 1570
+        m: 2
+        kind: flame
+      - x: 227
+        y: 1538
+        m: 2
+        kind: flame
+      - x: 307
+        y: 1522
+        m: 2
+        kind: flame
+      - x: 435
+        y: 1458
+        m: 2
+        kind: flame
+      - x: 284
+        y: 1602
+        m: 2
+        kind: shard
+      - x: 283
+        y: 1611
+        m: 4
+        kind: flame
+      enemies:
+      - t: anino
+        x: 147
+        y: 1653
+        w: 10
+        h: 11
+        m: 1
+        hp: 1
+        dir: 1
+        spd: 0.55
+        min: 84
+        max: 220
+        cx: 0
+        cy: 0
+        ph: 0
+      - t: manan
+        x: 94
+        y: 1674
+        w: 20
+        h: 14
+        m: 4
+        hp: 2
+        dir: 0
+        spd: 0
+        min: 0
+        max: 0
+        cx: 94
+        cy: 1674
+        ph: 2.223
+      - t: manan
+        x: 246
+        y: 1542
+        w: 20
+        h: 14
+        m: 4
+        hp: 2
+        dir: 0
+        spd: 0
+        min: 0
+        max: 0
+        cx: 246
+        cy: 1542
+        ph: 4.3173951024
+      - t: manan
+        x: 398
+        y: 1594
+        w: 20
+        h: 14
+        m: 4
+        hp: 2
+        dir: 0
+        spd: 0
+        min: 0
+        max: 0
+        cx: 398
+        cy: 1594
+        ph: 0.12860489779999984
+      lanterns:
+      - x: 240
+        y: 1792
+        room: -1
+      - x: 240
+        y: 1440
+        room: 0
+      bells: []
+    - index: 1
+      platforms:
+      - x: 0
+        y: 1088
+        w: 512
+        h: 8
+        m: 7
+        kind: floor
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 152.32000732421875
+        y: 1472.4800109863281
+        w: 112
+        h: 8
+        m: 1
+        kind: wood
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 256
+        y: 1392
+        w: 144
+        h: 8
+        m: 1
+        kind: wood
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 384
+        y: 1360
+        w: 112
+        h: 8
+        m: 1
+        kind: wood
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 320
+        y: 1312
+        w: 80
+        h: 8
+        m: 1
+        kind: wood
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 368
+        y: 1280
+        w: 80
+        h: 8
+        m: 1
+        kind: wood
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 240
+        y: 1264
+        w: 96
+        h: 8
+        m: 1
+        kind: wood
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 305.6000061035156
+        y: 1218.239990234375
+        w: 80
+        h: 8
+        m: 1
+        kind: wood
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 336
+        y: 1168
+        w: 112
+        h: 8
+        m: 1
+        kind: wood
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 223.04000854492188
+        y: 1136.9599609375
+        w: 96
+        h: 8
+        m: 1
+        kind: wood
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 80
+        y: 1136
+        w: 96
+        h: 8
+        m: 1
+        kind: wood
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 320
+        y: 1424
+        w: 80
+        h: 8
+        m: 2
+        kind: spirit
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 256
+        y: 1392
+        w: 48
+        h: 8
+        m: 2
+        kind: spirit
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 211.0399932861328
+        y: 1346.5599975585938
+        w: 80
+        h: 8
+        m: 2
+        kind: spirit
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 320
+        y: 1344
+        w: 80
+        h: 8
+        m: 2
+        kind: spirit
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 416
+        y: 1328
+        w: 48
+        h: 8
+        m: 2
+        kind: spirit
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 352
+        y: 1312
+        w: 48
+        h: 8
+        m: 2
+        kind: spirit
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 416
+        y: 1296
+        w: 64
+        h: 8
+        m: 2
+        kind: spirit
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 320
+        y: 1264
+        w: 48
+        h: 8
+        m: 2
+        kind: spirit
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 256
+        y: 1232
+        w: 80
+        h: 8
+        m: 2
+        kind: spirit
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 160
+        y: 1200
+        w: 80
+        h: 8
+        m: 2
+        kind: spirit
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 32
+        y: 1168
+        w: 80
+        h: 8
+        m: 2
+        kind: spirit
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 160
+        y: 1136
+        w: 48
+        h: 8
+        m: 2
+        kind: spirit
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 241.27999877929688
+        y: 1121.280029296875
+        w: 64
+        h: 8
+        m: 2
+        kind: spirit
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 320
+        y: 1344
+        w: 144
+        h: 8
+        m: 4
+        kind: inv
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 240
+        y: 1248
+        w: 96
+        h: 8
+        m: 4
+        kind: inv
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 160
+        y: 1152
+        w: 96
+        h: 8
+        m: 4
+        kind: inv
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      hazards:
+      - x: 316
+        y: 1385
+        w: 24
+        h: 7
+        m: 1
+        kind: spike
+        up: 0
+        gaunt: 0
+        ph: 0
+      - x: 396
+        y: 1273
+        w: 24
+        h: 7
+        m: 1
+        kind: spike
+        up: 0
+        gaunt: 0
+        ph: 0
+      doors:
+      - x: 96
+        y: 1412
+        w: 16
+        h: 28
+        m: 1
+        dim: 2
+        room: 1
+        kind: enter
+        up: 0
+      - x: 96
+        y: 1412
+        w: 16
+        h: 28
+        m: 2
+        dim: 1
+        room: 1
+        kind: home
+        up: 0
+      - x: 384
+        y: 1412
+        w: 16
+        h: 28
+        m: 1
+        dim: 4
+        room: 1
+        kind: enter
+        up: 0
+      - x: 288
+        y: 1096
+        w: 16
+        h: 28
+        m: 4
+        dim: 1
+        room: 1
+        kind: home
+        up: 1
+      items:
+      - x: 383
+        y: 1266
+        m: 1
+        kind: flame
+      - x: 340.6000061035156
+        y: 1204.239990234375
+        m: 1
+        kind: flame
+      - x: 367
+        y: 1154
+        m: 1
+        kind: flame
+      - x: 143
+        y: 1122
+        m: 1
+        kind: flame
+      - x: 275
+        y: 1378
+        m: 2
+        kind: flame
+      - x: 355
+        y: 1330
+        m: 2
+        kind: flame
+      - x: 435
+        y: 1314
+        m: 2
+        kind: flame
+      - x: 371
+        y: 1298
+        m: 2
+        kind: flame
+      - x: 291
+        y: 1218
+        m: 2
+        kind: flame
+      - x: 195
+        y: 1186
+        m: 2
+        kind: flame
+      - x: 178.0399932861328
+        y: 1122.0400390625
+        m: 2
+        kind: flame
+      - x: 444
+        y: 1282
+        m: 2
+        kind: shard
+      - x: 387
+        y: 1355
+        m: 4
+        kind: flame
+      - x: 283
+        y: 1259
+        m: 4
+        kind: flame
+      - x: 203
+        y: 1163
+        m: 4
+        kind: shard
+      enemies:
+      - t: anino
+        x: 435
+        y: 1349
+        w: 10
+        h: 11
+        m: 1
+        hp: 1
+        dir: -1
+        spd: 0.55
+        min: 388
+        max: 492
+        cx: 0
+        cy: 0
+        ph: 0
+      - t: anino
+        x: 355
+        y: 1301
+        w: 10
+        h: 11
+        m: 1
+        hp: 1
+        dir: 1
+        spd: 0.55
+        min: 324
+        max: 396
+        cx: 0
+        cy: 0
+        ph: 0
+      - t: anino
+        x: 123
+        y: 1125
+        w: 10
+        h: 11
+        m: 1
+        hp: 1
+        dir: -1
+        spd: 0.55
+        min: 84
+        max: 172
+        cx: 0
+        cy: 0
+        ph: 0
+      - t: manan
+        x: 82
+        y: 1162
+        w: 20
+        h: 14
+        m: 4
+        hp: 2
+        dir: 0
+        spd: 0
+        min: 0
+        max: 0
+        cx: 82
+        cy: 1162
+        ph: 3.533
+      - t: manan
+        x: 242
+        y: 1322
+        w: 20
+        h: 14
+        m: 4
+        hp: 2
+        dir: 0
+        spd: 0
+        min: 0
+        max: 0
+        cx: 242
+        cy: 1322
+        ph: 5.6273951023999995
+      - t: manan
+        x: 398
+        y: 1242
+        w: 20
+        h: 14
+        m: 4
+        hp: 2
+        dir: 0
+        spd: 0
+        min: 0
+        max: 0
+        cx: 398
+        cy: 1242
+        ph: 1.4386048977999994
+      lanterns:
+      - x: 240
+        y: 1088
+        room: 1
+      bells: []
+    - index: 2
+      platforms:
+      - x: 0
+        y: 736
+        w: 512
+        h: 8
+        m: 7
+        kind: floor
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 145.60000610351562
+        y: 1048.3200073242188
+        w: 64
+        h: 8
+        m: 1
+        kind: wood
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 224
+        y: 1024
+        w: 80
+        h: 8
+        m: 1
+        kind: wood
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 314.0799865722656
+        y: 998.719970703125
+        w: 96
+        h: 8
+        m: 1
+        kind: wood
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 224
+        y: 960
+        w: 112
+        h: 8
+        m: 1
+        kind: wood
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 157.27999877929688
+        y: 930.5599975585938
+        w: 64
+        h: 8
+        m: 1
+        kind: wood
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 176
+        y: 896
+        w: 112
+        h: 8
+        m: 1
+        kind: wood
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 144
+        y: 848
+        w: 112
+        h: 8
+        m: 1
+        kind: wood
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 208
+        y: 800
+        w: 80
+        h: 8
+        m: 1
+        kind: wood
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 336
+        y: 784
+        w: 112
+        h: 8
+        m: 1
+        kind: wood
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 141.44000244140625
+        y: 1052.1599731445312
+        w: 80
+        h: 8
+        m: 2
+        kind: spirit
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 32
+        y: 1040
+        w: 80
+        h: 8
+        m: 2
+        kind: spirit
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 80
+        y: 1008
+        w: 64
+        h: 8
+        m: 2
+        kind: spirit
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 192
+        y: 992
+        w: 80
+        h: 8
+        m: 2
+        kind: spirit
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 144
+        y: 976
+        w: 64
+        h: 8
+        m: 2
+        kind: spirit
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 192
+        y: 944
+        w: 80
+        h: 8
+        m: 2
+        kind: spirit
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 288
+        y: 912
+        w: 64
+        h: 8
+        m: 2
+        kind: spirit
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 368
+        y: 880
+        w: 64
+        h: 8
+        m: 2
+        kind: spirit
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 320
+        y: 848
+        w: 64
+        h: 8
+        m: 2
+        kind: spirit
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 272
+        y: 816
+        w: 80
+        h: 8
+        m: 2
+        kind: spirit
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 240
+        y: 800
+        w: 80
+        h: 8
+        m: 2
+        kind: spirit
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 304
+        y: 768
+        w: 64
+        h: 8
+        m: 2
+        kind: spirit
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 320
+        y: 992
+        w: 144
+        h: 8
+        m: 4
+        kind: inv
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 224
+        y: 896
+        w: 112
+        h: 8
+        m: 4
+        kind: inv
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 144
+        y: 800
+        w: 96
+        h: 8
+        m: 4
+        kind: inv
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      hazards:
+      - x: 252
+        y: 1017
+        w: 24
+        h: 7
+        m: 1
+        kind: spike
+        up: 0
+        gaunt: 0
+        ph: 0
+      - x: 350.0799865722656
+        y: 991.719970703125
+        w: 24
+        h: 7
+        m: 1
+        kind: spike
+        up: 0
+        gaunt: 0
+        ph: 0
+      - x: 220
+        y: 889
+        w: 24
+        h: 7
+        m: 1
+        kind: spike
+        up: 0
+        gaunt: 0
+        ph: 0
+      - x: 236
+        y: 793
+        w: 24
+        h: 7
+        m: 1
+        kind: spike
+        up: 0
+        gaunt: 0
+        ph: 0
+      - x: 380
+        y: 777
+        w: 24
+        h: 7
+        m: 1
+        kind: spike
+        up: 0
+        gaunt: 0
+        ph: 0
+      - x: 180
+        y: 808
+        w: 24
+        h: 7
+        m: 4
+        kind: spike
+        up: 1
+        gaunt: 0
+        ph: 0
+      doors:
+      - x: 96
+        y: 1060
+        w: 16
+        h: 28
+        m: 1
+        dim: 2
+        room: 2
+        kind: enter
+        up: 0
+      - x: 96
+        y: 1060
+        w: 16
+        h: 28
+        m: 2
+        dim: 1
+        room: 2
+        kind: home
+        up: 0
+      - x: 384
+        y: 1060
+        w: 16
+        h: 28
+        m: 1
+        dim: 4
+        room: 2
+        kind: enter
+        up: 0
+      - x: 272
+        y: 744
+        w: 16
+        h: 28
+        m: 4
+        dim: 1
+        room: 2
+        kind: home
+        up: 1
+      items:
+      - x: 337.0799865722656
+        y: 984.719970703125
+        m: 1
+        kind: flame
+      - x: 255
+        y: 946
+        m: 1
+        kind: flame
+      - x: 215
+        y: 834
+        m: 1
+        kind: flame
+      - x: 263
+        y: 786
+        m: 1
+        kind: flame
+      - x: 419.4800109863281
+        y: 766.8399658203125
+        m: 1
+        kind: clue
+      - x: 227
+        y: 978
+        m: 2
+        kind: flame
+      - x: 171
+        y: 962
+        m: 2
+        kind: flame
+      - x: 315
+        y: 898
+        m: 2
+        kind: flame
+      - x: 395
+        y: 866
+        m: 2
+        kind: flame
+      - x: 347
+        y: 834
+        m: 2
+        kind: flame
+      - x: 307
+        y: 802
+        m: 2
+        kind: flame
+      - x: 275
+        y: 786
+        m: 2
+        kind: flame
+      - x: 332
+        y: 752
+        m: 2
+        kind: clue
+      - x: 387
+        y: 1003
+        m: 4
+        kind: flame
+      - x: 275
+        y: 907
+        m: 4
+        kind: flame
+      - x: 276
+        y: 907
+        m: 4
+        kind: clue
+      enemies:
+      - t: anino
+        x: 195
+        y: 837
+        w: 10
+        h: 11
+        m: 1
+        hp: 1
+        dir: 1
+        spd: 0.55
+        min: 148
+        max: 252
+        cx: 0
+        cy: 0
+        ph: 0
+      - t: manan
+        x: 94
+        y: 890
+        w: 20
+        h: 14
+        m: 4
+        hp: 2
+        dir: 0
+        spd: 0
+        min: 0
+        max: 0
+        cx: 94
+        cy: 890
+        ph: 4.843
+      - t: manan
+        x: 242
+        y: 970
+        w: 20
+        h: 14
+        m: 4
+        hp: 2
+        dir: 0
+        spd: 0
+        min: 0
+        max: 0
+        cx: 242
+        cy: 970
+        ph: 0.6542097953999999
+      - t: manan
+        x: 398
+        y: 810
+        w: 20
+        h: 14
+        m: 4
+        hp: 2
+        dir: 0
+        spd: 0
+        min: 0
+        max: 0
+        cx: 398
+        cy: 810
+        ph: 2.7486048978
+      lanterns:
+      - x: 240
+        y: 736
+        room: 2
+      bells: []
+    - index: 3
+      platforms:
+      - x: 0
+        y: 384
+        w: 512
+        h: 8
+        m: 7
+        kind: floor
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 384
+        y: 688
+        w: 96
+        h: 8
+        m: 1
+        kind: wood
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 295.0400085449219
+        y: 660.9599609375
+        w: 80
+        h: 8
+        m: 1
+        kind: wood
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 144
+        y: 624
+        w: 144
+        h: 8
+        m: 1
+        kind: wood
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 61.76000213623047
+        y: 584.47998046875
+        w: 64
+        h: 8
+        m: 1
+        kind: wood
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 150.0800018310547
+        y: 508.6400146484375
+        w: 64
+        h: 8
+        m: 1
+        kind: wood
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 208
+        y: 448
+        w: 80
+        h: 8
+        m: 1
+        kind: wood
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 64
+        y: 432
+        w: 112
+        h: 8
+        m: 1
+        kind: wood
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 432
+        y: 720
+        w: 48
+        h: 8
+        m: 2
+        kind: spirit
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 336
+        y: 704
+        w: 80
+        h: 8
+        m: 2
+        kind: spirit
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 240
+        y: 688
+        w: 64
+        h: 8
+        m: 2
+        kind: spirit
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 176
+        y: 656
+        w: 64
+        h: 8
+        m: 2
+        kind: spirit
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 80
+        y: 640
+        w: 80
+        h: 8
+        m: 2
+        kind: spirit
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 128
+        y: 624
+        w: 80
+        h: 8
+        m: 2
+        kind: spirit
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 176
+        y: 592
+        w: 80
+        h: 8
+        m: 2
+        kind: spirit
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 304
+        y: 576
+        w: 80
+        h: 8
+        m: 2
+        kind: spirit
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 400
+        y: 544
+        w: 80
+        h: 8
+        m: 2
+        kind: spirit
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 288
+        y: 528
+        w: 80
+        h: 8
+        m: 2
+        kind: spirit
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 400
+        y: 496
+        w: 80
+        h: 8
+        m: 2
+        kind: spirit
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 304
+        y: 480
+        w: 48
+        h: 8
+        m: 2
+        kind: spirit
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 240
+        y: 464
+        w: 80
+        h: 8
+        m: 2
+        kind: spirit
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 304
+        y: 448
+        w: 80
+        h: 8
+        m: 2
+        kind: spirit
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 288
+        y: 432
+        w: 48
+        h: 8
+        m: 2
+        kind: spirit
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 208
+        y: 416
+        w: 64
+        h: 8
+        m: 2
+        kind: spirit
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 320
+        y: 640
+        w: 144
+        h: 8
+        m: 4
+        kind: inv
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 224
+        y: 544
+        w: 112
+        h: 8
+        m: 4
+        kind: inv
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 320
+        y: 448
+        w: 96
+        h: 8
+        m: 4
+        kind: inv
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      hazards:
+      - x: 204
+        y: 617
+        w: 24
+        h: 7
+        m: 1
+        kind: spike
+        up: 0
+        gaunt: 0
+        ph: 0
+      - x: 108
+        y: 425
+        w: 24
+        h: 7
+        m: 1
+        kind: spike
+        up: 0
+        gaunt: 0
+        ph: 0
+      - x: 268
+        y: 552
+        w: 24
+        h: 7
+        m: 4
+        kind: spike
+        up: 1
+        gaunt: 0
+        ph: 0
+      - x: 356
+        y: 456
+        w: 24
+        h: 7
+        m: 4
+        kind: spike
+        up: 1
+        gaunt: 0
+        ph: 0
+      doors:
+      - x: 96
+        y: 708
+        w: 16
+        h: 28
+        m: 1
+        dim: 2
+        room: 3
+        kind: enter
+        up: 0
+      - x: 96
+        y: 708
+        w: 16
+        h: 28
+        m: 2
+        dim: 1
+        room: 3
+        kind: home
+        up: 0
+      - x: 384
+        y: 708
+        w: 16
+        h: 28
+        m: 1
+        dim: 4
+        room: 3
+        kind: enter
+        up: 0
+      - x: 272
+        y: 392
+        w: 16
+        h: 28
+        m: 4
+        dim: 1
+        room: 3
+        kind: home
+        up: 1
+      items:
+      - x: 310.0400085449219
+        y: 646.9599609375
+        m: 1
+        kind: flame
+      - x: 177.0800018310547
+        y: 494.6400146484375
+        m: 1
+        kind: flame
+      - x: 135
+        y: 418
+        m: 1
+        kind: flame
+      - x: 371
+        y: 690
+        m: 2
+        kind: flame
+      - x: 267
+        y: 674
+        m: 2
+        kind: flame
+      - x: 115
+        y: 626
+        m: 2
+        kind: flame
+      - x: 163
+        y: 610
+        m: 2
+        kind: flame
+      - x: 211
+        y: 578
+        m: 2
+        kind: flame
+      - x: 435
+        y: 530
+        m: 2
+        kind: flame
+      - x: 435
+        y: 482
+        m: 2
+        kind: flame
+      - x: 323
+        y: 466
+        m: 2
+        kind: flame
+      - x: 339
+        y: 434
+        m: 2
+        kind: flame
+      - x: 307
+        y: 418
+        m: 2
+        kind: flame
+      - x: 387
+        y: 651
+        m: 4
+        kind: flame
+      enemies:
+      - t: manan
+        x: 94
+        y: 618
+        w: 20
+        h: 14
+        m: 4
+        hp: 2
+        dir: 0
+        spd: 0
+        min: 0
+        max: 0
+        cx: 94
+        cy: 618
+        ph: 6.1530000000000005
+      - t: manan
+        x: 246
+        y: 514
+        w: 20
+        h: 14
+        m: 4
+        hp: 2
+        dir: 0
+        spd: 0
+        min: 0
+        max: 0
+        cx: 246
+        cy: 514
+        ph: 1.9642097954000004
+      - t: manan
+        x: 398
+        y: 486
+        w: 20
+        h: 14
+        m: 4
+        hp: 2
+        dir: 0
+        spd: 0
+        min: 0
+        max: 0
+        cx: 398
+        cy: 486
+        ph: 4.0586048978
+      lanterns:
+      - x: 240
+        y: 384
+        room: 3
+      bells: []
+    - index: 4
+      platforms:
+      - x: 0
+        y: 32
+        w: 512
+        h: 8
+        m: 7
+        kind: floor
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 64
+        y: 352
+        w: 80
+        h: 8
+        m: 1
+        kind: wood
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 128
+        y: 304
+        w: 144
+        h: 8
+        m: 1
+        kind: wood
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 256
+        y: 256
+        w: 64
+        h: 8
+        m: 1
+        kind: wood
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 336
+        y: 240
+        w: 64
+        h: 8
+        m: 1
+        kind: wood
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 376.1600036621094
+        y: 185.280029296875
+        w: 64
+        h: 8
+        m: 1
+        kind: wood
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 256
+        y: 144
+        w: 96
+        h: 8
+        m: 1
+        kind: wood
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 160
+        y: 89.1199951171875
+        w: 112
+        h: 8
+        m: 1
+        kind: wood
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 179.52000427246094
+        y: 349.43994140625
+        w: 64
+        h: 8
+        m: 2
+        kind: spirit
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 64
+        y: 336
+        w: 64
+        h: 8
+        m: 2
+        kind: spirit
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 96
+        y: 304
+        w: 80
+        h: 8
+        m: 2
+        kind: spirit
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 224
+        y: 272
+        w: 48
+        h: 8
+        m: 2
+        kind: spirit
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 112
+        y: 240
+        w: 64
+        h: 8
+        m: 2
+        kind: spirit
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 176
+        y: 208
+        w: 64
+        h: 8
+        m: 2
+        kind: spirit
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 288
+        y: 192
+        w: 64
+        h: 8
+        m: 2
+        kind: spirit
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 192
+        y: 160
+        w: 80
+        h: 8
+        m: 2
+        kind: spirit
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 176
+        y: 144
+        w: 48
+        h: 8
+        m: 2
+        kind: spirit
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 224
+        y: 112
+        w: 48
+        h: 8
+        m: 2
+        kind: spirit
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 176
+        y: 80
+        w: 64
+        h: 8
+        m: 2
+        kind: spirit
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 224
+        y: 64
+        w: 80
+        h: 8
+        m: 2
+        kind: spirit
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 320
+        y: 288
+        w: 144
+        h: 8
+        m: 4
+        kind: inv
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 240
+        y: 192
+        w: 96
+        h: 8
+        m: 4
+        kind: inv
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      - x: 320
+        y: 96
+        w: 112
+        h: 8
+        m: 4
+        kind: inv
+        bx: 0
+        amp: 0
+        sp: 0
+        ph: 0
+      hazards:
+      - x: 144
+        y: 297
+        w: 112
+        h: 7
+        m: 1
+        kind: spike
+        up: 0
+        gaunt: 1
+        ph: 0
+      - x: 144
+        y: 180
+        w: 112
+        h: 96
+        m: 1
+        kind: curtain
+        up: 0
+        gaunt: 0
+        ph: 0
+      - x: 144
+        y: 312
+        w: 112
+        h: 72
+        m: 1
+        kind: curtain
+        up: 0
+        gaunt: 0
+        ph: 0
+      doors:
+      - x: 96
+        y: 356
+        w: 16
+        h: 28
+        m: 1
+        dim: 2
+        room: 4
+        kind: enter
+        up: 0
+      - x: 96
+        y: 356
+        w: 16
+        h: 28
+        m: 2
+        dim: 1
+        room: 4
+        kind: home
+        up: 0
+      - x: 384
+        y: 356
+        w: 16
+        h: 28
+        m: 1
+        dim: 4
+        room: 4
+        kind: enter
+        up: 0
+      - x: 384
+        y: 0
+        w: 20
+        h: 32
+        m: 7
+        dim: 1
+        room: 4
+        kind: exit
+        up: 0
+      - x: 272
+        y: 40
+        w: 16
+        h: 28
+        m: 4
+        dim: 1
+        room: 4
+        kind: home
+        up: 1
+      items:
+      - x: 195
+        y: 280
+        m: 1
+        kind: flame
+      - x: 343
+        y: 226
+        m: 1
+        kind: flame
+      - x: 299
+        y: 130
+        m: 1
+        kind: flame
+      - x: 211
+        y: 75.1199951171875
+        m: 1
+        kind: flame
+      - x: 91
+        y: 322
+        m: 2
+        kind: flame
+      - x: 131
+        y: 290
+        m: 2
+        kind: flame
+      - x: 243
+        y: 258
+        m: 2
+        kind: flame
+      - x: 139
+        y: 226
+        m: 2
+        kind: flame
+      - x: 203
+        y: 194
+        m: 2
+        kind: flame
+      - x: 315
+        y: 178
+        m: 2
+        kind: flame
+      - x: 243
+        y: 98
+        m: 2
+        kind: flame
+      - x: 203
+        y: 66
+        m: 2
+        kind: flame
+      enemies:
+      - t: manan
+        x: 94
+        y: 106
+        w: 20
+        h: 14
+        m: 4
+        hp: 2
+        dir: 0
+        spd: 0
+        min: 0
+        max: 0
+        cx: 94
+        cy: 106
+        ph: 1.179814693
+      - t: manan
+        x: 246
+        y: 162
+        w: 20
+        h: 14
+        m: 4
+        hp: 2
+        dir: 0
+        spd: 0
+        min: 0
+        max: 0
+        cx: 246
+        cy: 162
+        ph: 3.274209795400001
+      - t: manan
+        x: 398
+        y: 258
+        w: 20
+        h: 14
+        m: 4
+        hp: 2
+        dir: 0
+        spd: 0
+        min: 0
+        max: 0
+        cx: 398
+        cy: 258
+        ph: 5.368604897800001
+      lanterns:
+      - x: 144
+        y: 32
+        room: 4
+      bells: []
   skill: {fileID: 11400000, guid: 9e72ddd412572df4ea554580771956df, type: 2}

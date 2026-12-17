@@ -20,7 +20,8 @@ MonoBehaviour:
     speedMult: 0.8
     chaseFrames: 300
     floodMult: 0.7
-    bossHp: 8
+    bossHp: 20
+    bossCooldown: 1
     hazardMult: 0.6
     enemyMult: 0.6
   - id: 1
@@ -30,7 +31,8 @@ MonoBehaviour:
     speedMult: 1
     chaseFrames: 240
     floodMult: 1
-    bossHp: 12
+    bossHp: 100
+    bossCooldown: 0.85
     hazardMult: 1
     enemyMult: 1
   - id: 2
@@ -40,7 +42,8 @@ MonoBehaviour:
     speedMult: 1.25
     chaseFrames: 180
     floodMult: 1.4
-    bossHp: 16
+    bossHp: 500
+    bossCooldown: 0.7
     hazardMult: 1.4
     enemyMult: 1.4
   - id: 3
@@ -50,6 +53,7 @@ MonoBehaviour:
     speedMult: 1.15
     chaseFrames: 200
     floodMult: 1.2
-    bossHp: 12
+    bossHp: 2500
+    bossCooldown: 0.6
     hazardMult: 1.3
     enemyMult: 1.3

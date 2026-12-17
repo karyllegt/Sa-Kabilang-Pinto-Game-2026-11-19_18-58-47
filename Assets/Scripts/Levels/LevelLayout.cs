@@ -12,6 +12,9 @@ namespace Skp.Levels
     {
         public const int T = 16, LW = 32, RoomTiles = 22;
 
+        // Pixel coordinate of the starting floor in the layout's downward Y axis.
+        public static int GroundY(LevelSpec spec) => (spec.rooms * RoomTiles + 2 + (spec.boss ? 19 : 0)) * T;
+
         public LevelSpec Spec;
         public int LevelIndex, Loop;
         public double W, H, Y0;
@@ -20,6 +23,7 @@ namespace Skp.Levels
         public readonly HashSet<string> Features = new HashSet<string>();
 
         public readonly List<LPlat> Plats = new List<LPlat>();
+        public readonly List<RoomLayout.Boundary> Boundaries = new();
         public readonly List<LHaz> Haz = new List<LHaz>();
         public readonly List<LDoor> Doors = new List<LDoor>();
         public readonly List<LItem> Items = new List<LItem>();
@@ -35,15 +39,22 @@ namespace Skp.Levels
         public LBossArena BossArena;
     }
 
+    [System.Serializable]
     public class LPlat { public double x, y, w, h; public int m; public string kind; public double bx, amp, sp, ph; }
+    [System.Serializable]
     public class LHaz { public double x, y, w, h; public int m; public string kind; public bool up, gaunt; public double ph; }
+    [System.Serializable]
     public class LDoor { public double x, y, w, h; public int m, dim, room; public string kind; public bool up; public double? toX, toY; }
+    [System.Serializable]
     public class LItem { public double x, y; public int m; public string kind; }
+    [System.Serializable]
     public class LEnemy { public string t; public double x, y, w, h; public int m, hp, dir; public double spd, min, max, cx, cy, ph; }
+    [System.Serializable]
     public class LLantern { public double x, y; public int room; }
     public class LWater { public double y, sp; }
     public class LBossArena { public double yf, top, triggerY; }
     /// <summary>A bell that drops on column x from top onto the ledge whose top is ground (px, y down).</summary>
+    [System.Serializable]
     public class LBell { public double x, top, ground; public int period, phase; }
     /// <summary>
     /// One skill obstacle: its type (dj climb, veil gauntlet, bolt thorns, dash gap, glide gap, triple-bolt pack), the room,

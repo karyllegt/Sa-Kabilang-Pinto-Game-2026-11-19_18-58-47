@@ -137,6 +137,16 @@ namespace Skp.Player
         public int Dir = 1;
         /// <summary>Patrol limits (units, left edge minimum and right edge maximum).</summary>
         public float MinX, MaxX;
+        public Ledge PatrolLedge;
+
+        public void FollowPatrolLedge()
+        {
+            var surface = PatrolLedge.Rect;
+            Position.x = Mathf.Clamp(Position.x + surface.xMin - MinX, surface.xMin, surface.xMax - Size.x);
+            Position.y = surface.yMax;
+            MinX = surface.xMin;
+            MaxX = surface.xMax;
+        }
         public int Stun;
         public bool Dead;
         public bool Charging;

@@ -15,7 +15,7 @@ MonoBehaviour:
   id: swift
   displayName: SWIFT DASH
   filipinoName: Dali
-  description: Dash costs far less flame and recharges faster.
+  description: Tap the DASH button with the running figure to rush forward. It now costs less flame and recharges faster.
   tag: PASSIVE UPGRADE
   color: {r: 1, g: 0.6039216, b: 0.3529412, a: 1}
   type: 2

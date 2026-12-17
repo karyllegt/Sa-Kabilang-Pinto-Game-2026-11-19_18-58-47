@@ -58,8 +58,8 @@ namespace Skp.Levels
             var RS = new SeededRandom(seed * 5 + 11);
             var RB = new SeededRandom(seed * 7 + 13); // M7 additions only: the prototype's own draws stay untouched
             int lvE = lv >= 0 ? lv : 8 + loop;
-            int RH = 22 * T, rooms = cfg.rooms, arena = cfg.boss ? 19 * T : 0;
-            double Hpx = (rooms * 22 + 5) * T + arena, y0 = Hpx - 3 * T;
+            int RH = LevelLayout.RoomTiles * T, rooms = cfg.rooms;
+            double y0 = LevelLayout.GroundY(cfg), Hpx = y0 + 3 * T;
 
             var L = new LevelLayout { Spec = cfg, LevelIndex = lv, Loop = loop, W = LW * T, H = Hpx, Y0 = y0, Rooms = rooms };
             LPlat P(double x, double y, double w, int m, string kind = "wood", double h = 0)
@@ -77,9 +77,11 @@ namespace Skp.Levels
             double enMul, hzMul;
             double lvS = 1 + opts.HazardPerLevel * Math.Max(0, lv);
             int shardsLeft = 3;
+            L.Boundaries.Add(default);
 
             for (int r = 0; r < rooms; r++)
             {
+                if (r > 0) L.Boundaries.Add(new RoomLayout.Boundary(L));
                 double ys = y0 - r * RH, ye = ys - RH;
                 bool last = r == rooms - 1;
                 double rmS = 1 + opts.HazardPerRoom * r;
@@ -314,6 +316,8 @@ namespace Skp.Levels
                 }
             }
             if (cfg.flood) L.Water = new LWater { y = y0 + 8 * T, sp = (cfg.floodSpeed != 0 ? cfg.floodSpeed : .1) * floodMult };
+            L.Boundaries.Add(new RoomLayout.Boundary(L));
+            if (!cfg.endless && !opts.Prototype) RoomLayout.Apply(L, cfg.editedRooms);
             return L;
         }
 

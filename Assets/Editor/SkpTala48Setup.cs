@@ -1,10 +1,3 @@
-// A-7: puts the hand-pixelled 48x54 Tala into the game.
-//  - The frames are made outside Unity by tools/tala_hand/tala_anim.js (node tools/tala_hand/tala_anim.js export
-//    Assets/Art/Game/Characters48) and imported at 48 PPU (SkpAssetImportSettings), so Tala keeps her 16x18 px world box.
-//  - Every scene's Pixel Perfect Camera moves to 1440x810 at 48 PPU (A-2): the same world view as 480x270 at 16 PPU,
-//    so 48 PPU art shows every pixel and the 16 PPU art draws as exact 3x3 blocks. The UI canvases do not change.
-//  - The Tala animation sets are rebuilt; SkpTalaAnimSetup prefers the 48 px frames and falls back to the R3 16 px ones.
-// Menu: Sa Kabilang Pinto > Setup > Tala 48 and 3x Camera (A-7). Batch: -executeMethod SkpTala48Setup.RunBatch
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -32,7 +25,7 @@ public static class SkpTala48Setup
         return list;
     }
 
-    [MenuItem("Sa Kabilang Pinto/Setup/Tala 48 and 3x Camera (A-7)")]
+    [MenuItem("Sa Kabilang Pinto/Setup/Set Up 3x Cameras")]
     public static void Run()
     {
         AssetDatabase.Refresh();
@@ -52,8 +45,7 @@ public static class SkpTala48Setup
             }
             if (changed) EditorSceneManager.SaveScene(scene);
         }
-        SkpTalaAnimSetup.Run();
-        Debug.Log("[SkpTala48Setup] cameras at 1440x810 / 48 PPU, Tala 48 frames wired");
+        Debug.Log("[SkpTala48Setup] cameras at 1440x810 / 48 PPU");
     }
 
     public static void RunBatch()

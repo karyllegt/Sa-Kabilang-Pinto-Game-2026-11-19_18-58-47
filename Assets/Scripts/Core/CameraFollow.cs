@@ -4,8 +4,7 @@ namespace Skp.Core
 {
     /// <summary>
     /// Prototype camera: eases toward the player once per 60 Hz tick (12 percent in x, 10 percent in y),
-    /// keeps the player a little below center (above center in Inverted gravity) and never shows
-    /// outside the level bounds.
+    /// keeps the player a little below center and leaves headroom for the HUD at the exit.
     /// </summary>
     public class CameraFollow : MonoBehaviour
     {
@@ -17,6 +16,7 @@ namespace Skp.Core
         [Range(0, 1)] public float playerHeightInView = 0.42f;
         /// <summary>While set, the view's top edge is held here (the Bellkeeper arena: prototype ty = arena floor - 240 px).</summary>
         public float? LockTopY { get; set; }
+        public float? ExitFloorY { get; set; }
 
         Vector2 ViewSize
         {
@@ -36,7 +36,10 @@ namespace Skp.Core
             float cx = playerCenter.x;
             float cy = LockTopY.HasValue ? LockTopY.Value - v.y * 0.5f : playerCenter.y + (0.5f - k) * v.y;
             cx = Clamp(cx, bounds.xMin + v.x * 0.5f, bounds.xMax - v.x * 0.5f);
-            cy = Clamp(cy, bounds.yMin + v.y * 0.5f, bounds.yMax - v.y * 0.5f);
+            float upperLimit = bounds.yMax - v.y * 0.5f;
+            // Only the camera extends above the tower. The playable bounds also govern the flood.
+            if (ExitFloorY.HasValue) upperLimit = Mathf.Max(upperLimit, ExitFloorY.Value);
+            cy = Clamp(cy, bounds.yMin + v.y * 0.5f, upperLimit);
             return new Vector2(cx, cy);
         }
 

@@ -95,7 +95,7 @@ public static class SkpTestRoomBuilder
 
         // Backdrop rides with the camera.
         var bg = new GameObject("Backdrop").AddComponent<SpriteRenderer>();
-        bg.sprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Backgrounds/bg_act1.png");
+        bg.sprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Recovered/Environments/HouseWall.png");
         bg.sortingOrder = -100;
         bg.transform.SetParent(cam.transform, false);
         bg.transform.localPosition = new Vector3(0, 0, 10);
@@ -195,7 +195,7 @@ public static class SkpTestRoomBuilder
         follow.bounds = DimBounds;
 
         var bg = new GameObject("Backdrop").AddComponent<SpriteRenderer>();
-        bg.sprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Backgrounds/bg_act1.png");
+        bg.sprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/Recovered/Environments/HouseWall.png");
         bg.sortingOrder = -100;
         bg.transform.SetParent(cam.transform, false);
         bg.transform.localPosition = new Vector3(0, 0, 10);

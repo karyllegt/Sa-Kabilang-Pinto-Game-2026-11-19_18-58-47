@@ -112,6 +112,84 @@ namespace Skp.Tests
             yield return WaitFor(() => runner.ui.Playing && !UiGate.Blocked, 5, "play after the wipe");
         }
 
+        static void TryGuideButton(GuidePractice practice)
+        {
+            var pointer = new PointerEventData(EventSystem.current)
+            {
+                position = RectTransformUtility.WorldToScreenPoint(practice.Face.canvas.worldCamera,
+                    practice.Face.rectTransform.position)
+            };
+            var hits = new List<RaycastResult>();
+            EventSystem.current.RaycastAll(pointer, hits);
+            Assert.IsNotEmpty(hits, practice.Face.sprite.name);
+            var target = hits[0].gameObject;
+            Assert.AreSame(practice.gameObject, ExecuteEvents.GetEventHandler<IPointerDownHandler>(target));
+            ExecuteEvents.ExecuteHierarchy(target, pointer, ExecuteEvents.pointerDownHandler);
+            ExecuteEvents.ExecuteHierarchy(target, pointer, ExecuteEvents.pointerUpHandler);
+            ExecuteEvents.ExecuteHierarchy(target, pointer, ExecuteEvents.pointerClickHandler);
+            Assert.IsTrue(practice.Playing);
+        }
+
+        [UnityTest]
+        public IEnumerator MobileGuide_HowToButtonsAndAllPickupPages()
+        {
+            yield return Boot(SceneNames.Title);
+            var flow = Object.FindAnyObjectByType<TitleFlow>();
+            flow.title.howToPlay.Press();
+            var how = flow.howTo;
+            int demos = 0;
+            for (int i = 0; i < HowToScreen.Pages; i++)
+            {
+                how.ShowPage(i);
+                yield return null;
+                Canvas.ForceUpdateCanvases();
+                var action = how.GetComponentInChildren<GuidePractice>();
+                if (action == null) continue;
+                Assert.IsNotNull(action.Face.sprite);
+                TryGuideButton(action);
+                Assert.AreEqual(i, how.Page);
+                demos++;
+            }
+            Assert.AreEqual(11, demos);
+            how.back.Press();
+            _save.Data.metLola = true;
+            yield return Load(SceneNames.Map);
+            Assert.IsTrue(Object.FindAnyObjectByType<MapController>().Enter());
+            yield return WaitFor(() => SceneManager.GetActiveScene().name == SceneNames.Level && !Root.Loader.IsBusy);
+            var runner = Object.FindAnyObjectByType<LevelRunner>();
+            var dialog = runner.ui.dialog;
+            var sim = runner.Session.Sim;
+            long tick = sim.Tick;
+            int flame = sim.Flame;
+            var pages = new List<DialogLine>(RealmTutorial.Pages(0));
+            pages.AddRange(RealmTutorial.Pages(2));
+            foreach (var id in SkillIds.All) pages.AddRange(SkillTutorial.Pages(SkillLibrary.Find(id)));
+            dialog.Show(pages, null, true);
+            for (int i = 0; i < pages.Count; i++)
+            {
+                yield return null;
+                Canvas.ForceUpdateCanvases();
+                var line = pages[i];
+                var practice = dialog.GetComponentInChildren<GuidePractice>();
+                var name = GuidePractice.ActionFor(line.Illustration, line.StepNumber);
+                Assert.IsNotNull(practice.Face.sprite);
+                Assert.IsFalse(dialog.body.isTextOverflowing, line.Text);
+                if (name != null)
+                {
+                    Assert.AreEqual(name, practice.Face.sprite.name);
+                    StringAssert.Contains(name.ToUpperInvariant() + " button", dialog.body.text);
+                    TryGuideButton(practice);
+                    if (line.Illustration == SkillIds.DoubleJump) TryGuideButton(practice);
+                }
+                yield return null;
+                Assert.AreEqual(i, dialog.LineIndex, line.Text);
+                Assert.AreEqual(tick, sim.Tick);
+                Assert.AreEqual(flame, sim.Flame);
+                dialog.next.Press();
+            }
+            Assert.IsFalse(dialog.IsOpen);
+        }
+
         IEnumerator PressKey(Key key)
         {
             if (_kb == null) _kb = InputSystem.AddDevice<Keyboard>();
@@ -198,7 +276,7 @@ namespace Skp.Tests
             draftSize.value = draftSize.maxValue;
             ExecuteEvents.Execute(editorBack.gameObject, entryTap, ExecuteEvents.pointerClickHandler);
             Assert.AreSame(titleFlow.settings, UiNavigator.Top);
-            Assert.AreEqual(100, Root.Settings.Data.touchHud.jump.SizePercent);
+            Assert.AreEqual(75, Root.Settings.Data.obsidianHud.jump.SizePercent);
             titleFlow.settings.EditHud.Press();
             PressTool((TouchHudEditor)UiNavigator.Top, "Save");
             Assert.AreSame(titleFlow.settings, UiNavigator.Top);
@@ -239,8 +317,11 @@ namespace Skp.Tests
             Assert.AreEqual(0f, cancel.frame.color.a);
             Assert.IsFalse(reset.transform.Find("BrassInlay").gameObject.activeSelf);
             Assert.IsFalse(cancel.transform.Find("BrassInlay").gameObject.activeSelf);
-            Assert.AreEqual("Selected_Button_Blank", save.frame.sprite.name);
-            foreach (var action in new[] { reset, cancel, save })
+            Assert.AreEqual("Save", save.frame.sprite.name);
+            Assert.IsFalse(save.label.gameObject.activeSelf);
+            Assert.AreEqual("Pause", preview.Find("Pause").GetComponent<Image>().sprite.name);
+            Assert.AreEqual("Pause", ui.hud.pause.frame.sprite.name);
+            foreach (var action in new[] { reset, cancel })
             {
                 Assert.AreSame(ui.settings.EditHud.label.font, action.label.font);
                 Assert.AreEqual(ui.settings.EditHud.label.fontStyle, action.label.fontStyle);
@@ -259,10 +340,25 @@ namespace Skp.Tests
             var door = (RectTransform)preview.Find("Door");
             var liveDoor = (RectTransform)ui.touch.door.transform;
             Assert.IsNotNull(door.Find("Round face"));
+            Assert.AreEqual(new Vector2(135, 207), door.anchoredPosition);
+            Assert.AreEqual(new Vector2(-135, 94), jump.anchoredPosition);
+            Assert.AreEqual(117, jump.rect.width, 0.01f);
+            Assert.AreEqual(57, door.rect.width, 0.01f);
+            Assert.AreEqual(54, ward.rect.width, 0.01f);
+            foreach (var slot in ui.touch.slots)
+            {
+                var sample = (RectTransform)preview.Find(slot.rect.name);
+                Assert.AreEqual(slot.rect.anchoredPosition, sample.anchoredPosition);
+                Assert.AreEqual(slot.rect.sizeDelta, sample.sizeDelta);
+                float expectedAlpha = sample.name is "Jump" or "Door" or "Left" or "Right" or "Down" ? .8f : 1f;
+                Assert.AreEqual(expectedAlpha, sample.GetComponent<CanvasGroup>().alpha, .001f, sample.name);
+                Assert.AreEqual(expectedAlpha, slot.rect.GetComponent<CanvasGroup>().alpha, .001f, slot.rect.name);
+                Assert.AreSame(slot.rect.Find("Round face").GetComponent<Image>().sprite, sample.Find("Round face").GetComponent<Image>().sprite);
+            }
             Assert.IsTrue(preview.Find("Veil").gameObject.activeInHierarchy, "locked skills can be placed in advance");
             Assert.IsNull(jump.GetComponent<OnScreenButton>(), "the preview never sends gameplay input");
             PressTool(editor, "Save");
-            Assert.IsFalse(Root.Settings.Data.touchHud.jump.customized, "saving defaults does not pin an untouched button");
+            Assert.IsFalse(Root.Settings.Data.obsidianHud.jump.customized, "saving defaults does not pin an untouched button");
 
             editor = OpenEditor();
             DragHudButton(jump, ward.localPosition);
@@ -272,7 +368,7 @@ namespace Skp.Tests
 
             DragHudButton(jump, preview.rect.min - Vector2.one * 100f);
             Assert.AreEqual(Vector2.zero, jump.anchorMin, "dragging past the safe area clamps to its edge");
-            var desired = new Vector2(0.18f, 0.16f);
+            var desired = new Vector2(0.45f, 0.16f);
             var target = preview.rect.min + jump.rect.size * 0.5f + Vector2.Scale(preview.rect.size - jump.rect.size, desired);
             DragHudButton(jump, target);
             var desiredDoor = new Vector2(0.68f, 0.72f);
@@ -287,13 +383,13 @@ namespace Skp.Tests
             Assert.AreEqual("Opacity", opacitySlider.transform.parent.Find("Label").GetComponent<TMPro.TMP_Text>().text);
             Assert.AreEqual(sizeSlider.normalizedValue, sizeSlider.fillRect.anchorMax.x, 0.001f);
             Assert.AreEqual(opacitySlider.normalizedValue, opacitySlider.fillRect.anchorMax.x, 0.001f);
-            Assert.AreEqual(85, door.rect.width, 0.01f);
+            Assert.AreEqual(95, door.rect.width, 0.01f);
             Assert.AreEqual(0.45f, door.GetComponent<CanvasGroup>().alpha, 0.001f);
-            Assert.AreEqual(112, jump.rect.width, 0.01f, "appearance changes affect only the selected button");
-            Assert.AreEqual(68, liveDoor.rect.width, 0.01f, "unsaved changes stay in the preview");
+            Assert.AreEqual(liveJump.rect.width, jump.rect.width, 0.01f, "appearance changes affect only the selected button");
+            Assert.AreEqual(57, liveDoor.rect.width, 0.01f, "unsaved changes stay in the preview");
             PressTool(editor, "Save");
             Assert.AreSame(ui.settings, UiNavigator.Top);
-            var savedLayout = new SettingsStore(Root.Settings.Directory).Load().touchHud;
+            var savedLayout = new SettingsStore(Root.Settings.Directory).Load().obsidianHud;
             var saved = savedLayout.jump;
             Assert.IsTrue(saved.customized);
             Assert.Less(Vector2.Distance(saved.position, desired), 0.002f);
@@ -303,7 +399,7 @@ namespace Skp.Tests
             Assert.Less(Vector2.Distance(savedLayout.door.position, liveDoor.anchorMin), 0.001f);
             Assert.AreEqual(125, savedLayout.door.SizePercent);
             Assert.AreEqual(45, savedLayout.door.OpacityPercent);
-            Assert.AreEqual(85, liveDoor.rect.width, 0.01f);
+            Assert.AreEqual(95, liveDoor.rect.width, 0.01f);
             Assert.AreEqual(0.45f, liveDoor.GetComponent<CanvasGroup>().alpha, 0.001f);
             Root.Settings.Data.leftHanded = true;
             Root.Settings.Save();
@@ -326,7 +422,7 @@ namespace Skp.Tests
             var hits = new System.Collections.Generic.List<RaycastResult>();
             EventSystem.current.RaycastAll(pointer, hits);
             Assert.AreSame(liveJump.gameObject, ExecuteEvents.GetEventHandler<IPointerDownHandler>(hits.FirstOrDefault().gameObject),
-                "a relocated button receives taps over the move zone. Hits " + string.Join(", ", hits.Select(hit => hit.gameObject.name)));
+                "a relocated button receives taps. Hits " + string.Join(", ", hits.Select(hit => hit.gameObject.name)));
 
             yield return StartLevel(1);
             ui = Object.FindAnyObjectByType<LevelRunner>().ui;
@@ -337,9 +433,9 @@ namespace Skp.Tests
             ui.touch.SetPlaying(true, true);
             Assert.IsTrue(liveDoor.gameObject.activeInHierarchy, "the customized Door shows in range");
             ui.touch.SetPlaying(true, false);
-            Assert.IsFalse(liveDoor.gameObject.activeInHierarchy, "the customized Door hides out of range");
+            Assert.IsTrue(liveDoor.gameObject.activeInHierarchy, "Up remains visible out of range");
 
-            Root.Settings.Data.touchHud.Set(TouchHudButton.Jump, Vector2.up);
+            Root.Settings.Data.obsidianHud.Set(TouchHudButton.Jump, Vector2.up);
             Root.Settings.Data.leftHanded = true;
             Root.Settings.Save();
             yield return WaitFor(() => ui.touch.buttons.activeInHierarchy, 2f);
@@ -351,7 +447,7 @@ namespace Skp.Tests
             EventSystem.current.RaycastAll(pointer, hits);
             Assert.AreSame(pauseRect.gameObject, ExecuteEvents.GetEventHandler<IPointerDownHandler>(hits.FirstOrDefault().gameObject),
                 "a mirrored custom layout cannot block the pause button");
-            Root.Settings.Data.touchHud.Set(TouchHudButton.Jump, saved.position);
+            Root.Settings.Data.obsidianHud.Set(TouchHudButton.Jump, saved.position);
             Root.Settings.Data.leftHanded = false;
             Root.Settings.Save();
 
@@ -363,14 +459,15 @@ namespace Skp.Tests
             PressTool(editor, "Reset");
             PressTool(editor, "Save");
             Assert.AreEqual(Vector2.right, liveJump.anchorMin);
-            Assert.AreEqual(Vector2.right, liveDoor.anchorMin);
-            Assert.AreEqual(68, liveDoor.rect.width, 0.01f);
-            Assert.AreEqual(1, liveDoor.GetComponent<CanvasGroup>().alpha, 0.001f);
-            var resetLayout = new SettingsStore(Root.Settings.Directory).Load().touchHud;
+            Assert.AreEqual(Vector2.zero, liveDoor.anchorMin);
+            Assert.AreEqual(57, liveDoor.rect.width, 0.01f);
+            Assert.AreEqual(.8f, liveDoor.GetComponent<CanvasGroup>().alpha, 0.001f);
+            var resetLayout = new SettingsStore(Root.Settings.Directory).Load().obsidianHud;
             Assert.IsFalse(resetLayout.jump.customized);
             Assert.IsFalse(resetLayout.door.customized);
-            Assert.AreEqual(100, resetLayout.door.SizePercent);
-            Assert.AreEqual(100, resetLayout.door.OpacityPercent);
+            Assert.AreEqual(TouchHudLayout.Default, resetLayout);
+            Assert.AreEqual(75, resetLayout.door.SizePercent);
+            Assert.AreEqual(80, resetLayout.door.OpacityPercent);
         }
 
         static void PressTool(TouchHudEditor editor, string name) =>
@@ -394,7 +491,75 @@ namespace Skp.Tests
         }
 
         [UnityTest]
-        public IEnumerator DashButton_ReplacesSwipeOnlyAfterSwiftDashIsLearned()
+        public IEnumerator TouchDirectionsHaveSingleTargetsAndDoorNeverJumps()
+        {
+            yield return Boot(SceneNames.Title);
+            Root.Settings.Data.touch = TouchMode.On;
+            yield return StartLevel(0);
+            var runner = Object.FindAnyObjectByType<LevelRunner>();
+            var sim = runner.Session.Sim;
+            var touch = runner.ui.touch;
+            var buttons = touch.buttons.transform;
+            yield return WaitFor(() => buttons.gameObject.activeInHierarchy, 2, "visible touch controls");
+            yield return null;
+            var camera = touch.GetComponent<GraphicRaycaster>().eventCamera;
+            Canvas.ForceUpdateCanvases();
+            Assert.IsNull(buttons.Find("Move Gesture"));
+            int jumps = 0, doors = 0;
+            sim.Jumped += () => jumps++;
+            sim.DoorUsed += _ => doors++;
+            PointerEventData Press(string name, int id)
+            {
+                var rect = (RectTransform)buttons.Find(name);
+                var pointer = new PointerEventData(EventSystem.current)
+                {
+                    pointerId = id,
+                    position = RectTransformUtility.WorldToScreenPoint(camera, rect.TransformPoint(rect.rect.center))
+                };
+                var hits = new List<RaycastResult>();
+                EventSystem.current.RaycastAll(pointer, hits);
+                var targets = hits.Select(hit => ExecuteEvents.GetEventHandler<IPointerDownHandler>(hit.gameObject))
+                    .Where(go => go != null && go.GetComponent<OnScreenButton>() != null).ToArray();
+                CollectionAssert.AreEqual(new[] { rect.gameObject }, targets,
+                    name + " at " + pointer.position + " hit " + string.Join(", ", hits.Select(hit => hit.gameObject.name)));
+                pointer.pointerPress = ExecuteEvents.ExecuteHierarchy(hits.First().gameObject, pointer, ExecuteEvents.pointerDownHandler);
+                Assert.AreSame(rect.gameObject, pointer.pointerPress);
+                return pointer;
+            }
+            void Release(PointerEventData pointer) =>
+                ExecuteEvents.Execute(pointer.pointerPress, pointer, ExecuteEvents.pointerUpHandler);
+
+            yield return WaitFor(() => sim.Grounded, 2, "starting floor");
+            float x = sim.Position.x;
+            var right = Press("Right", 1);
+            yield return WaitFor(() => sim.Position.x > x + 0.05f, 2, "move right");
+            var jump = Press("Jump", 2);
+            yield return WaitFor(() => jumps == 1, 2, "jump while moving");
+            Release(jump);
+            Release(right);
+            var left = Press("Left", 3);
+            yield return WaitFor(() => sim.Velocity.x < 0, 2, "move left");
+            Release(left);
+            yield return WaitFor(() => sim.Grounded, 3, "land");
+            var platform = sim.World.Ledges.First(l => l.Kind == LedgeKind.Wood);
+            sim.Position = new Vector2(platform.Rect.center.x - sim.Size.x / 2, platform.Rect.yMax);
+            sim.Velocity = Vector2.zero;
+            yield return WaitFor(() => sim.Standing == platform, 2, "land on ledge");
+            var down = Press("Down", 4);
+            yield return WaitFor(() => sim.Position.y < platform.Rect.yMax, 2, "drop through ledge");
+            Release(down);
+            var door = sim.World.Doors.First(d => d.Kind == DoorKind.Enter);
+            sim.Position = new Vector2(door.Rect.center.x - sim.Size.x / 2, door.Rect.yMin);
+            sim.Velocity = Vector2.zero;
+            yield return WaitFor(() => sim.NearDoor >= 0, 2, "in doorway");
+            var up = Press("Door", 5);
+            yield return WaitFor(() => doors == 1, 2, "enter door");
+            Release(up);
+            Assert.AreEqual(1, jumps, "only the right-hand Jump button may jump");
+        }
+
+        [UnityTest]
+        public IEnumerator TouchDashButton_WorksFromLevelOneAlongsideSwipeAndReflectsSwiftCooldown()
         {
             yield return Boot(SceneNames.Title);
             Root.Settings.Data.touch = TouchMode.On;
@@ -408,8 +573,7 @@ namespace Skp.Tests
 
             ui.Pause();
             ui.pause.settings.Press();
-            ui.settings.dashButton.Press();
-            Assert.IsTrue(new SettingsStore(Root.Settings.Directory).Load().dashButton);
+            Assert.IsTrue(Root.Settings.Data.dashButton);
             ui.settings.EditHud.Press();
             var editor = (TouchHudEditor)UiNavigator.Top;
             var preview = (RectTransform)editor.transform.Find("Safe Area Preview");
@@ -422,35 +586,44 @@ namespace Skp.Tests
             ui.settings.back.Press();
             ui.Resume();
             yield return WaitFor(() => swipe.activeInHierarchy, 2f, "basic swipe dash");
-            Assert.IsFalse(dashButton.isActiveAndEnabled, "the setting cannot unlock Swift Dash");
+            Assert.IsTrue(dashButton.isActiveAndEnabled);
+            Assert.Less(Vector2.Distance(Vector2.one * 0.5f, dash.anchorMin), 0.002f);
             Assert.IsFalse(ui.touch.veil.activeInHierarchy);
             Assert.IsFalse(ui.touch.bolt.activeInHierarchy);
-
-            Assert.IsTrue(runner.Session.Skills.Learn(SkillIds.Swift));
-            yield return WaitFor(() => dashButton.isActiveAndEnabled, 2f, "unlocked Dash button");
-            Assert.IsFalse(swipe.activeInHierarchy);
-            Assert.Less(Vector2.Distance(Vector2.one * 0.5f, dash.anchorMin), 0.002f);
-            Assert.IsFalse(ui.touch.veil.activeInHierarchy, "unlocking Dash does not unlock Veil");
-            Assert.IsFalse(ui.touch.bolt.activeInHierarchy, "unlocking Dash does not unlock Bolt");
-
-            bool dashed = false;
-            runner.Session.Sim.Dashed += () => dashed = true;
-            var pointer = new PointerEventData(EventSystem.current) { button = PointerEventData.InputButton.Left };
-            dashButton.OnPointerDown(pointer);
-            yield return WaitFor(() => dashed, 2f, "the Dash button to trigger the dash action");
-            dashButton.OnPointerUp(pointer);
+            var sim = runner.Session.Sim;
+            var sweep = dash.Find("Cooldown").GetComponent<Image>();
+            var timer = dash.Find("Remaining").GetComponent<TMPro.TMP_Text>();
+            Assert.IsFalse(sweep.raycastTarget || timer.raycastTarget);
+            Assert.IsFalse(sim.Has(SkillIds.Swift));
+            int basicTicks = 0;
+            foreach (bool upgraded in new[] { false, true })
+            {
+                if (upgraded) Assert.IsTrue(runner.Session.Skills.Learn(SkillIds.Swift));
+                var pointer = new PointerEventData(EventSystem.current) { button = PointerEventData.InputButton.Left };
+                dashButton.OnPointerDown(pointer);
+                yield return WaitFor(() => sweep.enabled && timer.enabled, 2f, "Dash cooldown");
+                dashButton.OnPointerUp(pointer);
+                Assert.Greater(sim.DashCooldown, 0);
+                Assert.Greater(sweep.fillAmount, 0f);
+                StringAssert.IsMatch(@"^0\.[1-6]$", timer.text);
+                if (!upgraded) basicTicks = sim.DashCooldownDuration;
+                else Assert.Less(sim.DashCooldownDuration, basicTicks);
+                yield return WaitFor(() => !sweep.enabled && !timer.enabled, 2f, "Dash ready");
+                Assert.AreEqual(0, sim.DashCooldown);
+            }
 
             ui.Pause();
             ui.pause.settings.Press();
             ui.settings.dashButton.Press();
             ui.settings.back.Press();
             ui.Resume();
+            Assert.IsFalse(new SettingsStore(Root.Settings.Directory).Load().dashButton);
             yield return WaitFor(() => swipe.activeInHierarchy, 2f, "return to swipe dash");
             Assert.IsFalse(dashButton.isActiveAndEnabled);
         }
 
         [UnityTest]
-        public IEnumerator StartupTouchHintPulsesInTheCenterAndLeavesTheGesturePadsInteractive()
+        public IEnumerator StartupTouchHintPulsesAndLeavesTheDirectionsAndSwipeInteractive()
         {
             yield return Boot(SceneNames.Title);
             // Reset after reaching Title so the previous test's level cannot consume the one-time guide.
@@ -459,7 +632,7 @@ namespace Skp.Tests
             yield return StartLevel(0);
 
             var touch = Object.FindAnyObjectByType<LevelRunner>().ui.touch;
-            var move = (RectTransform)touch.buttons.transform.Find("Move Gesture");
+            var move = (RectTransform)touch.buttons.transform.Find("Right");
             var dash = (RectTransform)touch.buttons.transform.Find("Dash Gesture");
             var note = touch.buttons.transform.Find("Gesture note").GetComponent<CanvasGroup>();
             var noteRect = (RectTransform)note.transform;
@@ -471,15 +644,14 @@ namespace Skp.Tests
             Assert.IsNull(move.Find("Guide"));
             Assert.IsNull(dash.Find("Guide"));
             yield return WaitFor(() => note.gameObject.activeInHierarchy, 2f, "the combined touch hint at startup");
-            Assert.AreEqual(Loc.Get("touch.gestureNote"), label.text);
+            Assert.AreEqual(Loc.Get("touch.dashButtonNote"), label.text);
             label.ForceMeshUpdate();
             Assert.IsFalse(label.isTextOverflowing);
 
             touch.Apply(new GameSettings { touch = TouchMode.On, leftHanded = true, dashButton = true });
-            Assert.AreEqual(Loc.Get("touch.gestureNote.leftHanded"), label.text);
-            touch.SetSkills(false, false, true);
             Assert.AreEqual(Loc.Get("touch.dashButtonNote.leftHanded"), label.text);
-            touch.SetSkills(false, false, false);
+            touch.Apply(new GameSettings { touch = TouchMode.On, leftHanded = true, dashButton = false });
+            Assert.AreEqual(Loc.Get("touch.gestureNote.leftHanded"), label.text);
             touch.Apply(Root.Settings.Data);
 
             yield return WaitFor(() => note.alpha < 0.9f, 2f, "the touch hint to pulse");
@@ -496,7 +668,7 @@ namespace Skp.Tests
                     position = RectTransformUtility.WorldToScreenPoint(raycaster.eventCamera, pad.TransformPoint(pad.rect.center)),
                 };
                 EventSystem.current.RaycastAll(pointer, hits);
-                Assert.AreSame(pad.gameObject, hits.FirstOrDefault().gameObject, pad.name + " still receives touch");
+                Assert.AreSame(pad.gameObject, ExecuteEvents.GetEventHandler<IPointerDownHandler>(hits.First().gameObject), pad.name + " still receives touch");
             }
 
             yield return StartLevel(1);
@@ -670,6 +842,14 @@ namespace Skp.Tests
             begin.Press(); // completes the typewriter
             Assert.IsTrue(ui.dialog.IsOpen);
             begin.Press(); // BEGIN
+            Assert.AreEqual(Speaker.RealmGuide, ui.dialog.CurrentLine.Who);
+            Assert.AreEqual("spirit", ui.dialog.CurrentLine.Illustration);
+            Assert.IsNotNull(ui.dialog.box.GetComponentInChildren<RectMask2D>());
+            ui.dialog.next.Press();
+            yield return Seconds(0.3f);
+            Assert.AreEqual(t0, sim.Tick, "play waits for the second guide page");
+            ui.dialog.next.Press();
+            Assert.IsTrue(new SaveService(_dir).Load().seenSpiritGuide);
             Assert.IsTrue(Root.Wipe.Busy, "circle wipe into the level");
             Assert.IsTrue(Root.Input.Blocked, "input blocked during the wipe");
             yield return WaitFor(() => ui.Playing && !UiGate.Blocked, 5, "play");
@@ -749,6 +929,18 @@ namespace Skp.Tests
 
                 dialog.CompleteLine();
                 dialog.next.Press();
+                if (index == 0 || index == 2)
+                {
+                    Assert.IsTrue(dialog.IsOpen);
+                    Assert.AreEqual(Speaker.RealmGuide, dialog.CurrentLine.Who);
+                    Assert.IsFalse(runner.ui.Playing);
+                    Assert.IsFalse(index == 0 ? _save.Data.seenSpiritGuide : _save.Data.seenInvertedGuide);
+                    dialog.next.Press();
+                    Assert.AreEqual(2, dialog.CurrentLine.StepNumber);
+                    Assert.IsFalse(runner.ui.Playing);
+                    dialog.next.Press();
+                    Assert.IsTrue(index == 0 ? _save.Data.seenSpiritGuide : _save.Data.seenInvertedGuide);
+                }
                 yield return WaitFor(() => runner.ui.Playing && !UiGate.Blocked, 5, "play after the intro");
                 Assert.IsFalse(dialog.IsOpen);
             }
@@ -936,7 +1128,7 @@ namespace Skp.Tests
             ui.hud.Show(runner.Session);
             Assert.AreEqual(Image.Type.Sliced, ui.hud.flameFill.type);
             Assert.AreEqual(0.5f, ui.hud.flameFill.rectTransform.anchorMax.x, 0.01f);
-            Assert.AreEqual("Capiz_Flame_Fill", ui.hud.flameFill.sprite.name);
+            Assert.AreEqual("GoldFill", ui.hud.flameFill.sprite.name);
             Assert.IsEmpty(ui.hud.flameBar.GetComponentsInChildren<TMPro.TMP_Text>(true));
             Assert.AreSame(ui.hud.score.font.material, ui.hud.score.fontSharedMaterial);
             Assert.AreEqual("Score 16777217", ui.hud.score.text);
@@ -965,15 +1157,15 @@ namespace Skp.Tests
 
             var chip = ui.hud.chips.First(c => c.active);
             chip.Set(0.5f, false, false);
-            Assert.AreEqual("Capiz_Skill", chip.border.sprite.name);
+            Assert.AreEqual(chip.skillId, chip.border.sprite.name);
             Color disabledFrame = chip.border.color;
             Assert.IsTrue(chip.cooldown.enabled);
             chip.Set(0f, true, true);
-            Assert.AreEqual("Capiz_Skill", chip.border.sprite.name);
+            Assert.AreEqual(chip.skillId, chip.border.sprite.name);
             Assert.AreNotEqual(disabledFrame, chip.border.color);
             Assert.IsFalse(chip.cooldown.enabled);
 
-            Assert.AreEqual("Capiz_Pause", ui.hud.pause.frame.sprite.name);
+            Assert.AreEqual("Pause", ui.hud.pause.frame.sprite.name);
             ui.hud.pause.Press();
             Assert.IsTrue(ui.Paused);
             var resume = ui.pause.resume;
@@ -1043,20 +1235,23 @@ namespace Skp.Tests
             var ui = Object.FindAnyObjectByType<LevelRunner>().ui;
             ui.touch.Apply(new GameSettings { touch = TouchMode.Off });
             Assert.IsFalse(ui.touch.buttons.activeSelf);
+            var normal = ui.touch.slots.ToDictionary(slot => slot.rect.name,
+                slot => (anchor: slot.rect.anchorMin, offset: slot.rect.anchoredPosition));
             ui.touch.Apply(new GameSettings { touch = TouchMode.Auto, leftHanded = true });
             var phone = InputSystem.AddDevice<Touchscreen>();
             try
             {
                 yield return null;
                 Assert.IsTrue(ui.touch.buttons.activeSelf);
-                var left = ui.touch.slots.First(slot => slot.rect.name == "Left");
-                var right = ui.touch.slots.First(slot => slot.rect.name == "Right");
-                Assert.Less(left.rect.anchoredPosition.x, right.rect.anchoredPosition.x);
+                Assert.IsTrue(ui.touch.buttons.transform.Find("Dash").gameObject.activeInHierarchy);
+                Assert.IsNull(ui.touch.buttons.transform.Find("Move Gesture"));
                 foreach (var slot in ui.touch.slots)
                 {
-                    Assert.AreEqual(1f - slot.anchor.x, slot.rect.anchorMin.x);
-                    var original = slot.rect == left.rect ? right : slot.rect == right.rect ? left : slot;
-                    Assert.AreEqual(-original.position.x, slot.rect.anchoredPosition.x);
+                    var source = slot.rect.name switch { "Left" => "Right", "Right" => "Left", _ => slot.rect.name };
+                    var original = normal[source];
+                    Assert.AreEqual(1f - original.anchor.x, slot.rect.anchorMin.x, slot.rect.name);
+                    Assert.AreEqual(-original.offset.x, slot.rect.anchoredPosition.x, slot.rect.name);
+                    Assert.AreEqual(original.offset.y, slot.rect.anchoredPosition.y, slot.rect.name);
                 }
                 ui.Pause();
                 yield return null;
@@ -1075,7 +1270,43 @@ namespace Skp.Tests
         }
 
         [UnityTest]
-        public IEnumerator SmokedCapiz_LoadsInEachAct()
+        public IEnumerator BlackGoldHud_HintFitsItsTextAndKeepsTheStarCentered()
+        {
+            yield return Boot(SceneNames.Title);
+            yield return StartLevel(0);
+            var ui = Object.FindAnyObjectByType<LevelRunner>().ui;
+            var toast = ui.toast;
+            var box = toast.box.rectTransform;
+            var star = (RectTransform)box.Find("HintStar");
+            void Check(string message)
+            {
+                toast.Show(message);
+                Canvas.ForceUpdateCanvases();
+                toast.label.ForceMeshUpdate();
+                Assert.AreEqual(box.rect.center.x, star.localPosition.x, 0.05f);
+                Assert.IsFalse(toast.label.isTextOverflowing);
+                Assert.GreaterOrEqual(box.rect.height, toast.label.preferredHeight + 15);
+                Assert.GreaterOrEqual(-box.anchoredPosition.y, ui.hud.LaneBottom);
+                var objective = ui.hud.objectiveBox;
+                Assert.GreaterOrEqual(-box.anchoredPosition.y, -objective.anchoredPosition.y + objective.rect.height,
+                    "the actual objective frame must clear the hint, including the star");
+            }
+            Check("Lantern lit");
+            var small = box.rect.size;
+            float starWidth = star.rect.width;
+            Check(Loc.Get("hint.dj"));
+            Assert.Greater(box.rect.width, small.x);
+            Assert.AreEqual(small.y, box.rect.height, 1);
+            Check(string.Join(" ", Enumerable.Repeat(Loc.Get("hint.dj"), 4)));
+            Assert.Greater(box.rect.height, small.y);
+            Assert.LessOrEqual(box.rect.width, 676.01f);
+            Assert.AreEqual(starWidth, star.rect.width, 0.05f);
+            Check("Lantern lit");
+            Assert.AreEqual(small, box.rect.size);
+        }
+
+        [UnityTest]
+        public IEnumerator BlackGoldHud_LoadsInEachAct()
         {
             yield return Boot(SceneNames.Title);
             _save.Data.skills = SkillIds.All;
@@ -1089,9 +1320,15 @@ namespace Skp.Tests
                 Assert.AreEqual("Score 0", hud.score.text);
                 Assert.AreEqual(-HudView.SkillsTop, hud.skillsColumn.anchoredPosition.y, 0.01f);
                 Assert.AreEqual(SkillIds.All.Length, hud.chips.Count(chip => chip.gameObject.activeSelf));
-                Assert.AreEqual("Capiz_Plaque", hud.objectiveBox.GetComponent<Image>().sprite.name);
-                Assert.AreEqual("Capiz_Skill", hud.chips[0].border.sprite.name);
-                Assert.AreEqual("Capiz_Flame_Track", hud.flameBar.Find("Back").GetComponent<Image>().sprite.name);
+                Assert.AreEqual("Objective", hud.objectiveBox.GetComponent<Image>().sprite.name);
+                Assert.AreEqual("Score", hud.score.transform.parent.Find("Score label ink").GetComponent<Image>().sprite.name);
+                foreach (var badge in hud.chips)
+                {
+                    Assert.AreEqual(badge.skillId, badge.border.sprite.name);
+                    Assert.AreEqual("BlackGoldHud", badge.border.sprite.texture.name);
+                    if (badge.cooldown != null) Assert.AreEqual("Blank", badge.cooldown.sprite.name);
+                }
+                Assert.AreEqual("FlameFrame", hud.flameBar.Find("Back").GetComponent<Image>().sprite.name);
                 Assert.IsEmpty(hud.flameBar.GetComponentsInChildren<TMPro.TMP_Text>(true));
             }
         }
@@ -1146,7 +1383,9 @@ namespace Skp.Tests
             Assert.AreEqual(4, runner.Session.Sim.Vitality, "Standard vitality");
             Assert.AreEqual(5, runner.Session.Sim.Lives, "Standard lives");
             Assert.IsTrue(runner.ui.dialog.IsOpen, "the level intro again");
-            yield return Dismiss(runner.ui.dialog);
+            runner.ui.dialog.CompleteLine();
+            runner.ui.dialog.next.Press();
+            Assert.IsFalse(runner.ui.dialog.IsOpen, "a retry skips the completed realm guide");
             yield return WaitFor(() => runner.ui.Playing && !UiGate.Blocked, 5, "play");
 
             runner.Session.Sim.Lives = 0;

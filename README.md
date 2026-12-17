@@ -28,7 +28,8 @@ Builds are local and ignored by Git. See the [build and editing handoff](docs/PR
 | Ward | F or J |
 | Veil | C or L, once learned |
 | Bolt | X or I, once learned |
-| Interact | E, S, Down, or Enter |
+| Drop through a platform | S, Down Arrow, or D-pad Down |
+| Interact | E or Enter |
 | Pause | Esc or P |
 | Confirm in menus | Enter, Space, or Z |
 

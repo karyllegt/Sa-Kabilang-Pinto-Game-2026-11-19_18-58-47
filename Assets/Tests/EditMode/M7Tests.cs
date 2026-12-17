@@ -230,7 +230,7 @@ namespace Skp.Tests
         {
             var expect = new Dictionary<string, (int vit, int lives, int boss)>
             {
-                ["story"] = (6, -1, 8), ["standard"] = (4, 5, 12), ["nightmare"] = (3, 3, 16), ["endless"] = (4, 3, 12),
+                ["story"] = (6, -1, 20), ["standard"] = (4, 5, 100), ["nightmare"] = (3, 3, 500), ["endless"] = (4, 3, 2500),
             };
             foreach (var kv in expect)
             {
@@ -317,6 +317,88 @@ namespace Skp.Tests
             Assert.IsFalse(DimensionRules.Active(e.Mask, s.Dimension), "it cannot follow into the Spirit world");
         }
 
+        static Enemy PlaceBat(PlayerWorld world, float x, float top)
+        {
+            var bat = new Enemy
+            {
+                Kind = EnemyKind.Manananggal, Size = new Vector2(20 * Px, 14 * Px),
+                Mask = Dim.Ordinary | Dim.Inverted, Hp = 2, Home = new Vector2(x, top)
+            };
+            bat.Position = bat.Home - Vector2.up * bat.Size.y;
+            world.Enemies.Add(bat);
+            return bat;
+        }
+
+        [TestCase(.85f)]
+        [TestCase(1f)]
+        [TestCase(1.5f)]
+        public void Manananggal_InvertedDiveReachesFarCornerAndRechargesIn50Ticks(float multiplier)
+        {
+            var w = new PlayerWorld(new Rect(0, -2, 32, 48));
+            w.Ledges.Add(new Rect(0, 21, 32, 1));
+            var bat = PlaceBat(w, 1, 2);
+            var sim = new PlayerSim(_t, _table.Get("standard"), w) { EnemySpeedMult = multiplier };
+            sim.Position = new Vector2(30, 21 - sim.Size.y);
+            sim.SetDimension(Dim.Inverted);
+            sim.Step(default);
+            Assert.AreEqual(FlightState.Dive, bat.Flight);
+            var before = bat.Position;
+            sim.Step(default);
+            Assert.AreEqual(2.5f * multiplier * 1.5f * Px, Vector2.Distance(before, bat.Position), .0001f);
+            for (int i = 0; i < 300 && bat.Flight == FlightState.Dive; i++) sim.Step(default);
+            Assert.AreEqual(FlightState.Back, bat.Flight);
+            Assert.Less(sim.Vitality, sim.MaxVitality, "a stationary player across the room was hit");
+            before = bat.Position;
+            sim.Step(default);
+            Assert.AreEqual(1.5f * 1.5f * Px, Vector2.Distance(before, bat.Position), .0001f);
+            for (int i = 0; i < 400 && bat.Flight == FlightState.Back; i++) sim.Step(default);
+            Assert.AreEqual(FlightState.Hover, bat.Flight);
+            for (int i = 0; i < 49; i++) sim.Step(default);
+            Assert.AreEqual(FlightState.Hover, bat.Flight);
+            sim.Step(default);
+            Assert.AreEqual(FlightState.Dive, bat.Flight);
+        }
+
+        [Test]
+        public void Manananggal_InvertedAggroIsLimitedToTheCurrentRoomAndRealm()
+        {
+            var w = new PlayerWorld(new Rect(0, -2, 32, 48));
+            var below = PlaceBat(w, 28, 21);
+            var above = PlaceBat(w, 1, 24);
+            var sim = new PlayerSim(_t, _table.Get("standard"), w);
+            sim.SetDimension(Dim.Inverted);
+            sim.Position = new Vector2(29, 20);
+            sim.Step(default);
+            Assert.AreEqual(FlightState.Dive, below.Flight);
+            Assert.AreEqual(FlightState.Hover, above.Flight);
+            sim.Position = new Vector2(29, 23);
+            sim.Step(default);
+            Assert.AreNotEqual(FlightState.Dive, below.Flight, "leaving the room cancels the attack");
+            Assert.AreEqual(FlightState.Dive, above.Flight);
+            sim.SetDimension(Dim.Ordinary);
+            sim.Step(default);
+            Assert.AreNotEqual(FlightState.Dive, above.Flight, "leaving the realm cancels long-range attacks");
+        }
+
+        [Test]
+        public void Manananggal_RealmChangeScalesRemainingCooldownAndHoverWithoutResetting()
+        {
+            var w = new PlayerWorld(new Rect(0, -2, 32, 48));
+            var bat = PlaceBat(w, 1, 8);
+            bat.Cool = 61;
+            var sim = new PlayerSim(_t, _table.Get("standard"), w);
+            sim.Position = new Vector2(29, 5);
+            sim.Step(default);
+            Assert.AreEqual(60, bat.Cool);
+            sim.SetDimension(Dim.Inverted);
+            sim.Step(default);
+            Assert.AreEqual(1 + Mathf.Sin(2.5f * .02f) * 55 * Px, bat.Position.x, .0001f);
+            for (int i = 0; i < 18; i++) sim.Step(default);
+            Assert.AreEqual(FlightState.Hover, bat.Flight);
+            sim.Step(default);
+            Assert.AreEqual(FlightState.Dive, bat.Flight);
+        }
+
         [Test]
         public void ActIII_Bells_WarnThenFall_Hurt_AndTheVeilBlocksThem()
         {
@@ -370,6 +452,35 @@ namespace Skp.Tests
             b.Step(new PlayerInputFrame { BoltPressed = true });
             for (int i = 0; i < 80; i++) b.Step(new PlayerInputFrame { MoveX = 1 });
             Assert.Greater(b.Position.x, 4f, "burnt: the way is open");
+        }
+
+        [Test]
+        public void Camera_ExitDoorClearsHudInEveryTower()
+        {
+            var go = new GameObject("Exit camera test");
+            try
+            {
+                var follow = go.AddComponent<CameraFollow>();
+                follow.cam = go.AddComponent<Camera>();
+                follow.cam.orthographic = true;
+                follow.cam.orthographicSize = 135 * Px;
+                var controller = go.AddComponent<PlayerController>();
+                controller.cameraFollow = follow;
+                for (int lv = -1; lv < 8; lv++)
+                {
+                    var s = lv < 0
+                        ? new LevelSession(LevelCatalog.Endless(0), new LevelRequest { Level = -1, Difficulty = "endless" },
+                            _t, _table, _curve, Save(SkillIds.All))
+                        : Session(lv, "standard", SkillIds.All);
+                    var door = s.World.Doors.Single(d => d.Kind == DoorKind.Exit).Rect;
+                    controller.Attach(s.Sim);
+                    follow.SnapTo(new Vector2(door.center.x, door.yMin + s.Sim.Size.y / 2), 1);
+                    float height = 2 * follow.cam.orthographicSize;
+                    Assert.Less(0.5f + (door.yMax - follow.Base.y) / height, 0.72f, $"Stage {lv+1} door top");
+                    Assert.Greater(0.5f + (door.yMin - follow.Base.y) / height, 0.3f, $"Stage {lv+1} floor");
+                }
+            }
+            finally { Object.DestroyImmediate(go); }
         }
 
         // ------------------------------------------------------------ the Bellkeeper
@@ -426,14 +537,109 @@ namespace Skp.Tests
         }
 
         [Test]
-        public void Bellkeeper_ParryStuns_WardAndBoltHurtOnlyWhileStunned_BarToZero_LastDoor_Cleared()
+        public void Bellkeeper_WardAtPrompt_ParriesOnce()
+        {
+            var s = BossFight();
+            s.Sim.Invulnerable = 3000;
+            RunTo(s, BossState.Toll);
+            s.Sim.Step(default);
+            s.Sim.Step(new PlayerInputFrame { WardPressed = true });
+            Assert.AreEqual(BossState.Stun, s.Boss.State);
+            for (int i = 0; i < 30; i++) s.Sim.Step(default);
+            Assert.AreEqual(s.Boss.MaxHp - Bellkeeper.ParryDamage, s.Boss.Hp);
+        }
+
+        [Test]
+        public void Bellkeeper_FloorShotsStayHorizontalAndMissHoveringBoss()
+        {
+            var s = BossFight("standard", SkillIds.Bolt);
+            RunTo(s, BossState.Idle);
+            var sim = s.Sim;
+            sim.Step(new PlayerInputFrame { DropPressed = true });
+            Assert.IsTrue(sim.Grounded, "arena floor stays solid");
+            sim.Step(new PlayerInputFrame { BoltPressed = true });
+            Assert.AreEqual(0f, sim.Bolts.Single().Velocity.y);
+            Assert.Greater(sim.Bolts.Single().Velocity.x, 0);
+            for (int i = 0; i < 60; i++) sim.Step(default);
+            Assert.AreEqual(s.Boss.MaxHp, s.Boss.Hp);
+
+            var upgraded = BossFight("standard", SkillIds.All);
+            RunTo(upgraded, BossState.Idle);
+            upgraded.Sim.Position.x = upgraded.Boss.X + 3;
+            upgraded.Sim.Facing = -1;
+            upgraded.Sim.Step(new PlayerInputFrame { BoltPressed = true });
+            var bolts = upgraded.Sim.Bolts;
+            Assert.AreEqual(3, bolts.Count);
+            Assert.IsTrue(bolts.All(b => b.Velocity.x < 0));
+            Assert.AreEqual(0f, bolts[1].Velocity.y);
+            Assert.AreEqual(-bolts[0].Velocity.y, bolts[2].Velocity.y);
+        }
+
+        [Test]
+        public void Bellkeeper_HigherDifficultiesShortenWaveBellAndCycleIntervals()
+        {
+            int lastWave = int.MaxValue, lastBell = int.MaxValue, lastCycle = int.MaxValue;
+            foreach (var diff in new[] { "story", "standard", "nightmare" })
+            {
+                var s = BossFight(diff);
+                var boss = s.Boss;
+                s.Sim.Invulnerable = 3000;
+                var waves = new List<int>();
+                var bells = new List<int>();
+                boss.ShockwaveLaunched += () => waves.Add(boss.T);
+                RunTo(s, BossState.Idle);
+                int elapsed = 0;
+                while (boss.State != BossState.Toll && elapsed++ < 2000)
+                {
+                    int pending = boss.Marks.Count;
+                    s.Sim.Step(default);
+                    if (boss.Marks.Count < pending) bells.Add(boss.T);
+                }
+                Assert.AreEqual(BossState.Toll, boss.State);
+                Assert.AreEqual(2, waves.Count);
+                Assert.AreEqual(5, bells.Count);
+                Assert.Less(waves[1] - waves[0], lastWave, diff);
+                Assert.Less(bells[1] - bells[0], lastBell, diff);
+                Assert.Less(elapsed, lastCycle, diff);
+                lastWave = waves[1] - waves[0];
+                lastBell = bells[1] - bells[0];
+                lastCycle = elapsed;
+            }
+        }
+
+        [Test]
+        public void Bellkeeper_CanWinFromLanternWithNormalInputs()
+        {
+            foreach (var diff in new[] { "story", "standard", "nightmare" })
+            {
+                var s = BossFight(diff, SkillIds.All);
+                var sim = s.Sim;
+                var boss = s.Boss;
+                // Allow enough cycles even if only the four-point parries connect.
+                int limit = (boss.MaxHp / Bellkeeper.ParryDamage + 4) * 1000;
+                for (int i = 0; i < limit && !boss.ExitDoor.HasValue && sim.Life != PlayerLife.GameOver; i++)
+                {
+                    sim.Step(new PlayerInputFrame
+                    {
+                        BoltPressed = boss.State == BossState.Stun && sim.BoltCooldown == 0 && sim.Flame >= s.SkillTuning.tripleBoltFlameCost,
+                        VeilPressed = boss.State == BossState.Wave && boss.T == 25,
+                        WardPressed = (boss.State == BossState.Toll && boss.TollTicks == 58) ||
+                                      (boss.State == BossState.Stun && sim.WardCooldown == 0)
+                    });
+                }
+                Assert.IsTrue(boss.ExitDoor.HasValue, $"{diff} boss has {boss.Hp} HP left");
+            }
+        }
+
+        [Test]
+        public void Bellkeeper_DirectBolt_ParryStuns_WardAndBoltFinishFight_LastDoor_Cleared()
         {
             var s = BossFight("story", SkillIds.Bolt);
             var sim = s.Sim;
             var boss = s.Boss;
             sim.Invulnerable = 1000000;
             sim.Flame = 100;
-            // a bolt outside the stun does nothing
+            // Direct hits should take health even before a parry.
             RunTo(s, BossState.Idle);
             sim.Position = new Vector2(boss.X - 2.5f, boss.FloorY);
             sim.Facing = 1;
@@ -441,7 +647,7 @@ namespace Skp.Tests
             int hp = boss.Hp;
             sim.Step(new PlayerInputFrame { BoltPressed = true });
             for (int i = 0; i < 20; i++) { sim.Position = new Vector2(boss.X - 2.5f, boss.Core.y - sim.Size.y / 2); sim.Velocity = Vector2.zero; sim.Step(default); }
-            Assert.AreEqual(hp, boss.Hp, "a bolt does nothing unless it is stunned");
+            Assert.AreEqual(hp - 1, boss.Hp, "a direct bolt damages the hovering boss");
 
             int parries = 0, guard = 0;
             boss.Parried += () => parries++;

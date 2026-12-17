@@ -12,7 +12,7 @@ namespace Skp.UI
     public class Toast : MonoBehaviour
     {
         public const float DefaultSeconds = 2.5f;
-        public const float LaneTop = 132f;
+        public const float LaneTop = 98f;
 
         public Image box;
         public TextMeshProUGUI label;
@@ -20,11 +20,45 @@ namespace Skp.UI
         float _until;
         float _maxWidth = 640f;
 
+        public void UseBanner(Sprite left, Sprite star, Sprite right)
+        {
+            box.enabled = false;
+            box.transform.Find("BrassInlay")?.gameObject.SetActive(false);
+            var layout = box.GetComponent<HorizontalLayoutGroup>();
+            layout.padding = new RectOffset(18, 18, 12, 4);
+            layout.childAlignment = TextAnchor.MiddleCenter;
+            label.alignment = TextAlignmentOptions.Center;
+            label.textWrappingMode = TextWrappingModes.Normal;
+
+            // Keep the star centered at its original proportions. Only the plain rails
+            // stretch sideways, while the sliced sides expand vertically for wrapped hints.
+            const float density = 4.5f;
+            float half = star.rect.width / (2 * density);
+            Piece(left, 0, 0.5f, 0, -half);
+            Piece(right, 0.5f, 1, half, 0);
+            Piece(star, 0.5f, 0.5f, -half, half);
+            label.transform.SetAsLastSibling();
+
+            void Piece(Sprite sprite, float from, float to, float start, float end)
+            {
+                var image = UiKit.Picture(box.transform, sprite.name, sprite, Vector2.zero);
+                image.GetComponent<LayoutElement>().ignoreLayout = true;
+                image.type = Image.Type.Sliced;
+                image.preserveAspect = false;
+                image.pixelsPerUnitMultiplier = density;
+                var rect = image.rectTransform;
+                rect.anchorMin = new Vector2(from, 0);
+                rect.anchorMax = new Vector2(to, 1);
+                rect.offsetMin = new Vector2(start, 0);
+                rect.offsetMax = new Vector2(end, 0);
+            }
+        }
+
         /// <summary>Moves the lane (top edge, from the top of the HUD) and caps the width (the HUD narrows it while skill chips show).</summary>
         public void SetLane(float top, float maxWidth)
         {
             top = Mathf.Max(LaneTop, top);
-            maxWidth = Mathf.Min(640f, maxWidth - 36f);
+            maxWidth = Mathf.Clamp(maxWidth - 36f, 1, 640f);
             var rt = box.rectTransform;
             if (!Mathf.Approximately(rt.anchoredPosition.y, -top)) rt.anchoredPosition = new Vector2(0, -top);
             if (Mathf.Approximately(maxWidth, _maxWidth)) return;
@@ -35,7 +69,9 @@ namespace Skp.UI
         void Wrap()
         {
             var le = label.GetComponent<LayoutElement>();
-            le.preferredWidth = label.GetPreferredValues(label.text).x > _maxWidth ? _maxWidth : -1;
+            float natural = Mathf.Ceil(label.GetPreferredValues(label.text).x);
+            le.preferredWidth = Mathf.Min(natural, _maxWidth);
+            le.preferredHeight = Mathf.Ceil(label.GetPreferredValues(label.text, le.preferredWidth, 0).y);
         }
         public string Current => box != null && box.gameObject.activeSelf ? label.text : null;
         public bool Visible => box != null && box.gameObject.activeSelf;
