@@ -16,4 +16,4 @@ Google may process information when you use Google Play to find, install, or upd
 
 ## Contact
 
-Contact Pangkat Parol about this policy through the [Sa Kabilang Pinto support page](https://github.com/karyllegt/Sa-Kabilang-Pinto-Game-2026-11-19_18-58-47/issues). The issue tracker is public. Please leave personal information out of your message.
+For privacy questions or game support, contact Pangkat Parol at [karyllegt@gmail.com](mailto:karyllegt@gmail.com). Please avoid sending sensitive personal information. A parent or guardian may contact us on behalf of a child.
