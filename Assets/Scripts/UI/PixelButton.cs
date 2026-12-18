@@ -109,6 +109,12 @@ namespace Skp.UI
             if (_lanternTheme != null) Refresh();
         }
 
+        internal void ClearInteractionVisual()
+        {
+            _pressed = false;
+            SetHighlighted(false);
+        }
+
         void Refresh()
         {
             if (refreshNormal != null)
@@ -156,6 +162,7 @@ namespace Skp.UI
         public void OnPointerDown(PointerEventData e)
         {
             if (!_interactable || e.button != PointerEventData.InputButton.Left) return;
+            GetComponentInParent<PauseScreen>()?.SelectPicker(this);
             _pressed = true;
             Refresh();
         }
@@ -176,6 +183,8 @@ namespace Skp.UI
 
         public void OnSelect(BaseEventData e)
         {
+            var pause = GetComponentInParent<PauseScreen>();
+            if (pause != null) { pause.SelectPicker(this); return; }
             if (titleArtwork != null) titleArtwork.controller.Select(this);
             else SetHighlighted(true);
         }

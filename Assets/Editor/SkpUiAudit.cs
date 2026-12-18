@@ -51,6 +51,53 @@ public static class SkpUiAudit
     public static void RunSmoothBatch()
         => RunSmoothBatch(false);
 
+    public static void RunReleaseFiveScreens()
+    {
+        var output = Environment.GetEnvironmentVariable("SKP_UI_FIX_OUTPUT");
+        if (string.IsNullOrEmpty(output)) throw new InvalidOperationException("Set SKP_UI_FIX_OUTPUT.");
+        var report = new Report();
+        var save = new SaveService(ActIReview.NewSaveDirectory());
+        var resolutions = new[] {
+            new Res("2408x1080", 2408, 1080, 400, new Rect(0, 0, 1, 1)),
+            new Res("1920x1080", 1920, 1080, 350, new Rect(0, 0, 1, 1)),
+            Resolutions.First(r => r.Name == "800x480"),
+            Resolutions.First(r => r.Name == "2340x1080_notch")
+        };
+        try
+        {
+            foreach (var res in resolutions)
+            foreach (var original in States().Where(s => s.Name == "06_credits" || s.Name == "14_pause"))
+            {
+                EditorSceneManager.OpenScene($"Assets/Scenes/{original.Scene}.unity", OpenSceneMode.Single);
+                var context = new Ctx { Res = res, Save = save, Cam = Camera.main,
+                    Title = UnityEngine.Object.FindAnyObjectByType<TitleFlow>() };
+                var state = original;
+                if (state.Name == "14_pause") state.Setup = c => {
+                    LevelState(c, 3, true); c.Ui.pause.Open();
+                    var pointer = new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current);
+                    foreach (var row in new[] { c.Ui.pause.resume, c.Ui.pause.settings, c.Ui.pause.toLantern })
+                        row.OnPointerDown(pointer);
+                    c.Ui.pause.toLantern.OnPointerUp(pointer);
+                    if (new[] { c.Ui.pause.resume, c.Ui.pause.settings, c.Ui.pause.toLantern,
+                        c.Ui.pause.restart, c.Ui.pause.quit }.Count(b => b.frame.color.a > 0f) != 1)
+                        throw new InvalidOperationException("Pause pickers accumulated.");
+                };
+                var art = AssetDatabase.LoadAssetAtPath<CampaignArt>(CampaignArt.AssetPath).ui;
+                art.Activate();
+                try { UnityEngine.Object.DestroyImmediate(Capture(context, state, report, true, output, art, 3)); }
+                finally { art.Deactivate(); }
+            }
+            ReportCapture(Path.Combine(output, "audit.txt"), report);
+            Debug.Log($"[Release 5 screens] {report.Shots.Count} screenshots, {report.Problems.Count} findings.");
+        }
+        finally
+        {
+            SafeAreaFitter.Simulated = null;
+            SafeAreaFitter.SimulatedDpi = null;
+            SafeAreaFitter.SimulatedScreenHeight = null;
+        }
+    }
+
     [MenuItem("Sa Kabilang Pinto/Smooth Art/Campaign/Capture Before and After")]
     static void CaptureCampaignMenu()
     {

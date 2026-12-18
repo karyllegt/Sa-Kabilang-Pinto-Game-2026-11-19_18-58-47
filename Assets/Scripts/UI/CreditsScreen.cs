@@ -7,6 +7,22 @@ namespace Skp.UI
     public class CreditsScreen : UiScreen
     {
         public PixelButton back;
+        PixelButton _privacy;
+
+        public override void Open()
+        {
+            if (_privacy == null)
+            {
+                _privacy = UiKit.Button(transform, "Privacy policy", "Privacy Policy",
+                    new Vector2(180, UiKit.MinTarget), 22);
+                var anchor = Vector2.one;
+                UiKit.Place((RectTransform)_privacy.transform, anchor, anchor,
+                    new Vector2(-24, -24), new Vector2(180, UiKit.MinTarget));
+                _privacy.Clicked += () => Application.OpenURL(
+                    "https://github.com/karyllegt/Sa-Kabilang-Pinto-Game-2026-11-19_18-58-47/blob/main/docs/privacy-policy.md");
+            }
+            base.Open();
+        }
 
         public static CreditsScreen Build(Transform parent)
         {

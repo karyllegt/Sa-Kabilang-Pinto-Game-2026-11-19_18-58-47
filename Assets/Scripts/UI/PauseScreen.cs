@@ -6,6 +6,31 @@ namespace Skp.UI
     public class PauseScreen : UiScreen
     {
         public PixelButton resume, settings, toLantern, restart, quit;
+
+        public override void Open()
+        {
+            ClearPickers();
+            base.Open();
+            SelectPicker(resume);
+        }
+
+        void ClearPickers()
+        {
+            foreach (var item in new[] { resume, settings, toLantern, restart, quit })
+                if (item != null) item.ClearInteractionVisual();
+        }
+
+        internal void SelectPicker(PixelButton selected)
+        {
+            if (selected == null || (selected != resume && selected != settings &&
+                selected != toLantern && selected != restart && selected != quit)) return;
+            // Touch cancellation can leave a previous row pressed without a pointer-up event.
+            // The pause menu has one picker, including after reopening a nested screen.
+            foreach (var item in new[] { resume, settings, toLantern, restart, quit })
+                if (item != null && item != selected) item.ClearInteractionVisual();
+            selected.SetHighlighted(true);
+        }
+
         public static PauseScreen Build(Transform parent)
         {
             var th = UiKit.Theme;

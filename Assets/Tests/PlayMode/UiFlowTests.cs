@@ -1183,6 +1183,21 @@ namespace Skp.Tests
             Assert.AreEqual(1f, resume.frame.color.a);
             resume.OnPointerUp(pointer);
             Assert.AreEqual(Color.white, resume.frame.color);
+            var pauseRows = new[] { resume, settings, ui.pause.toLantern, ui.pause.restart, ui.pause.quit };
+            // A cancelled touch may never send pointer-up. Selecting another row must still
+            // remove the old picker, rather than accumulating orange backgrounds on mobile.
+            foreach (var row in pauseRows)
+            {
+                ExecuteEvents.Execute(row.gameObject, pointer, ExecuteEvents.pointerDownHandler);
+                Assert.AreEqual(1, pauseRows.Count(b => b.frame.color.a > 0f), "one picker after touch on " + row.name);
+                Assert.AreEqual(1, pauseRows.Count(b => b.Highlighted), "one selected row");
+            }
+            EventSystem.current.SetSelectedGameObject(settings.gameObject);
+            Assert.AreEqual(1, pauseRows.Count(b => b.frame.color.a > 0f), "keyboard selection clears a cancelled touch");
+            ui.pause.Close();
+            ui.pause.Open();
+            Assert.AreEqual(1, pauseRows.Count(b => b.frame.color.a > 0f), "reopening resets the picker");
+            Assert.AreEqual(Color.white, resume.frame.color);
             resume.Interactable = false;
             Assert.AreEqual(Color.clear, resume.frame.color);
             Assert.Less(resume.GetComponent<CanvasGroup>().alpha, 1f);
