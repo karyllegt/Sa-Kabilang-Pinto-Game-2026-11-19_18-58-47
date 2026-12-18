@@ -120,43 +120,10 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'PANGKAT PAROL / CSEL
-
-    Karylle G. Torres: direction and programming
-
-    Mary Rose G. Balcarse: art, UI and audio
-
-    Ronn Lester T. Esquierda: levels, narrative and QA
-
-
-    Art: project originals, recovered and AI-assisted art.
-
-    Press Start 2P / CodeMan38 / SIL OFL 1.1.
-
-    Foley: Kenney (kenney.nl), CC0.
-
-    Fire: AntumDeluge; water: Peludo, CC0 (OpenGameArt).
-
-    Church Bell: Ulrich Metzner; cut/fades: qubodup.
-
-    CC BY-SA 3.0 / creativecommons.org/licenses/by-sa/3.0/
-
-    Music: Kevin MacLeod (incompetech.com):
-
-    Ghost Story; Darkest Child; Ossuary 6 - Air;
-
-    The House of Leaves; Evening Fall (Harp).
-
-    Creative Commons Attribution 4.0:
-
-    creativecommons.org/licenses/by/4.0/
-
-    Audio edits: conversion, loop crossfades, in-game mix.
-
-    Full sources and licences: AUDIO_SOURCES.md.'
+  m_text: "PANGKAT PAROL / CSEL\nAn original game conceived and developed by Pangkat Parol.\nKarylle G. Torres: direction and programming\nMary Rose G. Balcarse: art, UI and audio\nRonn Lester T. Esquierda: levels, narrative and QA\n\nMusic\nMystery Mystical Harry Potter - HitsLab\nCronofobia - Composiia\nBoth tracks: Pixabay Content License.\nShadow Chase - Pangkat Parol\n\nSound and font credits\nFoley: Kenney. Fire: AntumDeluge. Water: Peludo.\nNight crickets: Wolfgang_. These recordings: CC0.\nChurch Bell: Ulrich Metzner. Edit: qubodup.\nChurch Bell: CC BY-SA 3.0.\nPress Start 2P: CodeMan38. Alegreya: Juan Pablo del Peral.\nBoth fonts: SIL Open Font License 1.1.\nFull audio sources and licences: AUDIO_SOURCES.md."
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 7f135bff4d565e8438fd1c6901985ce6, type: 2}
-  m_sharedMaterial: {fileID: -7316801695354276329, guid: 7f135bff4d565e8438fd1c6901985ce6, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 8fb66628d6697fd468b1cdd7fe75aafc, type: 2}
+  m_sharedMaterial: {fileID: -3156080246510216024, guid: 8fb66628d6697fd468b1cdd7fe75aafc, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -314,8 +281,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: CREDITS
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 7f135bff4d565e8438fd1c6901985ce6, type: 2}
-  m_sharedMaterial: {fileID: -7316801695354276329, guid: 7f135bff4d565e8438fd1c6901985ce6, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 8fb66628d6697fd468b1cdd7fe75aafc, type: 2}
+  m_sharedMaterial: {fileID: -3156080246510216024, guid: 8fb66628d6697fd468b1cdd7fe75aafc, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -1083,8 +1050,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: BACK
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 7f135bff4d565e8438fd1c6901985ce6, type: 2}
-  m_sharedMaterial: {fileID: -7316801695354276329, guid: 7f135bff4d565e8438fd1c6901985ce6, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 8fb66628d6697fd468b1cdd7fe75aafc, type: 2}
+  m_sharedMaterial: {fileID: -3156080246510216024, guid: 8fb66628d6697fd468b1cdd7fe75aafc, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -2886,10 +2853,10 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Art: original, recovered, AI-assisted.\nPress Start 2P: CodeMan38 (OFL 1.1).\nFoley: Kenney (kenney.nl), CC0.\nFire: AntumDeluge. Water: Peludo.\nOpenGameArt (CC0).\nBell: Ulrich Metzner. Edit: qubodup."
+  m_text: "An original game by Pangkat Parol.\nFoley: Kenney. Fire: AntumDeluge.\nWater: Peludo. Crickets: Wolfgang_.\nThese recordings: CC0.\nChurch Bell: Ulrich Metzner.\nBell edit: qubodup."
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 8fb66628d6697fd468b1cdd7fe75aafc, type: 2}
+  m_sharedMaterial: {fileID: -3156080246510216024, guid: 8fb66628d6697fd468b1cdd7fe75aafc, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -3007,10 +2974,10 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Music: Kevin MacLeod (incompetech.com):\nGhost Story; Darkest Child; Ossuary 6 - Air; The House of Leaves; Evening Fall (Harp).\nAudio edits: conversion, loop crossfades, in-game mix."
+  m_text: "Mystery Mystical Harry Potter\nHitsLab | Menus, Acts I and II\nCronofobia | Composiia | Act III\nPixabay Content License (both)\nShadow Chase | Pangkat Parol"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 8fb66628d6697fd468b1cdd7fe75aafc, type: 2}
+  m_sharedMaterial: {fileID: -3156080246510216024, guid: 8fb66628d6697fd468b1cdd7fe75aafc, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -3128,10 +3095,10 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "CC BY-SA 3.0 / creativecommons.org/licenses/by-sa/3.0/"
+  m_text: "Church Bell: CC BY-SA 3.0"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 8fb66628d6697fd468b1cdd7fe75aafc, type: 2}
+  m_sharedMaterial: {fileID: -3156080246510216024, guid: 8fb66628d6697fd468b1cdd7fe75aafc, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -3249,10 +3216,10 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "CC BY 4.0 / creativecommons.org/licenses/by/4.0/"
+  m_text: "Fonts: SIL Open Font License 1.1"
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 8fb66628d6697fd468b1cdd7fe75aafc, type: 2}
+  m_sharedMaterial: {fileID: -3156080246510216024, guid: 8fb66628d6697fd468b1cdd7fe75aafc, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -3372,8 +3339,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: "Full sources and licences: AUDIO_SOURCES.md."
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 8fb66628d6697fd468b1cdd7fe75aafc, type: 2}
+  m_sharedMaterial: {fileID: -3156080246510216024, guid: 8fb66628d6697fd468b1cdd7fe75aafc, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []

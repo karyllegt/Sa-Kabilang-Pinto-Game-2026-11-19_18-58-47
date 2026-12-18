@@ -205,32 +205,7 @@ MonoBehaviour:
   - key: credits.title
     text: CREDITS
   - key: credits.body
-    text: 'PANGKAT PAROL / CSEL
-
-      Karylle G. Torres: direction and programming
-
-      Mary Rose G. Balcarse: art, UI and audio
-
-      Ronn Lester T. Esquierda: levels, narrative and QA
-
-
-      Art: project originals, recovered and AI-assisted art.
-
-      Press Start 2P / CodeMan38 / SIL OFL 1.1.
-
-      Foley: Kenney (kenney.nl), CC0.
-
-      Fire: AntumDeluge; water: Peludo, CC0 (OpenGameArt).
-
-      Church Bell: Ulrich Metzner; cut/fades: qubodup.
-
-      CC BY-SA 3.0 / creativecommons.org/licenses/by-sa/3.0/
-
-      Music and feedback cues were composed and synthesized for this game.
-
-      Music tracks: Bell Hop, Lantern Run and Shadow Chase.
-
-      Full sources and licences: AUDIO_SOURCES.md.'
+    text: "PANGKAT PAROL / CSEL\nAn original game conceived and developed by Pangkat Parol.\nKarylle G. Torres: direction and programming\nMary Rose G. Balcarse: art, UI and audio\nRonn Lester T. Esquierda: levels, narrative and QA\n\nMusic\nMystery Mystical Harry Potter - HitsLab\nCronofobia - Composiia\nBoth tracks: Pixabay Content License.\nShadow Chase - Pangkat Parol\n\nSound and font credits\nFoley: Kenney. Fire: AntumDeluge. Water: Peludo.\nNight crickets: Wolfgang_. These recordings: CC0.\nChurch Bell: Ulrich Metzner. Edit: qubodup.\nChurch Bell: CC BY-SA 3.0.\nPress Start 2P: CodeMan38. Alegreya: Juan Pablo del Peral.\nBoth fonts: SIL Open Font License 1.1.\nFull audio sources and licences: AUDIO_SOURCES.md."
   - key: map.talk
     text: TALK
   - key: map.enter

@@ -6,12 +6,11 @@ namespace Skp.UI
     [ExecuteAlways]
     public class TitleScreen : UiScreen
     {
-        const float WidePhoneAspect = 13f / 6f;
         const float TapTargetDp = 48f;
         const float ReferenceDpi = 160f;
 
-        MenuRect[] _menuRows, _rowArt, _separators;
-        MenuRect _logo, _topDivider, _bottomDivider;
+        MenuRect[] _menuRows, _rowArt;
+        float _topDividerBottom, _bottomDividerTop;
 
         readonly struct MenuRect
         {
@@ -53,9 +52,7 @@ namespace Skp.UI
             var bounds = ((RectTransform)transform).rect;
             if (bounds.width <= 0 || bounds.height <= 0) return;
             float height = Mathf.Min(bounds.height, bounds.width * referenceSize.y / referenceSize.x);
-            // On unusually wide displays give the logo and rows room to breathe inside the safe area.
-            float extraWidth = Mathf.Max(0, bounds.width - height * WidePhoneAspect);
-            float width = height * referenceSize.x / referenceSize.y + extraWidth * 0.42f;
+            float width = height * referenceSize.x / referenceSize.y;
             stage.sizeDelta = new Vector2(width, height);
             if (Application.isPlaying || SafeAreaFitter.SimulatedDpi.HasValue)
                 FitTapRows(height / bounds.height);
@@ -68,17 +65,13 @@ namespace Skp.UI
                 var buttons = Rows;
                 _menuRows = new MenuRect[buttons.Length];
                 _rowArt = new MenuRect[buttons.Length];
-                _separators = new MenuRect[buttons.Length - 1];
                 for (int i = 0; i < buttons.Length; i++)
                 {
                     _menuRows[i] = new MenuRect((RectTransform)buttons[i].transform);
                     _rowArt[i] = new MenuRect(buttons[i].titleArtwork.image.rectTransform);
-                    if (i < _separators.Length)
-                        _separators[i] = new MenuRect((RectTransform)stage.Find($"Menu_Separator_{i + 1}"));
                 }
-                _logo = new MenuRect((RectTransform)stage.Find("Title_Logo"));
-                _topDivider = new MenuRect((RectTransform)stage.Find("Divider_Top"));
-                _bottomDivider = new MenuRect((RectTransform)stage.Find("Divider_Bottom"));
+                _topDividerBottom = ((RectTransform)stage.Find("Divider_Top")).anchorMin.y;
+                _bottomDividerTop = ((RectTransform)stage.Find("Divider_Bottom")).anchorMax.y;
             }
 
             float dpi = SafeAreaFitter.SimulatedDpi ?? DeviceScreen.dpi;
@@ -86,34 +79,22 @@ namespace Skp.UI
             float stagePixels = screenHeight * SafeAreaFitter.NormalizedSafeArea().height * stageHeightFraction;
             if (stagePixels <= 0) return;
             float desired = TapTargetDp * (dpi > 0 ? dpi : ReferenceDpi) / ReferenceDpi / stagePixels;
-            float authoredHeight = _menuRows[0].Height;
-            float authoredPitch = _menuRows[0].Center - _menuRows[1].Center;
-            int count = _menuRows.Length;
-            // Reserve room for the logo and a small gutter between adjacent hit areas.
             const float gutter = 0.002f;
-            float hitHeight = Mathf.Clamp(desired, authoredHeight, 0.82f / count - gutter);
-            float pitch = Mathf.Max(authoredPitch, hitHeight + gutter);
-            float last = Mathf.Max(_menuRows[count - 1].Center - (count - 1) * (pitch - authoredPitch) * 0.5f,
-                hitHeight * 0.5f + 0.018f);
-            float first = last + (count - 1) * pitch;
-
-            for (int i = 0; i < count; i++)
+            for (int i = 0; i < _menuRows.Length; i++)
             {
-                float center = first - i * pitch;
-                _menuRows[i].CenterAt(center, hitHeight);
-                _rowArt[i].CenterAt(_rowArt[i].Center, _rowArt[i].Height * authoredHeight / hitHeight);
-                if (i < _separators.Length)
-                    _separators[i].CenterAt(center - pitch * 0.5f, _separators[i].Height);
+                var row = _menuRows[i];
+                float upper = i == 0 ? _topDividerBottom : (_menuRows[i - 1].Center + row.Center) * 0.5f;
+                float lower = i == _menuRows.Length - 1
+                    ? _bottomDividerTop : (row.Center + _menuRows[i + 1].Center) * 0.5f;
+                float available = 2f * Mathf.Min(upper - row.Center, row.Center - lower) - gutter;
+                float hitHeight = Mathf.Clamp(desired, row.Height, Mathf.Max(row.Height, available));
+                row.CenterAt(row.Center, hitHeight);
+
+                // Keep the artwork in the same place when its parent hit area grows.
+                float scale = row.Height / hitHeight;
+                var art = _rowArt[i];
+                art.Place(0.5f + (art.Bottom - 0.5f) * scale, 0.5f + (art.Top - 0.5f) * scale);
             }
-
-            float headerRoom = Mathf.Clamp01((1f - first - hitHeight * 0.5f - 0.012f) /
-                (1f - _topDivider.Bottom));
-            _logo.Place(1f - (1f - _logo.Bottom) * headerRoom, 1f - (1f - _logo.Top) * headerRoom);
-            _topDivider.Place(1f - (1f - _topDivider.Bottom) * headerRoom,
-                1f - (1f - _topDivider.Top) * headerRoom);
-
-            float footerRoom = Mathf.Clamp01((last - hitHeight * 0.5f - gutter) / _bottomDivider.Top);
-            _bottomDivider.Place(_bottomDivider.Bottom * footerRoom, _bottomDivider.Top * footerRoom);
         }
 
         public void Bind(bool canContinue)

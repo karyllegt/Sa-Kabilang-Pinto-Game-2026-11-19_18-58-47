@@ -2,7 +2,9 @@
 
 ## Active soundtrack and feedback
 
-The music and feedback cues are original synthesized audio. The title, map and ending use **Bell Hop**. The campaign and Endless stages use **Lantern Run**. The Bellkeeper encounter uses **Shadow Chase**. The current arrangements use softer mallets, fewer drum hits and more rests in the melody. Music streams as stereo Vorbis. Menu, transition, pickup, discovery and outcome cues use the mono clips in `Assets/Audio/Upbeat/Sfx`. `SkpPresentationUpgrade.ApplyRecordedAudio` assigns the current clips and cue levels. Music and outdoor ambience mute during an audible effect. The background stays silent through overlapping effects and short gaps, then fades back in over 0.3 seconds. The Music and Sound Effects settings remain independent.
+The Bellkeeper encounter uses the original synthesized track **Shadow Chase**. Music streams as stereo Vorbis. Menu, transition, pickup, discovery and outcome cues use the mono clips in `Assets/Audio/Upbeat/Sfx`. Music and outdoor ambience mute during an audible effect. The background stays silent through overlapping effects and short gaps, then fades back in over 0.3 seconds. The Music and Sound Effects settings remain independent.
+
+The title, selection screens, map, ending, and Acts I and II use [Mystery Mystical Harry Potter by HitsLab](https://pixabay.com/music/suspense-mystery-mystical-harry-potter-488725/). Act III uses [Cronofobia by Composiia](https://pixabay.com/music/ambient-cronofobia-177054/). Both recordings are published under the Pixabay Content License. The runtime clips in `Assets/Audio/Music/Loops` are stereo conversions with a crossfaded loop join prepared by `RecordedMusicLoop`.
 
 ## Recorded foley
 

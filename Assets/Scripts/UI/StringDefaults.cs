@@ -115,7 +115,7 @@ namespace Skp.UI
 
             // credits
             ["credits.title"] = "CREDITS",
-            ["credits.body"] = "PANGKAT PAROL / CSEL\nKarylle G. Torres: direction and programming\nMary Rose G. Balcarse: art, UI and audio\nRonn Lester T. Esquierda: levels, narrative and QA\n\nArt: project originals, recovered and AI-assisted art.\nPress Start 2P / CodeMan38 / SIL OFL 1.1.\nFoley: Kenney (kenney.nl), CC0.\nFire: AntumDeluge; water: Peludo, CC0 (OpenGameArt).\nChurch Bell: Ulrich Metzner; cut/fades: qubodup.\nCC BY-SA 3.0 / creativecommons.org/licenses/by-sa/3.0/\nMusic and feedback cues were composed and synthesized for this game.\nMusic tracks: Bell Hop, Lantern Run and Shadow Chase.\nFull sources and licences: AUDIO_SOURCES.md.",
+            ["credits.body"] = "PANGKAT PAROL / CSEL\nAn original game conceived and developed by Pangkat Parol.\nKarylle G. Torres: direction and programming\nMary Rose G. Balcarse: art, UI and audio\nRonn Lester T. Esquierda: levels, narrative and QA\n\nMusic\nMystery Mystical Harry Potter - HitsLab\nCronofobia - Composiia\nBoth tracks: Pixabay Content License.\nShadow Chase - Pangkat Parol\n\nSound and font credits\nFoley: Kenney. Fire: AntumDeluge. Water: Peludo.\nNight crickets: Wolfgang_. These recordings: CC0.\nChurch Bell: Ulrich Metzner. Edit: qubodup.\nChurch Bell: CC BY-SA 3.0.\nPress Start 2P: CodeMan38. Alegreya: Juan Pablo del Peral.\nBoth fonts: SIL Open Font License 1.1.\nFull audio sources and licences: AUDIO_SOURCES.md.",
 
             // map
             ["map.talk"] = "TALK",

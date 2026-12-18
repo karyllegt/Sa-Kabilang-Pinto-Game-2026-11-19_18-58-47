@@ -17,10 +17,10 @@ MonoBehaviour:
   sfxGroup: {fileID: -2187907379881558514, guid: ca671e4a80132c94e8d79a1293303db1, type: 2}
   gameGroup: {fileID: 9133580499858575660, guid: ca671e4a80132c94e8d79a1293303db1, type: 2}
   uiGroup: {fileID: 392290177678028935, guid: ca671e4a80132c94e8d79a1293303db1, type: 2}
-  menu: {fileID: 8300000, guid: 2e1ea8519db54af2897f89ab17cb478c, type: 3}
-  act1: {fileID: 8300000, guid: a18fa8e5988d49d2862592a92292a281, type: 3}
-  act2: {fileID: 8300000, guid: a18fa8e5988d49d2862592a92292a281, type: 3}
-  act3: {fileID: 8300000, guid: a18fa8e5988d49d2862592a92292a281, type: 3}
+  menu: {fileID: 8300000, guid: b06df79c1c7941eea9600e0cc4e9cb29, type: 3}
+  act1: {fileID: 8300000, guid: b06df79c1c7941eea9600e0cc4e9cb29, type: 3}
+  act2: {fileID: 8300000, guid: b06df79c1c7941eea9600e0cc4e9cb29, type: 3}
+  act3: {fileID: 8300000, guid: cd9a9e738dac438081a2fa946cefc583, type: 3}
   boss: {fileID: 8300000, guid: d22eed6d2ab74a199bbd9a7f4be296ab, type: 3}
   nightAmbience: {fileID: 8300000, guid: f4f95d0a1b2ba1641b9b733ed5a7fe7f, type: 3}
   ambienceVolume: 0.065
